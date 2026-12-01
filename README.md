@@ -31,14 +31,32 @@
 
 ## 核心方法
 
-合成调研与 Delphi 设计参考 Arora、Chakraborty 与 Nishimura（2025）的 AI-Human Hybrids 研究：AI 可以模拟受访者、补充专家视角并起草分析，但研究设计、判断和最终采纳仍由人负责。
+### 实现方法
 
-Work1 用客户画像执行合成调研并把结果回填到指标体系；Work2 通过 Delphi 合成专家权重；Work3 使用真实与模拟语料提取主题和痛点；后续工作坊把这些证据收束为定位、4P 和完整策划书。
+论文用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
 
-未配置 API Key 时，AI 功能可切换到“复制提示词 → 粘贴解析”的手动路径。所有 AI 内容都应被视为草案。
+- Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
+- Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG。
+
+### 检测方案
+
+- Study 1：使用 NLP 指标、BERT 句向量语义距离、250 名评估者盲评和资深专家摘要盲选。
+- Study 2：比较合成数据与人类数据的均值偏差、异质性和内部一致性。
+- 自动追问采用四维评分，低于 80 分时继续追问并重新评分。
+
+### 研究结论
+
+- 人机混合优于纯人类或纯 LLM 单边方案；Study 1 中“LLM 选样本 + LLM 受访并自动追问”的综合方案在前两层指标上表现最好。
+- LLM 能发现人类遗漏的新主题，但零样本回答的异质性和内部一致性不足；few-shot 与 RAG 能改善相关结构，均值偏差仍难消除。
 
 完整论文见 [AI-Human Hybrids for Marketing Research](<docs/AI-Human Hybrids for Marketing Research Leveraging Large Language Models (LLMs) as Collaborators.pdf>)。
 
+## 项目映射
+
+- Work1 把客户画像作为合成受访者，用李克特题生成调研结果并回填指标体系。
+- Work2 采用 Hybrid 2 Delphi：先补充专家视角，再生成 persona、独立赋权和收敛。
+- Work3 用 LDA/LLM 主题建模整理痛点与证据，后续工作坊收束为定位、4P 和策划书。
+- 本项目不复现论文的正式评估实验，也未实现自动追问；Delphi 为单轮赋权，模拟语料不能替代真实研究。
 
 ## 快速启动
 
