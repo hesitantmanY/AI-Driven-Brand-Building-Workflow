@@ -39,11 +39,6 @@ Work1 用客户画像执行合成调研并把结果回填到指标体系；Work2
 
 完整论文见 [AI-Human Hybrids for Marketing Research](<docs/AI-Human Hybrids for Marketing Research Leveraging Large Language Models (LLMs) as Collaborators.pdf>)。
 
-## 系统架构
-
-- **Vue 主界面**：`web/` 使用 Vue 3、Vue Router 和 Pinia。W1–W5 步骤、导航、masthead、摘要、弹层、Runner 与 Interaction 均由 Vue 渲染。
-- **后端**：FastAPI 提供状态与版本快照、LLM 代理、LDA、表格/文档解析，并托管 `/app/` 构建产物。
-- **案例库**：`docs/cases/` 内置 5 个完整只读案例，可直接从顶栏“演示案例”加载。
 
 ## 快速启动
 
