@@ -74,4 +74,4 @@ pip install -r requirements.txt
 python app.py
 ```
 
-最后打开： <http://127.0.0.1:8765/>。完成 API 配置后即可使用
+最后打开： <http://127.0.0.1:8765/>。完成API 配置后即可使用 AI 生成按钮，也可以选择人工模式
