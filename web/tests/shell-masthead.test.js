@@ -48,6 +48,8 @@ describe('shell masthead actions Vue slice', () => {
     expect(wrapper.find('#saveBtn').exists()).toBe(true)
     expect(wrapper.find('#modeSwitch').exists()).toBe(true)
     expect(wrapper.find('#settingsGear').exists()).toBe(true)
+    expect(wrapper.find('[data-mode="api"]').text()).toBe('自动模式')
+    expect(wrapper.find('[data-mode="manual"]').text()).toBe('手动模式')
 
     await wrapper.find('.masthead-import').trigger('click')
     await wrapper.find('.masthead-history').trigger('click')

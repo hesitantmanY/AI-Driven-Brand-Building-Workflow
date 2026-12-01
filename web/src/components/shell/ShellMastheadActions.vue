@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
       :disabled="mode.apiDisabled"
       :title="mode.apiTitle"
       @click="setMode('api')"
-    >API 自动</button>
+    >自动模式</button>
     <button
       type="button"
       data-mode="manual"

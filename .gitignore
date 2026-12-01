@@ -27,5 +27,8 @@ docs/fonts/叁慕斜宋体/
 web/node_modules/
 docs/app/
 
+# Local research PDF — cite the DOI in tracked docs
+docs/AI-Human Hybrids for Marketing Research Leveraging Large Language Models (LLMs) as Collaborators.pdf
+
 # macOS
 .DS_Store

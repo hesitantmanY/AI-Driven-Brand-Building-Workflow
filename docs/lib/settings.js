@@ -34,8 +34,13 @@ var Settings = {
       this.renderModeSwitch();
       return;
     }
-    state.settings.manualMode = (mode === 'manual');
-    autosave();
+    var nextManual = mode === 'manual';
+    var currentManual = !!state.settings.manualMode || !this.hasKey();
+    if(nextManual === currentManual){
+      this.renderModeSwitch();
+      return;
+    }
+    state.settings.manualMode = nextManual;
     this.renderModeSwitch();
   },
 
