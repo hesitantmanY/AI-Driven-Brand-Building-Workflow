@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 驱动的品牌建设工作流</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/tokens.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <!--
+    M1 compatibility bridge. The legacy classic scripts load before the Vue
+    entry so the shell (rendered by ShellView.vue) can hand off to App.init().
+    They are served by FastAPI at these root paths; Vite proxies them in dev.
+  -->
+  <script src="/legacy-core.js?v=1"></script>
+  <script src="/lib/ai_context.js?v=50004"></script>
+  <script src="/lib/json_extract.js?v=3"></script>
+  <script src="/lib/schema_check.js?v=1"></script>
+  <script src="/lib/call_json_strict.js?v=1"></script>
+  <script src="/lib/likert_parse.js?v=2"></script>
+  <script src="/lib/providers.js?v=2"></script>
+  <script src="/lib/interaction.js?v=1"></script>
+  <script src="/lib/archive.js?v=2"></script>
+  <!-- M1b: Runner is a Vue service (web/src/services/runner.js). -->
+  <script src="/lib/backend.js?v=1"></script>
+  <script src="/lib/matrix_chart.js?v=3"></script>
+  <script src="/lib/store.js?v=2"></script>
+  <script src="/lib/schema_migrate.js?v=2"></script>
+  <script src="/lib/markdown_exchange.js?v=1"></script>
+  <script src="/lib/ui.js?v=3"></script>
+  <script src="/lib/settings.js?v=5"></script>
+  <script src="/lib/savepanel.js?v=2"></script>
+  <script src="/lib/demomenu.js?v=1"></script>
+  <script src="/lib/history.js?v=2"></script>
+  <script src="/lib/export_menu.js?v=1"></script>
+  <!-- M1b: App is a Vue service (web/src/services/app.js). -->
+  <script src="/workshop1.js?v=50043"></script>
+  <script src="/workshop2.js?v=50022"></script>
+  <script src="/workshop3.js?v=50022"></script>
+  <script src="/workshop4.js?v=50031"></script>
+  <script src="/workshop5.js?v=50024"></script>
+  <script src="/lib/pdf_export.js?v=1"></script>
+  <script src="/cases/bundle.js?v=4"></script>
+  <script src="/cases/loader.js?v=50037"></script>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

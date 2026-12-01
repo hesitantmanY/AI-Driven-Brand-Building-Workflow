@@ -67,7 +67,8 @@ Arora、Chakraborty 与 Nishimura 于 2025 年在《Journal of Marketing》发�
 
 ## 架构
 
-- **前端**（`docs/`）：`global-brand-building.html` 单页 + 5 个 `workshopN.js` 工作坊模块 + `lib/` 下 20 个原生 JS 工具模块（AI 上下文、JSON 容错解析、状态持久化、版本快照、任务锁等）。无框架、无构建步骤，浏览器直接加载。
+- **Legacy 运行时**（`docs/`）：5 个 `workshopN.js` 工作坊模块 + `lib/` 下 20 个原生 JS 工具模块（AI 上下文、JSON 容错解析、状态持久化、版本快照、任务锁等）。旧版单页（`global-brand-building.html`）已于 2026-11-29 退役：`/` 现在 302 到 `/app/`，内联核心沉淀为手工维护的 `docs/legacy-core.js`，由 Vue 外壳按 `web/index.html` 的清单加载。
+- **Vue 外壳（迁移中）**（`web/`）：Vite + Vue 3 SFC（JavaScript）+ Vue Router + Pinia；`npm run build` 输出到 `docs/app/`，FastAPI 在 `/app/` 提供。W1 与「本步流程」左栏先迁，W2–W5 暂以 Legacy 容器共存。
 - **案例库**（`docs/cases/`）：5 个演示案例，源数据按 `<brand>/work1-5.js + index.js` 组织，`bundle.js` 由 `scripts/build-cases-bundle.js` 生成，`loader.js` 是运行时注册表。
 - **后端**（`server/`）：FastAPI，默认 `127.0.0.1:8765`。端点：健康检查 `/api/health`、配置读写 `/api/config`、状态 `/api/state`、版本快照 `/api/snapshots`（增删/改名/恢复）、LLM 代理 `/api/llm`、LDA `/api/lda`、表格解析 `/api/parse-excel`、文档提取 `/api/extract-doc`；同时托管前端静态文件。
 - **配置与数据**：API 配置存 `server/config.yaml`，API Key 存 `server/.env`（均已 git-ignore）；工作内容存 `server/data/<project>/current.json`，版本快照存同目录 `snapshots/`。
@@ -78,24 +79,55 @@ Arora、Chakraborty 与 Nishimura 于 2025 年在《Journal of Marketing》发�
 
 ## 运行
 
-### 1. 启动 Python 后端
+> 页面入口：`/app/` 是 Vue 外壳（需要先构建 `web/`）；`/` 会 302 到 `/app/`。旧版单页已退役。
+
+### 快速启动
 
 ```bash
+# 1) 构建 Vue 外壳（首次运行或每次改前端后）
+cd web
+npm install
+npm run build
+
+# 2) 启动后端（新终端，从仓库根目录；保持运行）
 cd server
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate   # macOS/Linux
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# 导出 PDF 需要 Chromium（首次安装后执行一次）
-python -m playwright install chromium
 python app.py
 ```
 
-后端健康检查：<http://localhost:8765/api/health>
+打开：
 
-### 2. 打开工具
+- <http://127.0.0.1:8765/>（302 到 `/app/`）
+- 直达外壳：<http://127.0.0.1:8765/app/?w=1&s=sbu>
 
-访问 <http://localhost:8765/>（HTML 与 JS 均由 FastAPI 提供）。后端未启动时页面会显示启动指引。
+启动检查与常见问题：
+
+- **后端必须保持运行**。终端关闭、进程被系统回收或端口被占用，页面就打不开。健康检查：<http://127.0.0.1:8765/api/health>。
+- **`/app` 返回 404**：`docs/app/` 不存在，或后端在构建前就已启动。先在 `web/` 执行 `npm run build`，再重启 `python app.py`。
+- **`localhost` 打不开**：后端只监听 `127.0.0.1:8765`，改用 `127.0.0.1` 访问。
+- **导出 PDF**：需要 Chromium，首次执行 `python -m playwright install chromium`。
+
+### 1. 启动 Python 后端（细节）
+
+上面的快速启动已包含 venv 与依赖安装。后端默认监听 `127.0.0.1:8765`，由 FastAPI 同时托管 API、legacy 运行时（`docs/lib`、`docs/workshop*.js`）和 `/app/` 构建产物。修改 `server/app.py` 后需要重启后端；只重新 `npm run build` 不需要重启。
+
+### 2. Vue 外壳与开发模式
+
+源码在 `web/`，构建产物 `docs/app/` 不入库：
+
+```bash
+cd web
+npm install
+npm run build
+npm run verify:build   # 检查 docs/app 是否完整
+npm test               # Vitest（StepperRail / store / ShellView）
+```
+
+开发模式：先启动后端，再在 `web/` 执行 `npm run dev`（Vite 默认 5173）；Vite 会把 `/api`、`/lib`、`/cases`、`/workshop*.js` 等代理到 8765。`docs/legacy-core.js` 与 `web/src/styles/{legacy,workshop5-editorial,interaction}.css` 是手工维护源（2026-11-29 起，不再有 `sync:legacy` 生成步骤，直接编辑即可）。
+
+当前 `/app/` 是增量迁移外壳：W1–W5 的步骤主体都已由 Vue 切片接管；顶部五坊 tab 与子步 tab 也由 Vue 渲染（按钮与 URL 切换仍走 `App.goWork/goStep` 门面）。masthead 弹层、摘要栏、Runner 按钮态与 Interaction 浮层仍是后续遗留项。
 
 ### 3. 配置 LLM
 
@@ -123,6 +155,8 @@ node scripts/run-tests.js
 ```
 
 脚本会先按文件名顺序跑完 `tests/**/*.test.js`（递归，含 `tests/audit/**` 嵌套套件），再跑 `server/test_*.py`（使用 `server/.venv`）；任一失败都会继续跑完其余测试并在最后汇总，退出码非 0。后端依赖未安装时会明确提示而不是静默跳过。
+
+Vue 组件/Store 测试单独执行：`cd web && npm test`。构建一致性检查：`cd web && npm run build && npm run verify:build`。
 
 ## 工作坊
 
@@ -154,7 +188,7 @@ node scripts/run-tests.js
 
 ```
 docs/
-  global-brand-building.html           # 主页面（顶栏 + 5 个工作坊 + 各弹层）
+  legacy-core.js                       # 内联核心（state/API/保存/迁移；手工维护，外壳直接加载）
   workshop1.js ... workshop5.js        # 各工作坊模块（步骤、渲染、AI 调用）
   workshop5-editorial.css              # Work V 策划书排版样式
   tokens.css                           # 设计 token（色板 / 字号 / 间距 / 动效）

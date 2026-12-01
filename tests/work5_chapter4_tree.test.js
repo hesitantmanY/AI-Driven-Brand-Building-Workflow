@@ -150,11 +150,35 @@ function renderWith(place){
     && txt.includes('4.3 4C') && txt.includes('4.4 反应机制'));
   ok('树图标签含组合计', txt.includes('线上 100%') && txt.includes('线下 100%'), txt.slice(0, 400));
   ok('树图含二级渠道行', txt.includes('抖音小店 40%') && txt.includes('直营门店 70%'));
-  ok('伙伴行按组出现且顿号连接', txt.includes('◇ 伙伴：豆芽 MCN、家居博主') && txt.includes('◇ 伙伴：区域经销商'));
+  ok('伙伴按组以清晰列表出现',
+    txt.includes('◇ 关键伙伴') && txt.includes('· 豆芽 MCN') && txt.includes('· 家居博主')
+    && txt.includes('· 区域经销商'));
   ok('side 空伙伴在图下提示行', txt.includes('◇ 未分类伙伴：未标注伙伴 — 回 Work4 标注线上/线下'));
   ok('执行机制文字升入 4.2.2', txt.includes('渠道激励：返点 10%，账期 60 天') && txt.includes('本地渠道关系：本地代理按季度对账'));
   ok('4P 详述仍是折叠（不占编号）', collectClasses(sec).filter(c => String(c).includes('detail-layer')).length >= 1);
   ok('无实测降级不出现（有 delta 行）', !txt.includes('尚未完成实测调研'));
+}
+
+// 1b. 长伙伴名不再由一条未换行摘要压入右侧渠道图
+{
+  const svg = W5.channelTreeSvg(
+    [
+      { name:'线上', children:[{name:'自营',share:20},{name:'第三方平台',share:80}] },
+      { name:'线下', children:[{name:'直营',share:30},{name:'经销商',share:50},{name:'KA',share:20}] }
+    ],
+    [
+      { name:'智能家居集成商', side:'线上' },
+      { name:'区域经销商', side:'线下' },
+      { name:'暖通安装商', side:'线下' },
+      { name:'能源公司 (如 British Gas)', side:'线下' },
+      { name:'高端百货 (John Lewis, Harrods)', side:'线下' }
+    ]
+  );
+  ok('图内不再重复整串伙伴摘要', !svg.includes('◇ 伙伴：'));
+  ok('长伙伴名按逐项列表展示', svg.includes('· 高端百货 (John Lewis, Harrods)'));
+  ok('完整伙伴名单仍保留在数据属性', svg.includes('data-partners="区域经销商、暖通安装商、能源公司 (如 British Gas)、高端百货 (John Lewis, Harrods)"'));
+  const fills = [...svg.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(match => match[1]);
+  ok('渠道 bar 使用多渠道分类色', new Set(fills).size >= 5 && !fills.includes('#1a1a1a'), fills.join(','));
 }
 
 // 2. structure 空降级：不画树图、不显伙伴

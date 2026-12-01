@@ -1,0 +1,380 @@
+/* W1 customer-persona cards (2026-11-29).
+   One card per persona, mounted by w1-personas-bridge.js as a direct child of
+   the legacy #personaList. Staggered two-column flow (per user: not the strict
+   a/b/c mosaic): natural card heights, right column offset 32px; an open card
+   spans the full width, collapses the grid to one column and disables the
+   mosaic hover. */
+
+/* Staggered two-column flow (user: “排布不需要完全按照模板来，可以错落一点”).
+   Cards keep their natural height; the right column is dropped by 32px so the
+   grid reads as an offset editorial rhythm instead of a rigid a/b/c mosaic.
+   An open card takes the full width and resets the offset. */
+#personaList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  align-items: start;
+}
+
+.w1-persona-cell {
+  display: flex;
+  position: relative;
+  min-width: 0;
+}
+
+.w1-persona-cell:nth-child(even) {
+  margin-top: 32px;
+}
+
+.w1-persona-cell.is-open {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+/* While a card is open, the mosaic collapses to a single-column stack so the
+   full-width editor never leaves a half-row hole next to it. */
+#personaList.has-open {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#personaList.has-open .w1-persona-cell:nth-child(even) {
+  margin-top: 0;
+}
+
+#personaList .persona-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+  overflow: visible;
+  position: relative;
+  z-index: 0;
+  transition:
+    transform 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    border-color 300ms var(--ease-out),
+    opacity 300ms var(--ease-out),
+    filter 300ms var(--ease-out);
+}
+
+.persona-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.persona-card-index {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
+.persona-card-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-style: normal;
+}
+
+.persona-card-role {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  line-height: 1.4;
+}
+
+.persona-card-todo {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.persona-card-quote {
+  margin: 14px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 2px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  font-style: normal;
+  max-width: 62ch;
+}
+
+.persona-card-quote::before { content: '\201C'; }
+.persona-card-quote::after { content: '\201D'; }
+
+.persona-card-quote.is-empty {
+  border-left-color: var(--color-rule);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+}
+
+.persona-card-quote.is-empty::before,
+.persona-card-quote.is-empty::after { content: ''; }
+
+.persona-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.persona-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: none;
+  box-shadow: none;
+  transition: border-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+
+.persona-action:hover { border-color: var(--color-ink); }
+.persona-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.persona-action:active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+
+/* ---------- inline editor ---------- */
+.persona-card-editor {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.persona-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.persona-field--full { grid-column: 1 / -1; }
+
+.persona-field-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  margin: 0;
+}
+
+.persona-field .sbu-input,
+.persona-field .sbu-textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.persona-quote-input {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  min-height: 2.4em;
+}
+
+@supports (field-sizing: content) {
+  .persona-quote-input { field-sizing: content; }
+}
+
+#personaList .chip button {
+  width: 24px;
+  height: 24px;
+}
+
+.persona-tag-input {
+  min-width: 160px;
+  flex: 1 1 160px;
+  border: 2px solid transparent !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-paper-2) !important;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+.persona-tag-input:hover,
+.persona-tag-input:focus {
+  border-color: var(--color-input-focus) !important;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft) !important;
+  background: var(--color-paper) !important;
+  outline: none;
+}
+
+.persona-editor-meta {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-2);
+}
+
+/* Print-only echo of the custom gender menu (the trigger button is stripped
+   from the print clone). Hidden on screen. */
+.persona-gender-print { display: none; }
+
+/* ---------- restrained mosaic hover (user reference) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  #personaList:not(:has(.persona-card.is-open)):not(:focus-within):hover
+    > .w1-persona-cell:hover > .persona-card {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: var(--shadow-float);
+    border-color: var(--color-ink);
+    z-index: 2;
+  }
+
+  /* Require a hovered cell: hovering a gap must not blur every card. */
+  #personaList:not(:has(.persona-card.is-open)):not(:focus-within):has(.w1-persona-cell:hover)
+    > .w1-persona-cell:not(:hover) > .persona-card {
+    transform: scale(0.985);
+    opacity: 0.8;
+    filter: blur(2px);
+  }
+
+  /* Fallback for browsers without :has — the bridge mirrors .has-open. */
+  #personaList:not(.has-open):not(:focus-within):hover
+    > .w1-persona-cell:hover > .persona-card {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: var(--shadow-float);
+    border-color: var(--color-ink);
+    z-index: 2;
+  }
+
+  #personaList:not(.has-open):not(:focus-within):has(.w1-persona-cell:hover)
+    > .w1-persona-cell:not(:hover) > .persona-card {
+    transform: scale(0.985);
+    opacity: 0.8;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #personaList .persona-card {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  #personaList:not(:has(.persona-card.is-open)):not(:focus-within):has(.w1-persona-cell:hover)
+    > .w1-persona-cell:not(:hover) > .persona-card {
+    opacity: 0.7;
+  }
+}
+
+@media (pointer: coarse) {
+  .persona-card .chip button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .persona-card-editor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  #personaList { grid-template-columns: minmax(0, 1fr); }
+  .w1-persona-cell:nth-child(even),
+  .w1-persona-cell.is-open {
+    grid-column: auto;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .persona-card-editor { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- demo case ---------- */
+/* BIZ02 keeps editing inert, but the Read-more toggle is read-only viewing —
+   exempt it from the demo lock so cases can still open the card details. */
+body.is-demo #steps1 .persona-card-toggle {
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 1;
+}
+
+/* ---------- print / PDF ---------- */
+@media print {
+  #personaList { display: block; }
+  .w1-persona-cell,
+  .w1-persona-cell:nth-child(even),
+  .w1-persona-cell.is-open { display: block; margin: 0 0 16px; }
+  #personaList .persona-card {
+    display: block;
+    height: auto;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  .persona-card-actions { display: none !important; }
+  /* 「待补全」是编辑期提示，不进 PDF。 */
+  .persona-card-todo { display: none !important; }
+  .persona-card-editor {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* The styled quote stays; the duplicate editable textarea hides. */
+  .persona-field--quote { display: none !important; }
+  .persona-gender-print { display: inline; }
+}

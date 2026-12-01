@@ -25,17 +25,17 @@
     "personas": [
       {
         "id": "p1",
-        "name": "林晓棠",
+        "name": "",
         "painPoints": "传统粤菜环境老气、缺社交分享点"
       },
       {
         "id": "p2",
-        "name": "陈家明",
+        "name": "",
         "painPoints": "食材不透明、节假日排队久"
       },
       {
         "id": "p3",
-        "name": "周小溪",
+        "name": "",
         "painPoints": "探店同质化、缺独家菜品"
       }
     ],
@@ -112,154 +112,265 @@
       "k": 3,
       "passes": 15,
       "iterations": 100,
-      "no_below": 2,
-      "no_above": 0.5
+      "no_below": 1,
+      "no_above": 1.0
     },
     "ldaResult": null,
     "ldaError": null,
     "topics": [
       {
         "id": 0,
-        "label": "老店信任与原产地",
-        "share": 38,
+        "label": "师傅手艺与老店体验",
+        "share": 13.1,
         "keywords": [
           {
+            "word": "讲菜",
+            "weight": 0.0833
+          },
+          {
+            "word": "师傅",
+            "weight": 0.0833
+          },
+          {
             "word": "老店",
-            "weight": 0.09
+            "weight": 0.0208
           },
           {
-            "word": "荔湾",
-            "weight": 0.07
+            "word": "探店",
+            "weight": 0.0208
           },
           {
-            "word": "清远",
-            "weight": 0.06
+            "word": "博主",
+            "weight": 0.0208
           },
           {
-            "word": "溯源",
-            "weight": 0.05
+            "word": "味道",
+            "weight": 0.0208
           },
           {
-            "word": "食材",
-            "weight": 0.04
+            "word": "酒家",
+            "weight": 0.0208
+          },
+          {
+            "word": "粤菜馆",
+            "weight": 0.0208
           }
         ],
         "representative_docs": [
-          "小镬记是我吃 20 年的老店",
-          "清远鸡从哪进的？想看溯源"
+          "明厨亮灶看着安心，但师傅太忙没空讲菜。",
+          "广州酒家出了预制菜，小镬记做不做？",
+          "探店博主来了两次都说\"和其他粤菜馆没差别\"。"
         ]
       },
       {
         "id": 1,
-        "label": "融合菜创新与年轻化",
-        "share": 35,
+        "label": "融合菜创新与产品故事",
+        "share": 37.6,
         "keywords": [
           {
-            "word": "融合",
-            "weight": 0.09
-          },
-          {
             "word": "日料",
-            "weight": 0.07
+            "weight": 0.0533
           },
           {
-            "word": "刺身",
-            "weight": 0.06
+            "word": "粤菜",
+            "weight": 0.0533
           },
           {
-            "word": "小陈",
-            "weight": 0.05
+            "word": "产品",
+            "weight": 0.0533
           },
           {
-            "word": "创新",
-            "weight": 0.04
+            "word": "经理",
+            "weight": 0.0533
+          },
+          {
+            "word": "页面",
+            "weight": 0.0533
+          },
+          {
+            "word": "单能",
+            "weight": 0.0533
+          },
+          {
+            "word": "食材",
+            "weight": 0.0533
+          },
+          {
+            "word": "故事",
+            "weight": 0.0533
+          },
+          {
+            "word": "程序",
+            "weight": 0.0533
+          },
+          {
+            "word": "味道",
+            "weight": 0.0533
           }
         ],
         "representative_docs": [
-          "能不能出一道粤菜+日料融合的刺身",
-          "探店博主来了两次都说没差别"
+          "能不能出一道粤菜+日料融合的刺身，小陈是产品经理应该懂。",
+          "小程序点单能不能加个\"食材故事\"页面？",
+          "小镬记是我吃 20 年的老店，荔湾那家味道最正。"
         ]
       },
       {
         "id": 2,
-        "label": "体验与服务",
-        "share": 27,
+        "label": "新店体验与等位",
+        "share": 49.3,
         "keywords": [
           {
-            "word": "小程序",
-            "weight": 0.08
+            "word": "老店",
+            "weight": 0.0513
           },
           {
-            "word": "预约",
-            "weight": 0.06
+            "word": "新城",
+            "weight": 0.0513
           },
           {
-            "word": "明厨",
-            "weight": 0.05
+            "word": "珠江",
+            "weight": 0.0513
           },
           {
             "word": "等位",
-            "weight": 0.05
+            "weight": 0.0513
           },
           {
-            "word": "故事",
-            "weight": 0.04
+            "word": "现代",
+            "weight": 0.0513
+          },
+          {
+            "word": "太久",
+            "weight": 0.0513
+          },
+          {
+            "word": "粤菜馆",
+            "weight": 0.0513
+          },
+          {
+            "word": "广州",
+            "weight": 0.0513
+          },
+          {
+            "word": "酒家",
+            "weight": 0.0513
           }
         ],
         "representative_docs": [
-          "小程序点单能不能加食材故事",
-          "等位太久了"
+          "珠江新城店装修太现代，没有老店的感觉。",
+          "等位太久了，能不能预约取号？",
+          "探店博主来了两次都说\"和其他粤菜馆没差别\"。"
         ]
       }
     ],
     "wordFreqTop": [
       {
         "word": "老店",
-        "count": 4
+        "count": 2
+      },
+      {
+        "word": "荔湾",
+        "count": 1
+      },
+      {
+        "word": "味道",
+        "count": 1
+      },
+      {
+        "word": "珠江",
+        "count": 1
+      },
+      {
+        "word": "新城",
+        "count": 1
+      },
+      {
+        "word": "现代",
+        "count": 1
+      },
+      {
+        "word": "粤菜",
+        "count": 1
+      },
+      {
+        "word": "日料",
+        "count": 1
+      },
+      {
+        "word": "产品",
+        "count": 1
+      },
+      {
+        "word": "经理",
+        "count": 1
+      },
+      {
+        "word": "探店",
+        "count": 1
+      },
+      {
+        "word": "博主",
+        "count": 1
+      },
+      {
+        "word": "粤菜馆",
+        "count": 1
+      },
+      {
+        "word": "程序",
+        "count": 1
+      },
+      {
+        "word": "单能",
+        "count": 1
       },
       {
         "word": "食材",
-        "count": 3
+        "count": 1
       },
       {
-        "word": "融合",
-        "count": 3
+        "word": "故事",
+        "count": 1
       },
       {
-        "word": "明厨",
-        "count": 2
+        "word": "页面",
+        "count": 1
       },
       {
-        "word": "小陈",
-        "count": 2
+        "word": "等位",
+        "count": 1
       },
       {
-        "word": "小程序",
-        "count": 2
+        "word": "太久",
+        "count": 1
       },
       {
-        "word": "溯源",
-        "count": 2
+        "word": "师傅",
+        "count": 1
       },
       {
-        "word": "刺身",
-        "count": 2
+        "word": "讲菜",
+        "count": 1
       },
       {
-        "word": "预约",
-        "count": 2
+        "word": "广州",
+        "count": 1
       },
       {
-        "word": "创新",
-        "count": 2
+        "word": "酒家",
+        "count": 1
       }
     ],
     "stats": {
       "raw_count": 10,
-      "valid_count": 10,
-      "total_words": 148,
-      "vocab_size": 42,
-      "coherence": 0.42
+      "valid_count": 8,
+      "total_words": 34,
+      "unique_words": 33,
+      "vocab_size": 33,
+      "coherence": 0.5896,
+      "k": 3,
+      "passes": 15,
+      "iterations": 100
     },
     "painMap": [
       {
@@ -271,7 +382,7 @@
           "老店故事化",
           "环境统一"
         ],
-        "linkedTopicId": 0,
+        "linkedTopicId": 2,
         "type": "痛点",
         "scenarioId": "s1"
       },
@@ -297,7 +408,7 @@
           "明厨亮灶",
           "食材二维码"
         ],
-        "linkedTopicId": 0,
+        "linkedTopicId": 1,
         "type": "痛点",
         "scenarioId": "s2"
       },
@@ -323,11 +434,19 @@
           "主厨 IP",
           "老店故事"
         ],
-        "linkedTopicId": 1,
+        "linkedTopicId": 0,
         "type": "痒点",
         "scenarioId": "s2"
       }
-    ]
+    ],
+    "corpusComposition": {
+      "real": 10,
+      "simulated": 0,
+      "total": 10
+    },
+    "_simulated": false,
+    "ldaEngine": "pos-v1",
+    "ldaStale": false
   },
   "candidates": [
     {

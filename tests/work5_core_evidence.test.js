@@ -111,7 +111,7 @@ ok('E1 价值体系摘要嵌入', txt.includes('品牌价值体系') && txt.incl
 ok('E1 认知断点高亮类', (function(){ let f=false; (function walk(n){ if(n.className&&String(n.className).includes('hot')) f=true; (n.children||[]).forEach(walk); })(sec); return f; })());
 ok('表 3-1 三档决策表嵌入（主战场行 + 里程碑）', txt.includes('表 3-1 三档资源决策') && txt.includes('主战场') && txt.includes('印尼') && txt.includes('里程碑：6 个月铺货'));
 ok('表 3-2 痛点地图嵌入（类型/频次/场景/原声列 + 语料构成表尾）', txt.includes('表 3-2 客户痛点地图') && txt.includes('真实 3 + 模拟 2') && txt.includes('怕买错') && txt.includes('新手妈妈'));
-ok('E4 渠道结构树图嵌入', txt.includes('渠道结构') && txt.includes('自营站 40%') && txt.includes('◇ 伙伴：本地仓配'));
+ok('E4 渠道结构树图嵌入', txt.includes('渠道结构') && txt.includes('自营站 40%') && txt.includes('◇ 关键伙伴') && txt.includes('· 本地仓配'));
 ok('E4 树图旁执行机制嵌入', txt.includes('渠道激励：返点 12%') && txt.includes('本地渠道关系：本地账期 45 天'));
 
 const md=W5.exportMd();

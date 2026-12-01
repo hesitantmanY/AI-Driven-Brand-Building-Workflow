@@ -23,7 +23,7 @@ with TemporaryDirectory() as startup_dir, patch.object(storage, "DATA_DIR", Path
 import llm_proxy
 
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1:8765")
 
 
 def test_invalid_messages_rejected() -> None:

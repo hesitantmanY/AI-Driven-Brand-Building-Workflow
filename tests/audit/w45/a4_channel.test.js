@@ -84,6 +84,11 @@ console.log('==== A4 / C：渠道 side、树图与销售占比 ====');
     {name:'线下',children:[{name:'门店',share:40},{name:'经销',share:60}]}
   ];
   W4.renderTreemap(h, structure);
+  const treemapColors=[...h.html.matchAll(/fill="(#[0-9a-f]{6})"/gi)].map(m=>m[1].toLowerCase());
+  ok('treemap 使用多渠道分类色而非纯灰阶',
+    new Set(treemapColors).size >= 4
+    && treemapColors.every(c=>!['#1a1a1a','#5a5a5a','#9a9a9a','#c8c8c8'].includes(c)),
+    treemapColors.join(','));
   const widths = [...h.html.matchAll(/<rect ([^>]*y="0"[^>]*fill="none"[^>]*)\/>/g)].map(m=>{ const a=m[1]; return {x:Number((a.match(/x="([^"]+)"/)||[])[1]), w:Number((a.match(/width="([^"]+)"/)||[])[1])}; });
   ok('treemap 按占比出宽度且总宽一致', widths.length === 2 && Math.abs(widths[0].w - 320) < 0.01 && Math.abs(widths[1].w - 320) < 0.01 && Math.abs(widths.reduce((s,x)=>s+x.w,0)-640)<0.01, JSON.stringify(widths));
 

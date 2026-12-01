@@ -46,6 +46,14 @@
      const btn = document.getElementById('exportBtn');
      if(!btn) return;
      const locked = this._demo();
+     if(typeof window!=='undefined' && window.dispatchEvent){
+       window.dispatchEvent(new CustomEvent('gbw:export-state-changed',{detail:{
+         disabled:locked,
+         title:locked?'案例模式不可导出 / 打印':''
+       }}));
+     }
+     const host=document.getElementById('mastheadActions');
+     if(host && host.dataset && host.dataset.vueOwned==='true')return;
      btn.disabled = locked;
      btn.title = locked ? '案例模式不可导出 / 打印' : '';
      btn.setAttribute('aria-disabled', locked ? 'true' : 'false');

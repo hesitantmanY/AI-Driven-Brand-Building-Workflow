@@ -63,15 +63,15 @@
       }
     },
     personas: [
-      { id:'p1', name:'小敏', gender:'女', age:'26', occupation:'互联网运营', income:'成都 18 万/年', region:'成都高新区',
+      { id:'p1', name:'', gender:'女', age:'26', occupation:'互联网运营', income:'成都 18 万/年', region:'成都高新区',
         values:['专业温柔','颜值设计','科学养宠'], painPoints:'猫应激反应、宠物店卫生差、洗护师不专业',
         channels:['小红书','抖音同城','大众点评'], quote:'我宁愿多付 30%，也要让猫主子不害怕。',
         traits:{lifestyle:'互联网运营，养猫',cert:'INFP'} },
-      { id:'p2', name:'赵姐', gender:'女', age:'35', occupation:'全职妈妈', income:'成都 20 万/年（家庭）', region:'成都锦江',
+      { id:'p2', name:'', gender:'女', age:'35', occupation:'全职妈妈', income:'成都 20 万/年（家庭）', region:'成都锦江',
         values:['放心','性价比','卫生安全'], painPoints:'寄养不放心、价格不透明、宠物店套路多',
         channels:['美团','大众点评','微信群'], quote:'寄养最怕"摄像头是摆设"，我要的是真直播。',
         traits:{lifestyle:'全职妈妈，重家庭',cert:'ISFJ'} },
-      { id:'p3', name:'Andy', gender:'男', age:'30', occupation:'外企销售', income:'成都 25 万/年', region:'成都武侯',
+      { id:'p3', name:'', gender:'男', age:'30', occupation:'外企销售', income:'成都 25 万/年', region:'成都武侯',
         values:['安全感','便利性','专业'], painPoints:'出差寄养、宠物应激、找不到靠谱店',
         channels:['美团','大众点评','小红书'], quote:'我出差最怕"摄像头关了一天没人告诉我"。',
         traits:{lifestyle:'外企销售，出差多',cert:'ENTJ'} }
@@ -262,7 +262,7 @@
         { value:'每日视频反馈', evidence:'Q8=4.67', priority:'P1' }
       ],
       conditional: [
-        { value:'新手铲屎官', evidence:'p1 小敏 / 互联网运营', priority:'P0' },
+        { value:'新手铲屎官', evidence:'P1 / 互联网运营', priority:'P0' },
         { value:'出差/家庭寄养', evidence:'p2/p3 客群', priority:'P0' }
       ],
       chosenFunctional: '洗护师认证+无应激环境+实时直播',

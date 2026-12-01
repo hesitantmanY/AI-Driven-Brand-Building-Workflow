@@ -4,16 +4,18 @@
    1. body.is-demo #stepsN button / input / textarea / select / [contenteditable] / svg
       仍按原 BIZ02 规则 opacity:.55 + pointer-events:none + cursor:not-allowed
       （编辑 / AI 控件保持锁定）。
-   2. 步间 CTA（UI.stepNextCta，class="metric-next" > button.primary.small）
-      和跨坊 CTA（UI.nextWorkCta，结构同上）走特例：
+   2. 上一步 CTA（UI.stepPrevCta，class="metric-prev"）、步间 CTA
+      （UI.stepNextCta，class="metric-next" > button.primary.small）和跨坊 CTA
+      （UI.nextWorkCta，结构同上）走特例：
       body.is-demo #stepsN .metric-next button 应 opacity:1 + pointer-events:auto
       + cursor:pointer，让「下一步 →」「II. 目标市场 →」类按钮在案例里可点。
    3. 特异性：override 规则 (1,2,0,1) 必须晚于原规则 (1,1,0,1) 出现，靠级联胜出。
    4. MVO 未过时的 .metric-next--hidden 仍以 !important 压住（这条 css 文件本身已存在，
       本测试只盯「过门槛后」要可点）。
 
-   解析方式：直接读 docs/global-brand-building.html，定位 body.is-demo 周围的 CSS 文本，
-   按选择器+块粒度分桶，断言 override 存在、晚于原规则、且 3 条目标属性正确。
+   解析方式：直接读 web/src/styles/legacy.css（旧版单页退役后它是手工维护源），
+   定位 body.is-demo 周围的 CSS 文本，按选择器+块粒度分桶，断言 override 存在、
+   晚于原规则、且 3 条目标属性正确。
 
    Run: node tests/case_cta_exempt.test.js
 */
@@ -27,11 +29,8 @@ function ok(name, cond, detail){
   else { fail++; console.log('FAIL ' + name + (detail ? ' — ' + String(detail).slice(0,200) : '')); }
 }
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'global-brand-building.html'), 'utf8');
-
-// 1) 抽取 <style>...</style> 段并取出 body.is-demo 周围的 CSS 文本
-const styleBlocks = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
-const css = styleBlocks.join('\n');
+// 2026-11-29：旧版单页已退役，内联样式沉淀为手工维护的 legacy.css。
+const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'src', 'styles', 'legacy.css'), 'utf8');
 
 // 2) 把 body.is-demo 段里所有 CSS 规则切成 [{selectors:[...], body:'...'}, ...]
 function parseRules(text){
@@ -83,6 +82,14 @@ for(let n=1; n<=5; n++){
 ok('override 规则 5 条都在', overrideSelectors.length === 5,
    'found=' + overrideSelectors.length + ' selectors=' + overrideSelectors.join('|'));
 
+const prevOverrideSelectors = [];
+for(let n=1; n<=5; n++){
+  const sel = 'body.is-demo #steps' + n + ' .metric-prev button';
+  if(isDemoRules.some(r => r.selectors.includes(sel))) prevOverrideSelectors.push(sel);
+}
+ok('上一步 override 规则 5 条都在', prevOverrideSelectors.length === 5,
+   'found=' + prevOverrideSelectors.length + ' selectors=' + prevOverrideSelectors.join('|'));
+
 // 5) override 必须晚于原规则（级联才生效）
 if(originalLockSelectors.length === 5 && overrideSelectors.length === 5){
   const firstOriginalIdx = isDemoRules.findIndex(r => r.selectors.includes(originalLockSelectors[0]));
@@ -128,6 +135,8 @@ if(hiddenRule){
 const uiSrc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'ui.js'), 'utf8');
 const uiStepNextHasMetricNext = /stepNextCta[\s\S]{0,400}class\s*:\s*['"]metric-next['"]/.test(uiSrc);
 ok('UI.stepNextCta 仍用 class="metric-next" 容器', uiStepNextHasMetricNext);
+const uiStepPrevHasMetricPrev = /stepPrevCta[\s\S]{0,900}class\s*:\s*['"]metric-prev['"]/.test(uiSrc);
+ok('UI.stepPrevCta 使用 class="metric-prev" 容器', uiStepPrevHasMetricPrev);
 
 const uiNextWorkHasMetricNext = /nextWorkCta[\s\S]{0,400}class\s*:\s*['"]metric-next['"]/.test(uiSrc);
 ok('UI.nextWorkCta 仍用 class="metric-next" 容器', uiNextWorkHasMetricNext);

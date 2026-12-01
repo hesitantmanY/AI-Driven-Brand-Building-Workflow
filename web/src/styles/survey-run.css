@@ -1,0 +1,457 @@
+/* 1.5 「运行合成调研」independent Vue module (2026-11-29).
+   Segmented density tabs (supplied template: grey track + white sliding pill),
+   blue check-square few-shot toggle, soft RAG input, soft progress + buttons. */
+
+.survey-run {
+  margin-top: 18px;
+  padding: 18px 20px;
+}
+
+.survey-run-label {
+  margin: 2px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* ---------- density tabs ---------- */
+.survey-tier-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 2px;
+  background: #dadadb;
+  border-radius: calc(var(--radius-control) + 1px);
+}
+
+.survey-tier-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  z-index: 0;
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
+  transition: transform 200ms var(--ease-out);
+}
+
+.survey-tier-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-style: normal;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: color 150ms var(--ease-out);
+}
+
+.survey-tier-tab[aria-checked="true"] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+button.survey-tier-tab:hover {
+  color: var(--color-ink);
+  border-color: transparent;
+}
+
+.survey-tier-tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+.st-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-2);
+}
+
+.survey-tier-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 24px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+}
+
+.survey-tier-detail div {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+
+.survey-tier-detail b {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+}
+
+.survey-run-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-ink-2);
+}
+
+/* ---------- options ---------- */
+.survey-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.survey-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
+  font-size: 13px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* Supplied blue check-square; the native checkbox stays the state source. */
+.survey-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background-color 250ms var(--ease-out),
+    border-color 250ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.survey-check:hover input[type="checkbox"] {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px var(--color-input-focus-soft);
+}
+
+.survey-check input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 150ms var(--ease-out);
+}
+
+.survey-check input[type="checkbox"]:checked {
+  background: #2196f3;
+  border-color: #2196f3;
+}
+
+.survey-check:hover input[type="checkbox"]:checked {
+  background: #1976d2;
+  border-color: var(--color-input-focus);
+}
+
+.survey-check input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.survey-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.survey-check-label {
+  font-size: 13px;
+}
+
+.survey-rag {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.survey-field-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.survey-rag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Supplied template: green pill + blue hover. The icon is an explicit upload
+   glyph (arrow up + tray), not the template's download arrow. */
+.survey-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 2em;
+  background: #4cc713;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.survey-upload-btn:hover {
+  background: #1a60a2;
+  color: #ffffff;
+}
+
+.survey-upload-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.survey-upload-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.survey-upload-btn:hover .survey-upload-icon {
+  animation: surveyUploadNudge 1s linear infinite;
+}
+
+@keyframes surveyUploadNudge {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-2px);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .survey-upload-btn:hover .survey-upload-icon {
+    animation: none;
+  }
+}
+
+.survey-file-input {
+  display: none;
+}
+
+.survey-rag-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink-2);
+}
+
+.survey-rag-clear {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-warn);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.survey-rag-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+/* ---------- progress + actions ---------- */
+.survey-progress {
+  height: 4px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  overflow: hidden;
+}
+
+.survey-progress-fill {
+  height: 100%;
+  background: var(--color-ink);
+  transform-origin: left center;
+  transition: transform 300ms var(--ease-out);
+}
+
+.survey-status {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink-2);
+}
+
+.survey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.survey-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.survey-btn:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+.survey-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.survey-btn:active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.survey-btn--primary {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.survey-btn--primary:hover {
+  border-color: var(--color-ink);
+  background: #000;
+}
+
+.survey-btn--danger {
+  border-color: var(--color-warn);
+  color: var(--color-warn);
+}
+
+button.survey-btn--danger:hover {
+  border-color: var(--color-warn);
+  background: var(--color-paper-2);
+}
+
+.survey-btn--small {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.survey-run-btn {
+  min-height: 42px;
+  padding: 10px 22px;
+  font-size: 12px;
+}
+
+.survey-run-btn.running,
+.survey-run-btn.running:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  opacity: 1;
+}
+
+/* Running title sits on the ink fill: the global .ai-draft-title defaults to
+   ink (invisible here) and the display italic size — use paper mono instead. */
+.survey-run-btn.running .ai-draft-title {
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.survey-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--color-warn);
+}
+
+@media (max-width: 1100px) {
+  .survey-tier-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .survey-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Operational panel — not part of the printed deliverable. */
+@media print {
+  .survey-run {
+    display: none !important;
+  }
+}

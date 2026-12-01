@@ -18,6 +18,13 @@
   --color-accent-ink:   #ffffff;
   --color-warn:         #8b3a1a;
   --color-focus:        #2c5fb3;
+  --color-input-focus:  #4a9dec;
+  --color-input-focus-soft: rgba(74,157,236,.2);
+  --color-switch-on:    #16a34a;
+  --color-switch-on-ink: #14532d;
+  --color-count-check:  #2dc38c;
+  --color-count-check-soft: #62eab8;
+  --color-count-check-edge: #cef1e4;
 
   /* Fonts */
   /* ChillDigits：unicode-range 只劫持阿拉伯数字 0-9 → 中文字体（2026-09-01 决策：
@@ -41,9 +48,12 @@
   --text-3xl:    2.5rem;
   --text-display: clamp(3rem, 5vw + 1rem, 5.25rem);
 
-  /* Rules & radii */
+  /* Rules & radii — 2026-11-28 soft shape layer */
   --rule-hair: 1px; --rule-strong: 2px;
-  --radius-card: 0; --radius-pill: 0; --radius-input: 0;
+  --radius-control: 10px; --radius-card: 16px; --radius-float: 16px;
+  --radius-pill: 8px; --radius-input: 10px;
+  --shadow-card: 0 2px 8px rgba(0,0,0,.04);
+  --shadow-float: 0 8px 24px rgba(0,0,0,.10);
 
   /* Motion */
   --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);

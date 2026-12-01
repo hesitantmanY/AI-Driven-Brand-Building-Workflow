@@ -1,0 +1,44 @@
+/* Topbar settings gear — supplied filter-button template (2026-11-28).
+   Keep the gear icon; adopt the 50×50 field, light border/shadow and dark
+   hover from the template. */
+
+#settingsGear {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.192);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.021);
+  cursor: pointer;
+  transition: all 300ms var(--ease-out);
+}
+
+#settingsGear::after {
+  content: none;
+}
+
+#settingsGear svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: rgb(77, 77, 77);
+  transition: all 300ms var(--ease-out);
+}
+
+#settingsGear:hover {
+  background: rgb(59, 59, 59);
+  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.11);
+}
+
+#settingsGear:hover svg {
+  stroke: #ffffff;
+}
+
+#settingsGear:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

@@ -1,0 +1,238 @@
+/* W1-W5 supplied check-mark template (2026-12-01).
+   Native checkbox inputs remain the only state source. Inputs that already
+   have a dedicated visual sibling reuse that sibling instead of adding DOM. */
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  flex: 0 0 28px;
+  overflow: hidden;
+  box-sizing: border-box;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 3px solid #beddd0;
+  border-radius: 10px;
+  background: var(--color-paper);
+  accent-color: auto;
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check)::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  border-radius: 6px;
+  background: #2dc38c;
+  border-bottom: 1.5px solid #2dc38c;
+  box-shadow:
+    0 0 1px #cef1e4,
+    inset 0 -2.5px 3px #62eab8,
+    inset 0 3px 3px rgba(0, 0, 0, 0.34);
+  transform: translateY(-150%);
+  opacity: 0;
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 5px;
+  height: 10px;
+  box-sizing: border-box;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.7);
+  transform-origin: center;
+  opacity: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.22));
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):checked::before {
+  animation: templateCheckWipeDown 600ms ease-in-out forwards;
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):not(:checked)::before {
+  animation: templateCheckWipeUp 600ms ease-in-out forwards;
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):checked::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  transition:
+    opacity 160ms ease 180ms,
+    transform 220ms var(--ease-out) 160ms;
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):hover {
+  border-color: #8bcdb4;
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):focus-visible {
+  outline: 2px solid var(--color-input-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft);
+}
+
+:is(#steps1, #steps2, #steps3, #steps4, #steps5)
+  input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* W4 choice cards and data tables already carry a dedicated visual span. */
+#steps4 .w4-choice input[type="checkbox"],
+#steps4 .w4-check input[type="checkbox"] {
+  appearance: none;
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  flex: none;
+  opacity: 0;
+  border: 0;
+  background: transparent;
+}
+
+#steps4 .w4-choice input[type="checkbox"]::before,
+#steps4 .w4-choice input[type="checkbox"]::after,
+#steps4 .w4-check input[type="checkbox"]::before,
+#steps4 .w4-check input[type="checkbox"]::after {
+  display: none;
+}
+
+#steps4 .w4-choice input[type="checkbox"] + .w4-choice-check,
+#steps4 .w4-check input[type="checkbox"] + span {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  margin-top: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 3px solid #beddd0;
+  border-radius: 10px;
+  background: var(--color-paper);
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+#steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::before,
+#steps4 .w4-check input[type="checkbox"] + span::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  border-radius: 6px;
+  background: #2dc38c;
+  border-bottom: 1.5px solid #2dc38c;
+  box-shadow:
+    0 0 1px #cef1e4,
+    inset 0 -2.5px 3px #62eab8,
+    inset 0 3px 3px rgba(0, 0, 0, 0.34);
+  transform: translateY(-150%);
+  opacity: 0;
+}
+
+#steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::after,
+#steps4 .w4-check input[type="checkbox"] + span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 5px;
+  height: 10px;
+  box-sizing: border-box;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.7);
+  transform-origin: center;
+  opacity: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.22));
+}
+
+#steps4 .w4-choice input[type="checkbox"]:checked + .w4-choice-check::before,
+#steps4 .w4-check input[type="checkbox"]:checked + span::before {
+  animation: templateCheckWipeDown 600ms ease-in-out forwards;
+}
+
+#steps4 .w4-choice input[type="checkbox"]:not(:checked) + .w4-choice-check::before,
+#steps4 .w4-check input[type="checkbox"]:not(:checked) + span::before {
+  animation: templateCheckWipeUp 600ms ease-in-out forwards;
+}
+
+#steps4 .w4-choice input[type="checkbox"]:checked + .w4-choice-check::after,
+#steps4 .w4-check input[type="checkbox"]:checked + span::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  transition:
+    opacity 160ms ease 180ms,
+    transform 220ms var(--ease-out) 160ms;
+}
+
+#steps4 .w4-choice input[type="checkbox"]:focus-visible + .w4-choice-check,
+#steps4 .w4-check input[type="checkbox"]:focus-visible + span {
+  outline: 2px solid var(--color-input-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft);
+}
+
+#steps4 .w4-choice {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+@keyframes templateCheckWipeDown {
+  0% {
+    transform: translateY(-150%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes templateCheckWipeUp {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-150%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#steps1, #steps2, #steps3, #steps4, #steps5)
+    input[type="checkbox"]::before,
+  #steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::before,
+  #steps4 .w4-check input[type="checkbox"] + span::before {
+    animation: none !important;
+  }
+}

@@ -97,8 +97,22 @@
   function collectAppCss(){
     if(typeof document === 'undefined') return '';
     try{
-      return Array.from(document.querySelectorAll('style'))
-        .map(s => s.textContent || '')
+      // The built /app bundle ships its CSS as <link rel=stylesheet>, not
+      // inline <style>; read the same-origin rules from every sheet so the
+      // print clone keeps the full cascade (persona cards, print rules, …).
+      return Array.from(document.styleSheets)
+        .map(sheet => {
+          try{
+            const rules = sheet.cssRules;
+            if(rules && rules.length){
+              return Array.from(rules).map(rule => rule.cssText || '').join('\n');
+            }
+          }catch(_){ /* cross-origin sheet: fall through to owner text */ }
+          const owner = sheet.ownerNode;
+          if(owner && owner.tagName === 'STYLE') return owner.textContent || '';
+          return '';
+        })
+        .filter(Boolean)
         .join('\n');
     }catch(e){
       console.warn('[PdfExport collectAppCss]', e);

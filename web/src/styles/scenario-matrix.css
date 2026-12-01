@@ -1,0 +1,242 @@
+/* W1 scenario matrix — complete Vue slice controls (2026-12-01).
+   Markup lives in W1PersonasStep.vue; legacy services remain only for AI
+   generation, scenario/persona deletion cascades, and undo. */
+
+#steps1 .scenario-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 6px;
+}
+
+#steps1 .scenario-head-row h3 {
+  margin: 0;
+}
+
+#steps1 .scenario-lede {
+  font-size: 13px;
+}
+
+#steps1 .scenario-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+#steps1 .scenario-name {
+  flex: 1;
+}
+
+#steps1 .scenario-personas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+#steps1 .scenario-personas-label {
+  margin-right: 8px;
+  font-size: 11px;
+}
+
+#steps1 .scenario-persona-check {
+  margin: 0 10px 0 0;
+  white-space: nowrap;
+}
+
+#steps1 .scenario-matrix-grid {
+  gap: 18px;
+}
+
+#steps1 .scenario-bloc h4,
+#steps1 .scenario-field > span {
+  margin: 0 0 4px;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#steps1 .scenario-cell {
+  display: block;
+  margin-bottom: 6px;
+}
+
+#steps1 .scenario-field {
+  display: block;
+  margin-top: 8px;
+}
+
+#steps1 .persona-add-row {
+  margin-top: 16px;
+}
+
+#steps1 .scenario-card {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- soft inputs ---------- */
+#steps1 .scenario-card input[type="text"],
+#steps1 .scenario-card textarea {
+  border: 2px solid transparent !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-paper-2) !important;
+  padding: 8px 10px !important;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+#steps1 .scenario-card textarea {
+  min-height: 42px !important;
+  height: auto !important;
+  resize: vertical;
+}
+
+#steps1 .scenario-card input[type="text"]:hover,
+#steps1 .scenario-card input[type="text"]:focus,
+#steps1 .scenario-card textarea:hover,
+#steps1 .scenario-card textarea:focus {
+  border-color: var(--color-input-focus) !important;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft) !important;
+  background: var(--color-paper) !important;
+  outline: none;
+}
+
+/* The scenario-name input is created with inline border/background styles. */
+#steps1 .scenario-card .scenario-head > input[type="text"] {
+  padding: 9px 12px !important;
+  font-family: var(--font-display) !important;
+  font-size: 18px !important;
+}
+
+/* ---------- 关联画像 check squares ---------- */
+#steps1 .scenario-personas label {
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  transition: background-color 150ms var(--ease-out);
+}
+
+#steps1 .scenario-personas label:hover {
+  background: var(--color-paper-2);
+}
+
+#steps1 .scenario-personas input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 250ms var(--ease-out), border-color 250ms var(--ease-out);
+}
+
+#steps1 .scenario-personas input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 150ms var(--ease-out);
+}
+
+#steps1 .scenario-personas input[type="checkbox"]:checked {
+  background: #2196f3;
+  border-color: #2196f3;
+}
+
+#steps1 .scenario-personas input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+#steps1 .scenario-personas input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 1.3 一键生成 CTA 卡片 ---------- */
+#steps1 .scenario-head-row .persona-generate-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Supplied hover mechanic from the 1.2 AI draft button (inverted colours):
+   the paper arrow circle expands into a green fill; text flips to paper. */
+#steps1 .scenario-head-row .persona-generate-btn::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  z-index: 0;
+  transition: all 450ms cubic-bezier(0.65, 0, 0.076, 1);
+}
+
+#steps1 .scenario-head-row .persona-generate-btn:hover::before {
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin-top: 0;
+  border-radius: inherit;
+  background: var(--color-switch-on);
+}
+
+#steps1 .scenario-head-row .persona-generate-btn .pgb-text,
+#steps1 .scenario-head-row .persona-generate-btn .pgb-arrow {
+  position: relative;
+  z-index: 1;
+  transition: color 450ms cubic-bezier(0.65, 0, 0.076, 1);
+}
+
+#steps1 .scenario-head-row .persona-generate-btn:hover .pgb-title {
+  color: var(--color-paper);
+}
+
+#steps1 .scenario-head-row .persona-generate-btn:hover .pgb-sub {
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #steps1 .scenario-head-row .persona-generate-btn::before,
+  #steps1 .scenario-head-row .persona-generate-btn .pgb-text,
+  #steps1 .scenario-head-row .persona-generate-btn .pgb-arrow {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  #steps1 .scenario-head-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

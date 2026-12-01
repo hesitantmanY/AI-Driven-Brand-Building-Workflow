@@ -15,7 +15,7 @@ function ok(name, cond, detail){
   else { fail++; console.log('FAIL ' + name + (detail ? ' — ' + String(detail).slice(0,200) : '')); }
 }
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'global-brand-building.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'legacy-core.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'app.js'), 'utf8');
 const historyJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'history.js'), 'utf8');
 const storeJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'store.js'), 'utf8');
@@ -77,6 +77,7 @@ function makeTab(serverState){
   const wrote = await tab.run();
   ok('另一页签已更新时首次保存弹确认', tab.prompts === 1 && wrote === false);
   ok('取消后不写盘、载入服务器最新内容', tab.puts === 0 && tab.ctx.state.work1.marker === 'restored');
+  ok('取消后写前对账基准推进到服务器最新版本', tab.ctx.lastServerStamp === 'T_RESTORE');
 
   // 无冲突：基准与服务器一致 → 不弹窗、正常落盘、基准推进到新 stamp。
   const server2 = { meta: { savedAt: 'T_LOAD' }, work1: {} };

@@ -63,15 +63,15 @@
       }
     },
     personas: [
-      { id:'p1', name:'王工', gender:'男', age:'38', occupation:'一汽变速箱采购经理', income:'二线 30 万/年', region:'长春',
+      { id:'p1', name:'', gender:'男', age:'38', occupation:'一汽变速箱采购经理', income:'二线 30 万/年', region:'长春',
         values:['资质合规','交期稳定','小批量柔性'], painPoints:'图纸响应慢、检测报告不全、价格战压力',
         channels:['行业展会','企业微信','1688'], quote:'我选供应商看资质、看交期、看配合度，价格不是第一。',
         traits:{lifestyle:'工业采购，重资质',cert:'ISTJ'} },
-      { id:'p2', name:'李博士', gender:'男', age:'35', occupation:'迈瑞医疗研发主管', income:'一线 50 万/年', region:'深圳',
+      { id:'p2', name:'', gender:'男', age:'35', occupation:'迈瑞医疗研发主管', income:'一线 50 万/年', region:'深圳',
         values:['图纸配合度','医疗资质','检测报告'], painPoints:'图纸反复改、医疗认证复杂、量产风险',
         channels:['行业展会','SIMM/CIMT','企业微信'], quote:'医疗器械件看资质和工艺文档，价格不是核心。',
         traits:{lifestyle:'医疗研发主管，重合规',cert:'INTJ'} },
-      { id:'p3', name:'陈总', gender:'男', age:'45', occupation:'专精特新渠道商', income:'经营收入 200 万/年', region:'苏州',
+      { id:'p3', name:'', gender:'男', age:'45', occupation:'专精特新渠道商', income:'经营收入 200 万/年', region:'苏州',
         values:['OEM 性价比','柔性打样','长期合作'], painPoints:'上游不稳定、账期长、缺品牌力',
         channels:['1688','行业展会','微信'], quote:'我做渠道最看重长期稳定+性价比，不是单点价格。',
         traits:{lifestyle:'渠道商，重长期',cert:'ESTJ'} }
@@ -264,9 +264,9 @@
         { value:'认证案例', evidence:'Q8=4.0', priority:'P1' }
       ],
       conditional: [
-        { value:'汽车变速箱', evidence:'p1 王工', priority:'P0' },
-        { value:'医疗器械', evidence:'p2 李博士', priority:'P0' },
-        { value:'消费电子', evidence:'p3 陈总', priority:'P1' }
+        { value:'汽车变速箱', evidence:'P1', priority:'P0' },
+        { value:'医疗器械', evidence:'P2', priority:'P0' },
+        { value:'消费电子', evidence:'P3', priority:'P1' }
       ],
       chosenFunctional: '0.005mm 精度+24h 打样+小批量柔性+医疗资质',
       chosenEmotional: '专业可靠的精密件伙伴',

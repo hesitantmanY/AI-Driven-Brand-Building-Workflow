@@ -54,6 +54,8 @@ Work3.defaultData = () => ({
     includeWork1Open:true, includeWork1Themes:true,
     ldaParams:{ k:5, passes:15, iterations:100, no_below:2, no_above:0.5 },
     ldaResult:null, ldaError:null,
+    ldaEngine:null,         // 'pos-v1' (backend) / 'llm-v1' (offline) — old results invalidated
+    ldaStale:false,         // true when an old-engine result was discarded; show rebuild hint
     topics: [],             // [{id,label,share,keywords,representative_docs}]
     wordFreqTop:[], stats:null,
     corpusComposition: null, // {real, simulated, total} — 最近一次建模的语料构成快照
@@ -129,7 +131,9 @@ Work3.syncContext = function(){
   c.tier2 = tiers.tier2 || [];
   c.targetMarket = tiers.tier1 ? tiers.tier1.name : '';
   c.targetMarketReason = tiers.tier1 ? (tiers.tier1.rationale||'') : '';
-  c.personas = state.work1.personas.map(p=>({id:p.id,name:p.name,painPoints:p.painPoints,values:p.values,quote:p.quote,region:p.region}));
+  // Demo personas intentionally carry no names; P1/P2… is a display-only
+  // fallback for 3.1's persona chips (never written back to work1.personas).
+  c.personas = state.work1.personas.map((p,i)=>({id:p.id,name:p.name||('P'+(i+1)),painPoints:p.painPoints,values:p.values,quote:p.quote,region:p.region}));
   c.valueFramework = [state.work1.values.chosenFunctional, state.work1.values.chosenEmotional, state.work1.values.chosenSocial].filter(Boolean);
   c.hasSurvey = ((state.work1.survey&&state.work1.survey.responses)||[]).length>0;
 };
@@ -154,6 +158,7 @@ Work3.renderStep = function(id){
   sec.appendChild(el('div',{class:'plate plate--empty'}));
   UI.mountMvo(sec, Work3, id);
   const fn=Work3.render[id]; if(fn) fn(sec);
+  const prv=typeof UI.stepPrevCta==='function'?UI.stepPrevCta(3,id):null; if(prv) sec.querySelector('.plate').appendChild(prv);
   // 步间跳转 CTA：本步 mvo 全过后显示「下一步 →」（2026-08-28 统一步间 CTA）
   const nxt=UI.stepNextCta(3,id); if(nxt) sec.querySelector('.plate').appendChild(nxt);
   // 跨工作坊闭环 CTA：末步 mvo 全过后显示「IV. 营销组合 →」
@@ -284,7 +289,7 @@ Work3.titles = {
 };
 Work3.subtitles = {
   scenarios:'把 Work 1 的画像与使用场景翻译为目标市场的细分场景——客群规模可估算、痛点可命中、竞品未垄断。',
-  mining:'粘贴或导入评论文本，运行 LDA 主题建模，再让 AI 归纳痛点地图（痛点必须解决，痒点是加分项）。',
+  mining:'接入 Work 1 的开放题/主题语料，真实不足时用画像生成模拟语料补足，运行 LDA 主题建模，再让 AI 归纳痛点地图（痛点必须解决，痒点是加分项）。',
   candidates:'从痛点地图生成 8–12 个备选卖点；每个卖点绑定痛点、证据与场景。',
   matrix:'逐 persona 打合意性子分 + 企业视角评可实施性；扇面筛选明星卖点，扇面外生成迁移路径。',
   proposition:'从入选卖点写价值主张与定位句（四要素填空）。不做 logo/视觉系统。',
@@ -416,15 +421,22 @@ Work3.render.scenarios = function(sec){
       sliders.appendChild(wrap);
     });
     card.appendChild(sliders);
-    // 关联画像多选
-    const pRow = el('div',{class:'chip-row',style:'margin-top:8px'});
+    // 关联画像多选：P1…P6 是 Work1 客户画像（未命名时自动编号）；点击 chip 关联/取消。
+    // 选中同时保留 maroon：PDF 导出按 .chip.maroon 只保留已关联画像（export_menu._cleanChips）。
+    card.appendChild(el('div',{class:'hint w3-scenario-persona-label'},'关联画像（点击选择）'));
+    const pRow = el('div',{class:'chip-row w3-scenario-personas',style:'margin-top:8px'});
     state.work3.context.personas.forEach(p=>{
       const on = (s.personaIds||[]).includes(p.id);
-      const chip = el('span',{class:'chip'+(on?' maroon':''),style:'cursor:pointer',onclick:()=>{
+      const toggle=()=>{
         const arr=s.personaIds=s.personaIds||[]; const j=arr.indexOf(p.id);
         if(j>=0) arr.splice(j,1); else arr.push(p.id);
         autosave(); Work3.rerender('scenarios');
-      }}, p.name);
+      };
+      const chip = el('span',{class:'chip'+(on?' maroon is-on':''),
+        role:'button',tabindex:'0','aria-pressed':on?'true':'false',style:'cursor:pointer',
+        onclick:toggle,
+        onkeydown:e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } }
+      }, p.name);
       pRow.appendChild(chip);
     });
     card.appendChild(pRow);
@@ -439,7 +451,7 @@ Work3.render.scenarios = function(sec){
 Work3.invalidateLda = function(){
   const m=state.work3.mining;
   m.ldaResult=null; m.stats=null; m.topics=[]; m.wordFreqTop=[]; m.corpusComposition=null;
-  m._simulated=false; m.ldaError=null;
+  m._simulated=false; m.ldaError=null; m.ldaEngine=null;
   (m.painMap||[]).forEach(p=>{ p.linkedTopicId=null; });
 };
 Work3.corpusCounts = function(){
@@ -484,51 +496,48 @@ Work3.compositionText = function(comp){
   const percent=n=>total?(n/total*100).toFixed(1):'0.0';
   return `实际建模语料构成：真实 ${real} 条（${percent(real)}%）+ 模拟 ${simulated} 条（${percent(simulated)}%），共 ${total} 条`;
 };
+// Supplied chevron toggle template (2026-11-29) for 「代表性文档」.
+const W3_CHEVRON_RIGHT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" aria-hidden="true"><path fill="currentColor" d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"></path></svg>';
+const W3_CHEVRON_DOWN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"></path></svg>';
+
+/* 旧分词口径（没有 engine 标记）的结果不再展示：清空并提示重新建模。
+   demo 案例保留自己的 curated 结果（无引擎标记时也不清）。
+   Vue bridge 在 hydrate 前也调用本函数，保证 3.2 切片看到同一份状态。 */
+Work3.ensureLdaEngine = function(){
+  const m=state.work3?.mining;
+  if(!m) return false;
+  const isDemo = !!(state.meta?.isDemo || state.meta?.demoCase);
+  const engineOk = m.ldaEngine === 'pos-v1' || m.ldaEngine === 'llm-v1';
+  if (m.stats && !engineOk && !isDemo) {
+    Work3.invalidateLda();
+    m.ldaStale = true;
+    autosave();
+    return true;
+  }
+  return false;
+};
+
 Work3.render.mining = function(sec){
   const plate = sec.querySelector('.plate');
   const m=state.work3.mining;
+  Work3.ensureLdaEngine();
 
-  // 语料输入（同旧版）
-  plate.appendChild(el('h4',{},'语料输入'));
-  const docsCard=el('div',{class:'plate'});
+  // 语料构成（只读）。2026-11-29 用户决定：删除本地真实语料输入模块
+  // （粘贴/导入/清空/列表），只保留构成摘要；m.documents 仍作为旧数据与
+  // 模拟语料的风格种子参与建模，不在界面添加入口。
   const simCount=(m.simulatedDocuments||[]).length;
   const counts=Work3.corpusCounts();
-  docsCard.appendChild(el('span',{class:'plate-label'},`本地真实 ${counts.localReal} 条 + 模拟 ${counts.simulated} 条（${Work3.simulatedStatus()}）`));
-  docsCard.appendChild(el('p',{class:'hint'},`Work1 上游真实来源：开放题 ${counts.openAvailable} 条（${m.includeWork1Open?'按勾选纳入 '+counts.openUsed+' 条':'未纳入'}）；主题 ${counts.themesAvailable} 条（${m.includeWork1Themes?'按勾选纳入 '+counts.themesUsed+' 条':'未纳入'}）。当前实际纳入真实 ${counts.realUsed} 条 + 模拟 ${counts.simulatedUsed} 条，共 ${counts.total} 条。`));
-  const docList=el('div',{style:{maxHeight:'180px',overflow:'auto',marginBottom:'10px'}});
-  function renderDocs(){
-    docList.innerHTML='';
-    m.documents.slice(0,50).forEach((d,i)=>{
-      docList.appendChild(el('div',{style:{display:'flex',gap:'8px','align-items':'flex-start',padding:'4px 0',borderBottom:'1px solid var(--color-rule)'}},
-        el('span',{class:'mono',style:{'font-size':'11px',color:'var(--color-ink-2)','min-width':'28px'}}, '#'+(i+1)),
-        el('div',{style:{flex:1,'font-size':'13px'}}, d.slice(0,180)+(d.length>180?'…':'')),
-        el('button',Interaction.deleteButton({class:'ghost small',onclick:e=>Work3.removeDocument('real',i,e.currentTarget)},'真实语料','第 '+(i+1)+' 条',i,()=>m.documents),'×')));
-    });
-    if(m.documents.length>50) docList.appendChild(el('p',{class:'hint'},`还有 ${m.documents.length-50} 条未显示`));
-  }
-  renderDocs();
-  docsCard.appendChild(docList);
-  const paste=el('textarea',{rows:4,placeholder:'粘贴评论/访谈/工单，每行一条或空行分隔…'});
-  docsCard.appendChild(paste);
-  docsCard.appendChild(el('div',{class:'ai-actions',style:{'margin-top':'8px'}},
-    el('button',{onclick:()=>{
-      const lines=paste.value.split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
-      m.documents.push(...lines); paste.value=''; Work3.invalidateLda(); autosave(); Work3.rerender('mining');
-    }},'添加到语料'),
-    el('label',{class:'ghost',title: backendOnline ? '' : '需要启动本地服务才可导入，当前不可用',
-      style:{display:'inline-flex',alignItems:'center',gap:'6px',cursor: backendOnline ? 'pointer' : 'not-allowed',opacity: backendOnline ? 1 : .5,'font-family':'var(--font-mono)','font-size':'11px','letter-spacing':'.15em','padding':'9px 16px'}},
-      backendOnline ? '导入 Excel/CSV' : '导入 Excel/CSV（需本地服务）',
-      el('input',{type:'file',accept:'.xlsx,.xls,.csv,.txt',style:{display:'none'},onchange:e=>Work3.importExcel(e.target.files[0],renderDocs)})
-    ),
-    el('button',{class:'ghost danger',onclick:e=>Work3.clearCorpus('real',e.currentTarget)},'清空本地真实语料')
-  ));
-  plate.appendChild(docsCard);
+  const compCard=el('div',{class:'plate'});
+  compCard.appendChild(el('span',{class:'plate-label'},`语料构成 · 本地真实 ${counts.localReal} 条 + 模拟 ${counts.simulated} 条（${Work3.simulatedStatus()}）`));
+  compCard.appendChild(el('p',{class:'hint'},`Work1 上游真实来源：开放题 ${counts.openAvailable} 条（${m.includeWork1Open?'按勾选纳入 '+counts.openUsed+' 条':'未纳入'}）；主题 ${counts.themesAvailable} 条（${m.includeWork1Themes?'按勾选纳入 '+counts.themesUsed+' 条':'未纳入'}）。当前实际纳入真实 ${counts.realUsed} 条 + 模拟 ${counts.simulatedUsed} 条，共 ${counts.total} 条。`));
+  plate.appendChild(compCard);
 
   // 模拟语料生成（2026-08-29 共识：真实 <3 补足；足量后作补充参与建模，可勾选退出）
   const simGen = el('div',{class:'ai-box',style:{margin:'12px 0 0'}});
   const simMid = el('div',{class:'ai-box-mid'});
   if(counts.total<3) simMid.appendChild(el('p',{class:'hint',style:{margin:'0 0 8px'}},`当前纳入真实 ${counts.realUsed} 条、模拟 ${counts.simulatedUsed} 条，共 ${counts.total} 条，不足 3 条：可生成模拟语料补足后建模，模拟产出会全程标注。`));
-  const simBtn = el('button',{class:'primary'}, simCount?'重新生成模拟语料':'生成模拟语料（基于画像）');
+  // 3.2 模拟语料生成：opt-in 纸色三球弹跳 loader（Runner 读 data-bounce-loader）。
+  const simBtn = el('button',{class:'primary w3-sim-btn','data-bounce-loader':'true'}, simCount?'重新生成模拟语料':'生成模拟语料（基于画像）');
   simMid.appendChild(simBtn);
   simMid.appendChild(el('label',{style:{display:'flex',gap:'6px','align-items':'center','font-family':'var(--font-body)','text-transform':'none','letter-spacing':0,'font-size':'13px','margin-top':'6px'}},
     el('input',{type:'checkbox',checked:m.includeNegative!==false,onchange:e=>{m.includeNegative=e.target.checked;autosave();}}),
@@ -585,10 +594,15 @@ Work3.render.mining = function(sec){
   adv.appendChild(UI.field('no_above', el('input',{type:'number',min:0.1,max:1,step:0.05,value:p.no_above,oninput:e=>{p.no_above=parseFloat(e.target.value);Work3.invalidateLda();autosave()}})));
   plate.appendChild(adv);
 
+  // 旧结果清空后的重建提示贴着真正能重建的按钮。
+  // 「重新生成模拟语料」只换语料，不会跑 LDA，提示会一直保留到 AI 起草成功。
+  if (m.ldaStale) plate.appendChild(el('div',{class:'warning'},'旧建模结果已按新分词口径清空。请点击下方「AI 起草痛点地图」重跑 LDA + 痛点地图；仅重新生成语料不会重建主题。'));
+
   // 主按键：AI 起草痛点地图（2 单元流水线：确保主题 → 痛点地图）
   const aiBox = el('div',{class:'ai-box'});
   const mid = el('div',{class:'ai-box-mid'});
-  const painBtn = el('button',{class:'primary'}, state.work3._painMapGenerated ? '重新生成痛点地图' : 'AI 起草痛点地图');
+  // 3.2 痛点地图生成：opt-in 纸色 domino loader（与同一步的模拟语料 bounce 错开）。
+  const painBtn = el('button',{class:'primary w3-pain-btn','data-domino-loader':'true'}, state.work3._painMapGenerated ? '重新生成痛点地图' : 'AI 起草痛点地图');
   mid.appendChild(painBtn);
   const handle = (typeof AiContext!=='undefined')
     ? AiContext.mountSettings(mid,{workId:'work3', needs:['sbu','personas','scenarios'], fewShotKey:'work3.painmap',
@@ -621,8 +635,10 @@ Work3.render.mining = function(sec){
       el('div',{class:'hint'},'Coherence c_v'),
       el('div',{class:'mono',style:{'font-size':'22px','color':'var(--color-accent)'}}, m.stats.coherence)));
     plate.appendChild(st);
-    if(m.wordFreqTop && m.wordFreqTop.length){
-      plate.appendChild(el('h5',{},'Top 25 高频词'));
+    if(m._simulated){
+      plate.appendChild(el('p',{class:'hint'},'离线模拟建模不提供词频统计（LLM 无法给出可信计数）。'));
+    } else if(m.wordFreqTop && m.wordFreqTop.length){
+      plate.appendChild(el('h5',{},'Top 25 高频名词'));
       const wf=el('section',{class:'plate'}, el('span',{class:'plate-label'},'F5 · TICK ROWS · 词频'));
       renderBarChart(wf, m.wordFreqTop.slice(0,15).map(w=>({label:w.word,value:w.count})),{});
       plate.appendChild(wf);
@@ -638,9 +654,20 @@ Work3.render.mining = function(sec){
       t.keywords.slice(0,10).forEach(k=>kw.appendChild(el('span',{class:'chip'}, k.word+' '+Math.round(k.weight*100))));
       card.appendChild(kw);
       if(t.representative_docs && t.representative_docs.length){
-        const ex=el('details',{style:{'margin-top':'8px'}});
-        ex.appendChild(el('summary',{class:'hint'},'代表性文档'));
-        t.representative_docs.forEach(d=>ex.appendChild(el('p',{class:'quote'},d)));
+        const ex=el('div',{class:'w3-docs',style:{'margin-top':'8px'}});
+        const body=el('div',{class:'w3-docs-body',hidden:true});
+        t.representative_docs.forEach(d=>body.appendChild(el('p',{class:'quote'},d)));
+        const checkbox=el('input',{type:'checkbox',class:'w3-docs-check'});
+        checkbox.addEventListener('change',()=>{ body.hidden = !checkbox.checked; });
+        ex.appendChild(el('label',{class:'w3-docs-toggle'},
+          checkbox,
+          el('span',{class:'w3-docs-icon'},
+            el('span',{class:'chevron-right',html:W3_CHEVRON_RIGHT}),
+            el('span',{class:'chevron-down',html:W3_CHEVRON_DOWN})
+          ),
+          el('span',{class:'w3-docs-text'},'代表性文档')
+        ));
+        ex.appendChild(body);
         card.appendChild(ex);
       }
       plate.appendChild(card);
@@ -652,13 +679,13 @@ Work3.render.mining = function(sec){
   plate.appendChild(el('h4',{},'痛点地图'));
   if(m.painMap.length){
     const table=el('div',{class:'table-wrap'});
-    const t=el('table',{class:'data'});
+    const t=el('table',{class:'data w3-pain-table'});
     t.innerHTML='<thead><tr><th style="width:20%">痛点/痒点</th><th>证据</th><th style="width:9%">频次</th><th style="width:9%">类型</th><th style="width:14%">场景</th><th>对应需求</th><th style="width:44px"></th></tr></thead>';
     const tb=el('tbody');
     m.painMap.forEach((p,i)=>{
       const tr=el('tr');
-      tr.appendChild(el('td',{},el('input',{value:p.pain,oninput:e=>{p.pain=e.target.value;autosave()}})));
-      tr.appendChild(el('td',{},el('textarea',{rows:1,oninput:e=>{p.evidence=e.target.value;autosave()}},p.evidence)));
+      tr.appendChild(el('td',{},el('input',{value:p.pain,placeholder:'痛点 / 痒点（必填）',oninput:e=>{p.pain=e.target.value;autosave()}})));
+      tr.appendChild(el('td',{},el('textarea',{rows:1,placeholder:'证据：语料摘录 / 数据 / 观察',oninput:e=>{p.evidence=e.target.value;autosave()}},p.evidence)));
       tr.appendChild(el('td',{},el('select',{onchange:e=>{p.frequency=e.target.value;autosave()}},
         ...['高','中','低'].map(v=>{const o=el('option',{value:v},v);if(p.frequency===v)o.selected=true;return o;}))));
       tr.appendChild(el('td',{},el('select',{onchange:e=>{p.type=e.target.value;autosave()}},
@@ -791,6 +818,12 @@ Work3.generateSimulatedDocs = async function(btn, container, cfg){
   const isCurrent=()=>state===workspace && state.work3.mining===m && !(state.meta?.isDemo||state.meta?.demoCase);
   if(!isCurrent())return false;
   const useManual = state.settings.manualMode || !API.config().apiKey;
+  const needs={
+    workId:'work3',
+    sections:(cfg?.sections||['sbu','personas','scenarios','valueFramework']).slice()
+  };
+  if(!useManual && typeof API._blockIfNoContext==='function'
+      && API._blockIfNoContext(container, needs)) return false;
   const apply = (r)=>{
     if(!isCurrent())return false;
     const list = (Array.isArray(r?.documents)?r.documents:[])
@@ -813,7 +846,7 @@ Work3.generateSimulatedDocs = async function(btn, container, cfg){
   if(!task)return false;
   try{
     const messages = AiContext.buildPrompt({
-      workId:'work3', sections:(cfg?.sections||['sbu','personas','scenarios','valueFramework']),
+      workId:'work3', sections:needs.sections,
       system, instruction:user
     });
     const r = await API.callJson(messages,{signal:task.controller.signal,
@@ -863,7 +896,11 @@ Work3.markEvidenceSources = function(topics,labeled){
     const exact=(labeled||[]).filter(d=>String(d.text)===text);
     const matches=exact.length?exact:(labeled||[]).filter(d=>String(d.text)===body);
     const sources=[...new Set(matches.map(d=>d.source))];
-    return '['+(sources.length?sources.join('/'):'来源待核对')+'] '+(exact.length?text:body);
+    // 真实是默认来源，不挂 tag；只有模拟（必须标注）或无法匹配时才加前缀。
+    const tag=sources.includes('模拟')
+      ? '[' + (sources.includes('真实') ? '真实/模拟' : '模拟') + '] '
+      : (sources.length ? '' : '[来源待核对] ');
+    return tag + (exact.length?text:body);
   })}));
 };
 
@@ -892,15 +929,18 @@ Work3.runLDA = async function(btn, silent, taskHandle){
     if(task.aborted || !isCurrent())return false;
     if(!inputsCurrent()){showToast('语料或建模参数已变化，未应用旧结果；请重新运行建模');return false;}
     if(!result || typeof result!=='object')throw new Error('主题建模未返回有效结果');
-    m._simulated = !useBackend;
     if(result.error){
       Work3.invalidateLda();
       m.ldaError=result.error;
     } else{
+      m._simulated = !useBackend;
+      m.ldaEngine = useBackend ? (result.engine || 'pos-v1') : 'llm-v1';
+      m.ldaStale = false;
       m.ldaError=null;
       m.stats=result.stats;
       m.topics=Work3.markEvidenceSources(result.topics,labeled);
-      m.wordFreqTop=result.word_freq_top;
+      // 离线 LLM 模拟没有可信词频：不展示编造的数字。
+      m.wordFreqTop = useBackend ? (result.word_freq_top || []) : [];
       m.corpusComposition = { real: labeled.length - simUsed, simulated: simUsed, total: docs.length };
     }
     autosave();
@@ -916,13 +956,13 @@ Work3.runLDA = async function(btn, silent, taskHandle){
 };
 
 Work3.llmLdaSim = async function(docs, k, signal){
-  const sys=`你是 LDA 主题建模模拟器。对给定的 ${docs.length} 条文档，模拟出 ${k} 个主题。输出 JSON: {"stats":{"raw_count":${docs.length},"valid_count":${docs.length},"total_words":0,"vocab_size":0,"coherence":0.5},"topics":[{"id":0,"label":"","share":20,"keywords":[{"word":"","weight":0.02}],"representative_docs":[""]}],"word_freq_top":[{"word":"","count":10}]}`;
+  const sys=`你是 LDA 主题建模模拟器。对给定的 ${docs.length} 条文档，模拟出 ${k} 个主题。keywords 只使用语料中实际出现的名词或时间词，不要副词、泛化动词/形容词（如 怕/希望/舒服），不要输出 word_freq_top（离线模拟没有可信词频）。输出 JSON: {"stats":{"raw_count":${docs.length},"valid_count":${docs.length},"total_words":0,"vocab_size":0,"coherence":0.5},"topics":[{"id":0,"label":"","share":20,"keywords":[{"word":"","weight":0.02}],"representative_docs":[""]}]}`;
   const sample=docs.slice(0,30).map((d,i)=>`${i+1}. ${d.slice(0,150)}`).join('\n');
   const r=await API.callJson([{role:'system',content:sys},{role:'user',content:sample}],{signal,
-    schema:{type:'object', required:['topics'], fields:{topics:{type:'array'}, word_freq_top:{type:'array'}}}});
+    schema:{type:'object', required:['topics'], fields:{topics:{type:'array'}}}});
   if(!r) throw new Error('LLM 模拟返回空');
   r.topics=(r.topics||[]).slice(0,k).map((t,i)=>({id:i,label:t.label||'',share:t.share||Math.round(100/k),keywords:(t.keywords||[]).slice(0,12),representative_docs:(t.representative_docs||[]).slice(0,3)}));
-  r.word_freq_top=r.word_freq_top||[];
+  r.word_freq_top=[];
   return r;
 };
 
@@ -1202,6 +1242,30 @@ Work3.entrySuggestion = function(x, y){
   return { ok:false, text: parts.join('；') };
 };
 
+/* 矩阵派生选择：扇面/切分线自动选中，手动确认过的保留原值。
+   Vue 切片调用同一函数（legacy render 的旧路径仍保留自己的内联逻辑）。 */
+Work3.syncMatrixSelection = function(){
+  const pts=Work3.computeMatrix().filter(p=>(p.name||'').trim());
+  const cuts=Work3.effectiveCuts();
+  const inSector=pts.filter(p=>Work3.isInSector(p.x,p.y)).map(p=>p.id);
+  const manual=new Set(state.work3.matrix.manualSelected||[]);
+  pts.forEach(p=>{
+    if(!manual.has(p.id)){
+      p.selected = state.work3.matrix.showSector
+        ? (inSector.includes(p.id) && p.x>=cuts.xCut && p.y>=cuts.yCut)
+        : (p.x>=cuts.xCut && p.y>=cuts.yCut);
+    } else {
+      p.selected = !!p.selected;
+    }
+  });
+  state.work3.proposition.coreValueIds = pts.filter(p=>p.selected).map(p=>p.id);
+  const autoSel = new Set(state.work3.proposition.coreValueIds);
+  (state.work3.candidates||[]).forEach(c=>{
+    if(!manual.has(c.id)) c.selected = autoSel.has(c.id);
+  });
+  return pts;
+};
+
 Work3.render.matrix = function(sec){
   const plate = sec.querySelector('.plate');
   const cs=state.work3.candidates;
@@ -1406,6 +1470,10 @@ Work3.render.matrix = function(sec){
    _scoreDone 记录已完成细粒度单元，断点续跑只补缺，人工编辑保留。 */
 Work3.runDoubleScoring = async function(button, container, cfg){
   const useManual = state.settings.manualMode || !API.config().apiKey;
+  const scoringNeeds={
+    workId:'work3',
+    sections:(cfg?.sections||['sbu','personas','painMap','scenarios']).slice()
+  };
   if(useManual){
     // 手动模式：两个粗粒度提示词（合意性 / 可实施性），逐单元复制粘贴
     const dimsD=state.work3.dimensions.desirability, dimsI=state.work3.dimensions.implementability;
@@ -1427,6 +1495,8 @@ Work3.runDoubleScoring = async function(button, container, cfg){
     API._manualPipeline(container,'双维评分',units,done,(k)=>done.add(k));
     return;
   }
+  if(typeof API._blockIfNoContext==='function'
+      && API._blockIfNoContext(container, scoringNeeds)) return false;
   // 2026-08-29 重新生成语义：已评分 → 清断点完整重跑（直接覆盖，不确认）
   const hasScoredNow = state.work3.candidates.some(c=>state.work3.dimensions.desirability.some(d=>c[d.key]!=null) ||
                                     state.work3.dimensions.implementability.some(d=>c[d.key]!=null) ||
@@ -1439,10 +1509,10 @@ Work3.runDoubleScoring = async function(button, container, cfg){
     total:Work3._scorePending(), pausable:true});
   if(!task) return;
   try{
-    await Work3._scoreAxis('desirability', task,regenerating);
+    await Work3._scoreAxis('desirability', task,regenerating,scoringNeeds);
     if(task.aborted) return;
     await Runner.checkpoint();
-    await Work3._scoreAxis('implementability', task);
+    await Work3._scoreAxis('implementability', task,false,scoringNeeds);
     if(task.aborted) return;
     state.work3._scoreDone=[];  // 全部完成，清断点
     showToast('双维评分完成');
@@ -1464,7 +1534,7 @@ Work3._scorePending = function(){
 };
 
 /* 单轴细粒度评分循环（复用 _scoreDone 断点） */
-Work3._scoreAxis = async function(axis, task,replaceDirect=false){
+Work3._scoreAxis = async function(axis, task,replaceDirect=false,needs=null){
   const cs=state.work3.candidates.filter(c=>(c.name||'').trim());
   const personas=state.work3.context.personas;
   const hasSurvey=state.work3.context.hasSurvey;
@@ -1474,6 +1544,12 @@ Work3._scoreAxis = async function(axis, task,replaceDirect=false){
   const dims=state.work3.dimensions[axis];
   const callOne = async (sys, user)=>{
     const messages = [{role:'system',content:sys},{role:'user',content:user}];
+    if(typeof AiContext!=='undefined' && typeof AiContext.tagMessages==='function'){
+      AiContext.tagMessages(messages, needs || {
+        workId:'work3',
+        sections:['sbu','personas','painMap','scenarios']
+      });
+    }
     // AI03：维度键随 dims 动态，条目不逐键校验；顶层必须是对象（防返回数组/标量）
     return API.callJson(messages,{signal:task.controller.signal,
       schema:{type:'object'}});
@@ -1543,13 +1619,50 @@ Work3.generateMigration = function(btn, container, outside){
 };
 
 /* ---------- 5. 主张与定位 ---------- */
+Work3.selectedCoreCandidates = function(){
+  const p=state.work3.proposition;
+  return state.work3.candidates
+    .filter(c=>p.coreValueIds.includes(c.id) || c.selected)
+    .sort((a,b)=>{ const ia=p.coreValueIds.indexOf(a.id), ib=p.coreValueIds.indexOf(b.id); return (ia<0?9999:ia)-(ib<0?9999:ib); });
+};
+
+Work3.runPropositionPipeline = function(propBtn, container, cfg){
+  const p=state.work3.proposition;
+  if(!Work3.guardProposition()) return;
+  const selected=Work3.selectedCoreCandidates();
+  const generated=(p.alternatives||[]).length>0;
+  const selTxt=()=>selected.map(c=>c.name+'('+(c.description||'')+')').join('；');
+  if(generated) state.work3._pipeProp=[];   // 重新生成：清断点，两个单元完整重跑
+  const units=[
+    {key:'prop:alt',label:'价值主张备选',jsonMode:true,
+      schema:{type:'object', required:['alternatives'], fields:{alternatives:{type:'array'}}},
+      buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,
+        system:'你是品牌战略顾问。生成 3 个差异化价值主张，每个 20-40 字，说清"为谁、提供什么、有何不同"。',
+        instruction:'SBU:'+state.work1.sbu.name+'\n目标市场:'+(state.work3.context.targetMarket||'')+ '\n入选卖点:'+selTxt()+
+          '\n画像:'+state.work3.context.personas.map(x=>x.name+':'+((Array.isArray(x.painPoints)?x.painPoints.join('；'):x.painPoints)||'')).join('；')+
+          '\n输出: {"alternatives":[{"text":""}]}',
+        fewShot:cfg.fewShot}),
+      // 覆盖语义：整组替换（首次为空数组等同追加；重生成不叠加旧候选）
+      onResult:r=>{ if(!r?.alternatives){ showToast('AI 未返回备选方案，已保留原值'); return; } p.alternatives=r.alternatives.map(a=>({id:uid('alt'),text:a.text||''})); autosave(); }},
+    {key:'prop:pos',label:'定位句建议',jsonMode:true,
+      schema:{type:'object', required:['positioning'], fields:{positioning:{type:'object'}}},
+      buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,
+        system:'你是品牌定位顾问。按四要素（品类/目标客群/差异化卖点/可量化利益）给定位句填空建议。',
+        instruction:'SBU:'+state.work1.sbu.name+'\n价值主张候选:'+(p.alternatives.map(a=>a.text).join('；')||selTxt())+
+          '\n输出: {"positioning":{"brand":"","audience":"","coreValue":"","category":""}}',
+        fewShot:'work3.positioning'}),
+      onResult:r=>{ if(!r?.positioning){ showToast('AI 未返回定位句，已保留原值'); return; } ['brand','audience','coreValue','category'].forEach(k=>{ if(r.positioning[k]) p.positioning[k]=r.positioning[k]; }); autosave(); }}
+  ];
+  API.aiPipeline({button:propBtn, container, label:'AI 起草主张与定位', units,
+    store:{get(){return state.work3._pipeProp||[];}, set(v){state.work3._pipeProp=v;}},
+    onDone:()=>Work3.rerender('proposition')});
+};
+
 Work3.render.proposition = function(sec){
   const plate = sec.querySelector('.plate');
   const p=state.work3.proposition;
   // 显示顺序 = coreValueIds（主辅），不在顺序表里的（扇面直选）排在末尾——否则拖拽后数据变了界面不动
-  const selected=state.work3.candidates
-    .filter(c=>p.coreValueIds.includes(c.id) || c.selected)
-    .sort((a,b)=>{ const ia=p.coreValueIds.indexOf(a.id), ib=p.coreValueIds.indexOf(b.id); return (ia<0?9999:ia)-(ib<0?9999:ib); });
+  const selected=Work3.selectedCoreCandidates();
 
   plate.appendChild(el('h4',{},'入选核心卖点（拖拽排序 = 主辅）'));
   if(!selected.length) plate.appendChild(el('div',{class:'warning'},'尚未在矩阵中选择卖点。'));
@@ -1595,35 +1708,7 @@ Work3.render.proposition = function(sec){
     ? AiContext.mountSettings(mid,{workId:'work3', needs:['sbu','personas','differentiators','scenarios','painMap'], fewShotKey:'work3.alternatives',
         preview:()=>({system:'3 个备选主张 → 定位句四要素', instruction:'点击后按单元顺序执行'})})
     : {current:()=>({sections:['sbu','personas','differentiators'], fewShot:'work3.alternatives'})};
-  propBtn.addEventListener('click', ()=>{
-    if(!Work3.guardProposition()) return;
-    const cfg=handle.current();
-    const selTxt=()=>selected.map(c=>c.name+'('+(c.description||'')+')').join('；');
-    if(generated) state.work3._pipeProp=[];   // 重新生成：清断点，两个单元完整重跑
-    const units=[
-      {key:'prop:alt',label:'价值主张备选',jsonMode:true,
-        schema:{type:'object', required:['alternatives'], fields:{alternatives:{type:'array'}}},
-        buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,
-          system:'你是品牌战略顾问。生成 3 个差异化价值主张，每个 20-40 字，说清"为谁、提供什么、有何不同"。',
-          instruction:'SBU:'+state.work1.sbu.name+'\n目标市场:'+(state.work3.context.targetMarket||'')+ '\n入选卖点:'+selTxt()+
-            '\n画像:'+state.work3.context.personas.map(x=>x.name+':'+((Array.isArray(x.painPoints)?x.painPoints.join('；'):x.painPoints)||'')).join('；')+
-            '\n输出: {"alternatives":[{"text":""}]}',
-          fewShot:cfg.fewShot}),
-        // 覆盖语义：整组替换（首次为空数组等同追加；重生成不叠加旧候选）
-        onResult:r=>{ if(!r?.alternatives){ showToast('AI 未返回备选方案，已保留原值'); return; } p.alternatives=r.alternatives.map(a=>({id:uid('alt'),text:a.text||''})); autosave(); }},
-      {key:'prop:pos',label:'定位句建议',jsonMode:true,
-        schema:{type:'object', required:['positioning'], fields:{positioning:{type:'object'}}},
-        buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,
-          system:'你是品牌定位顾问。按四要素（品类/目标客群/差异化卖点/可量化利益）给定位句填空建议。',
-          instruction:'SBU:'+state.work1.sbu.name+'\n价值主张候选:'+(p.alternatives.map(a=>a.text).join('；')||selTxt())+
-            '\n输出: {"positioning":{"brand":"","audience":"","coreValue":"","category":""}}',
-          fewShot:'work3.positioning'}),
-        onResult:r=>{ if(!r?.positioning){ showToast('AI 未返回定位句，已保留原值'); return; } ['brand','audience','coreValue','category'].forEach(k=>{ if(r.positioning[k]) p.positioning[k]=r.positioning[k]; }); autosave(); }}
-    ];
-    API.aiPipeline({button:propBtn, container:mid, label:'AI 起草主张与定位', units,
-      store:{get(){return state.work3._pipeProp||[];}, set(v){state.work3._pipeProp=v;}},
-      onDone:()=>Work3.rerender('proposition')});
-  });
+  propBtn.addEventListener('click', ()=>Work3.runPropositionPipeline(propBtn, mid, handle.current()));
   aiBox.appendChild(mid);
   plate.appendChild(aiBox);
 
@@ -1703,24 +1788,11 @@ Work3.updatePositioning = function(){
 };
 
 /* ---------- 6. 人格与 Slogan ---------- */
-Work3.render.identity = function(sec){
-  const plate = sec.querySelector('.plate');
+Work3.runIdentityPipeline = function(idBtn, container, cfg){
   const id=state.work3.identity;
-
-  // 主按键：AI 起草人格与 Slogan（2 单元：人格 → Slogan）
-  const aiBox = el('div',{class:'ai-box'});
-  const mid = el('div',{class:'ai-box-mid'});
-  const idGenerated = !!((state.work3.identity.mbti||'') || (state.work3.identity.personalityTraits||[]).length || (state.work3.identity.sloganOptions||[]).length);
-  const idBtn = el('button',{class:'primary'}, idGenerated ? '重新生成人格与 Slogan' : 'AI 起草人格与 Slogan');
-  mid.appendChild(idBtn);
-  const handle = (typeof AiContext!=='undefined')
-    ? AiContext.mountSettings(mid,{workId:'work3', needs:['sbu','positioning','differentiators'], fewShotKey:'work3.identity',
-        preview:()=>({system:'MBTI + 特质 → 5 个 slogan', instruction:'点击后按单元顺序执行'})})
-    : {current:()=>({sections:['sbu','positioning'], fewShot:'work3.identity'})};
-  idBtn.addEventListener('click', ()=>{
-    const cfg=handle.current();
-    const p=state.work3.proposition;
-    if(idGenerated) state.work3._pipeIdentity=[];   // 重新生成：清断点完整重跑
+  const p=state.work3.proposition;
+  const idGenerated = !!((id.mbti||'') || (id.personalityTraits||[]).length || (id.sloganOptions||[]).length);
+  if(idGenerated) state.work3._pipeIdentity=[];   // 重新生成：清断点完整重跑
     const units=[
       {key:'id:persona',label:'品牌人格',jsonMode:true,
         schema:{type:'object', required:['mbti'], fields:{mbti:{type:'string'}, traits:{type:'array'}}},
@@ -1740,10 +1812,26 @@ Work3.render.identity = function(sec){
         // 2026-08-29 重新生成语义：整组替换（不追加叠加）；chosenSlogan 失效则清空
         onResult:r=>{ if(!r?.slogans){ showToast('AI 未返回 Slogan 候选，已保留原值'); return; } id.sloganOptions=r.slogans.slice(); if(id.chosenSlogan && !id.sloganOptions.includes(id.chosenSlogan)) id.chosenSlogan=''; autosave(); }}
     ];
-    API.aiPipeline({button:idBtn, container:mid, label:'AI 起草人格与 Slogan', units,
+    API.aiPipeline({button:idBtn, container, label:'AI 起草人格与 Slogan', units,
       store:{get(){return state.work3._pipeIdentity||[];}, set(v){state.work3._pipeIdentity=v;}},
       onDone:()=>Work3.rerender('identity')});
-  });
+};
+
+Work3.render.identity = function(sec){
+  const plate = sec.querySelector('.plate');
+  const id=state.work3.identity;
+
+  // 主按键：AI 起草人格与 Slogan（2 单元：人格 → Slogan）
+  const aiBox = el('div',{class:'ai-box'});
+  const mid = el('div',{class:'ai-box-mid'});
+  const idGenerated = !!((state.work3.identity.mbti||'') || (state.work3.identity.personalityTraits||[]).length || (state.work3.identity.sloganOptions||[]).length);
+  const idBtn = el('button',{class:'primary'}, idGenerated ? '重新生成人格与 Slogan' : 'AI 起草人格与 Slogan');
+  mid.appendChild(idBtn);
+  const handle = (typeof AiContext!=='undefined')
+    ? AiContext.mountSettings(mid,{workId:'work3', needs:['sbu','positioning','differentiators'], fewShotKey:'work3.identity',
+        preview:()=>({system:'MBTI + 特质 → 5 个 slogan', instruction:'点击后按单元顺序执行'})})
+    : {current:()=>({sections:['sbu','positioning'], fewShot:'work3.identity'})};
+  idBtn.addEventListener('click', ()=>Work3.runIdentityPipeline(idBtn, mid, handle.current()));
   aiBox.appendChild(mid);
   plate.appendChild(aiBox);
 

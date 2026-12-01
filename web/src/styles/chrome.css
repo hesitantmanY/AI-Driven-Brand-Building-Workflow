@@ -1,0 +1,146 @@
+/* Chrome active states — 2026-11-28.
+   Replaces the ink-filled active tab/subtab/mode-switch from interaction.css
+   (direction B) with a lighter editorial treatment: paper fill, accent text,
+   accent underline/outline, paper-2 hover. Loaded after interaction.css. */
+
+/* Top workshop tabs */
+.tab.active,
+.tab.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.tab.active .tab-num {
+  color: var(--color-accent);
+}
+
+.tab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.tab.active:hover {
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+}
+
+/* Step subtabs */
+.subtab.active,
+.subtab.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.subtab.active .sub-num {
+  color: var(--color-accent);
+}
+
+.subtab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.subtab.active:hover {
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+}
+
+/* API auto/manual mode switch */
+.mode-switch {
+  border-color: var(--color-rule);
+}
+
+.mode-switch button {
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  border-right-color: var(--color-rule);
+}
+
+.mode-switch button:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.mode-switch button.active,
+.mode-switch button.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* Other ink-filled active / selected controls */
+.sbu-seg.is-on,
+.sbu-seg.is-on:hover,
+.partner-chip .sbu-seg.is-on,
+.partner-chip .sbu-seg.is-on:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.yn-pill button.active,
+.yn-pill button.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.yn-pill.on {
+  background: var(--color-paper);
+  border-color: var(--color-accent);
+}
+
+.yn-pill.on::after {
+  color: var(--color-accent);
+}
+
+.sbu-chip.on,
+.sbu-chip.on:hover {
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.card.selected {
+  background: var(--color-paper-2);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.tier-card.active {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.tier-card.active .tier-card-name {
+  color: var(--color-accent);
+}
+
+.tier-card.active .tier-card-badge {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.tier-card.active .tier-card-meta {
+  color: var(--color-ink-2);
+}
+
+.tier-card.active .tier-est {
+  border-top-color: var(--color-rule);
+}
+
+.tier-card.active .tier-est div {
+  color: var(--color-ink-2);
+}
+
+.tier-card.active .tier-est b {
+  color: var(--color-ink);
+}
+
+.tier-card.active::after {
+  color: var(--color-accent);
+}

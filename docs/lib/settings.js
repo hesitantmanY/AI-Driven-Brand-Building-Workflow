@@ -44,6 +44,16 @@ var Settings = {
     if(!sw) return;
     var manual = !!state.settings.manualMode || !this.hasKey();
     var forceManual = !this.hasKey();
+    var active = manual ? 'manual' : 'api';
+    if(typeof window!=='undefined' && window.dispatchEvent){
+      window.dispatchEvent(new CustomEvent('gbw:mode-state-changed',{detail:{
+        active,
+        apiDisabled:forceManual,
+        apiTitle:forceManual?'请先点设置配置 API Key':''
+      }}));
+    }
+    var host=document.getElementById('mastheadActions');
+    if(host && host.dataset && host.dataset.vueOwned==='true')return;
     for(var i = 0; i < sw.querySelectorAll('button').length; i++){
       var b = sw.querySelectorAll('button')[i];
       var m = b.dataset.mode;
@@ -158,6 +168,12 @@ var Settings = {
       backendUrl: $('#setBackendUrl').value.trim() || DEFAULT_SETTINGS.backendUrl
     };
     if(key) body.apiKey = key;
+    var backendUrl = typeof parseBackendUrl==='function' ? parseBackendUrl(body.backendUrl) : null;
+    if(!backendUrl){
+      showToast('本地服务地址仅支持 127.0.0.1 / localhost / ::1，且不能包含路径');
+      return null;
+    }
+    body.backendUrl = backendUrl;
     try{
       var res = await fetch(apiUrl('/api/config'), {
         method: 'PUT',

@@ -1,0 +1,963 @@
+/* Workshop 2 complete Vue slices: framework, evaluate, decision.
+   Reuses W1 soft controls and keeps the editorial paper/rule hierarchy. */
+
+.w2-framework,
+.w2-evaluate,
+.w2-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.w2-section {
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.w2-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-ink-2);
+}
+
+.w2-warning {
+  padding: 12px 16px;
+  border: 1px solid var(--color-warn);
+  border-left-width: 3px;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  color: var(--color-warn);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 矩阵结论卡 — 2.3 的分析结论（无明星 = 战略取舍，不代填）。
+   参考用户给出的 macOS window 模板（2026-11-29）：浅蓝纸底 + 8px 圆角 +
+   三色圆点工具条；模板的 190×254 固定尺寸改为整行宽、高度随内容。
+   内容仍保留 accent kicker + display 结论句 + mono 脚注。 */
+.w2-verdict-card {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f8fbfe;
+}
+
+.w2-verdict-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+}
+
+.w2-verdict-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.w2-verdict-dot--red {
+  background: #ff605c;
+}
+
+.w2-verdict-dot--yellow {
+  background: #ffbd44;
+}
+
+.w2-verdict-dot--green {
+  background: #00ca4e;
+}
+
+.w2-verdict-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 20px 16px;
+}
+
+.w2-verdict-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.w2-verdict-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.w2-verdict-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-2);
+}
+
+.w2-verdict {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+
+.w2-verdict-foot {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-2);
+}
+
+.w2-table {
+  min-width: 760px;
+}
+
+.w2-table td {
+  vertical-align: top;
+}
+
+.w2-table .bin-delete,
+.w2-indicator .bin-delete {
+  margin-inline: auto;
+}
+
+.w2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.w2-btn:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+.w2-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.w2-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.w2-btn--small {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 10px;
+}
+
+.w2-btn--primary {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.w2-btn--primary:hover {
+  border-color: var(--color-ink);
+  background: #000;
+  color: var(--color-paper);
+}
+
+button.w2-converge.running,
+button.w2-converge.running:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.w2-converge.running .ai-draft-title,
+.w2-converge.running:hover .ai-draft-title,
+.w2-converge.running .ai-draft-state-time,
+.w2-converge.running .abort-inline {
+  color: var(--color-paper);
+}
+
+.w2-converge.running .abort-inline {
+  border-color: var(--color-paper);
+}
+
+.w2-converge.running .abort-inline:hover {
+  border-color: var(--color-warn);
+  color: var(--color-warn);
+}
+
+/* AI 评分运行态：Runner 内联行（Newton's cradle 纸色圆点 + 标题/秒数/中止）。
+   按钮保持墨底反白；标题压回按钮的 mono 小字号，避免大号 display 标题撑破横排。 */
+button.w2-ai-score.running,
+button.w2-ai-score.running:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 12px 16px;
+}
+
+.w2-ai-score.running .ai-draft-title {
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.w2-ai-score.running .ai-draft-state-time {
+  color: var(--color-paper);
+  opacity: 0.7;
+}
+
+/* 2.3 AI 决策卡运行态：aiCtxBox 生成的 button.primary 走 Runner 内联行
+   （纸色 domino 依次倒下 + 标题/秒数/中止）。模板的 domino 条是墨色，
+   这里改纸色才在墨底上可见；标题同样压回 mono 小字号。 */
+.w2-decision-ai button.primary.running,
+.w2-decision-ai button.primary.running:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 12px 16px;
+}
+
+.w2-decision-ai button.primary.running .ai-draft-title {
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.w2-decision-ai button.primary.running .ai-draft-state-time {
+  color: var(--color-paper);
+  opacity: 0.7;
+}
+
+.w2-decision-ai .dominos-spinner span {
+  background: var(--color-paper);
+}
+
+.w2-btn--ghost {
+  background: transparent;
+}
+
+.w2-btn--danger {
+  border-color: var(--color-warn);
+  background: var(--color-paper);
+  color: var(--color-warn);
+}
+
+button.w2-btn--danger:hover {
+  border-color: var(--color-warn);
+  background: var(--color-paper-2);
+}
+
+.w2-btn--add {
+  margin-top: 10px;
+}
+
+.w2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--color-ink-2);
+}
+
+.w2-field > span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.w2-field .sbu-input,
+.w2-field .sbu-textarea {
+  width: 100%;
+}
+
+.w2-count,
+.w2-axis-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.w2-retained-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.w2-retained-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.w2-retained-card:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+.w2-retained-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.w2-market-name {
+  font-family: var(--font-display) !important;
+  font-size: 17px !important;
+}
+
+.w2-empty-market {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed var(--color-rule);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-ink-2);
+}
+
+.w2-empty-market:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.w2-axis + .w2-axis {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.w2-axis-head,
+.w2-category-head,
+.w2-indicator-line,
+.w2-axis-actions,
+.w2-actions,
+.w2-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.w2-axis-head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.w2-axis-head h4 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+
+.w2-category {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+}
+
+.w2-category:hover {
+  border-color: color-mix(in srgb, var(--color-ink) 45%, var(--color-rule));
+}
+
+.w2-category-head {
+  display: grid;
+  grid-template-columns: 34px minmax(180px, 1fr) auto auto auto;
+}
+
+.w2-index {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.w2-weight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.w2-weight input {
+  width: 70px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-rule);
+  border-radius: 7px;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
+}
+
+.w2-weight input:hover,
+.w2-weight input:focus {
+  border-color: var(--color-input-focus);
+  background: var(--color-paper);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-input-focus-soft);
+}
+
+.w2-indicator {
+  margin-top: 12px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.w2-indicator-line {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto auto;
+}
+
+.w2-eff {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.w2-rubric-grid,
+.w2-matrix-fields,
+.w2-tier-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.w2-tier-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* TIER 1 顶部一行：主战场市场 + 资源占比。 */
+.w2-tier-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: end;
+  gap: 12px;
+}
+
+.w2-tier-top .w2-field {
+  margin-top: 0;
+}
+
+.w2-axis-actions {
+  margin-top: 10px;
+}
+
+.w2-fill-host {
+  display: contents;
+}
+
+.w2-perspective-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.w2-perspective-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--color-rule);
+  border-radius: 8px;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-size: 12px;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.w2-perspective-chip:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+.w2-hosted-note {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-paper-2);
+}
+
+.w2-hosted-note > span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--color-accent);
+}
+
+.w2-hosted-note p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--color-ink-2);
+}
+
+.w2-persona-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.w2-persona-card {
+  padding: 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+}
+
+.w2-persona-card:hover {
+  border-color: var(--color-ink);
+}
+
+.w2-persona-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.w2-persona-card h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.w2-persona-card > header > span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-warn);
+}
+
+.w2-persona-card > p {
+  margin: 5px 0 10px;
+  font-size: 11px;
+  color: var(--color-ink-2);
+}
+
+.w2-persona-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.w2-persona-weight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--color-ink-2);
+}
+
+.w2-persona-weight input {
+  width: 70px;
+  padding: 5px 7px;
+  border: 1px solid var(--color-rule);
+  border-radius: 7px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.w2-persona-weight input:hover,
+.w2-persona-weight input:focus {
+  border-color: var(--color-input-focus);
+  background: var(--color-paper);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-input-focus-soft);
+}
+
+.w2-converge-ai {
+  margin-top: 12px;
+}
+
+.w2-final-weights {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.w2-final-weights h4,
+.w2-final-weights h5 {
+  font-family: var(--font-display);
+}
+
+.w2-weight-chart {
+  margin-top: 12px;
+}
+
+.w2-weight-bar-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(180px, 1.4fr) 48px;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 11px;
+}
+
+.w2-weight-track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--color-paper-2);
+  border-radius: 999px;
+}
+
+.w2-weight-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--color-accent);
+}
+
+.w2-weight-bar-row b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-align: right;
+}
+
+.w2-summary {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-paper-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.w2-ai-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.w2-ai-settings {
+  margin-top: 10px;
+}
+
+.w2-score-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.w2-score-table {
+  width: 100%;
+  min-width: 1320px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.w2-score-table th,
+.w2-score-table td {
+  border: 1px solid var(--color-rule);
+}
+
+.w2-score-table thead th {
+  padding: 8px;
+  background: var(--color-paper-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.w2-score-table thead th > span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.w2-score-table thead th > small {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-2);
+}
+
+.w2-score-table tbody > tr > th {
+  width: 92px;
+  padding: 8px;
+  background: var(--color-paper-2);
+  font-family: var(--font-display);
+  font-size: 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.w2-score-cell {
+  width: 158px;
+  padding: 6px;
+  vertical-align: top;
+}
+
+.w2-score-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.w2-score-input {
+  min-height: 34px !important;
+  font-family: var(--font-mono);
+  font-size: 12px !important;
+  text-align: right;
+}
+
+.w2-evidence-input,
+.w2-url-input {
+  min-height: 32px !important;
+  margin-top: 5px;
+  font-size: 10px !important;
+}
+
+.w2-ai-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.w2-matrix-host {
+  min-height: 460px;
+}
+
+.w2-matrix-host canvas,
+.w2-matrix-host svg {
+  max-width: 100%;
+}
+
+.w2-matrix-fields {
+  margin-top: 12px;
+}
+
+.w2-tag {
+  display: inline-flex;
+  padding: 2px 7px;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.w2-explanation {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.w2-tier-card {
+  padding: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+.w2-tier-card:hover {
+  border-color: var(--color-ink);
+}
+
+.w2-tier-card--primary {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 3px 0 var(--color-accent);
+}
+
+.w2-tier-kicker {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-2);
+}
+
+.w2-tier-card .field,
+.w2-tier-card .w2-field {
+  margin-top: 10px;
+}
+
+.w2-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w2-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.w2-check:hover {
+  background: var(--color-paper-2);
+}
+
+.w2-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.w2-check:hover input[type="checkbox"] {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px var(--color-input-focus-soft);
+}
+
+.w2-check input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 140ms var(--ease-out);
+}
+
+.w2-check input[type="checkbox"]:checked {
+  border-color: #2196f3;
+  background: #2196f3;
+}
+
+.w2-check input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.w2-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.w2-inline-row {
+  flex-wrap: nowrap;
+  margin-bottom: 6px;
+}
+
+.w2-inline-row .sbu-input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 1280px) {
+  .w2-retained-grid,
+  .w2-rubric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .w2-persona-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .w2-tier-subgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w2-btn,
+  .w2-retained-card,
+  .w2-category,
+  .w2-persona-card,
+  .w2-tier-card,
+  .w2-check,
+  .w2-check input[type="checkbox"] {
+    transition: none;
+  }
+}
+
+@media print {
+  .w2-ai-bar,
+  .w2-decision-ai,
+  .w2-recruitment-ai,
+  .w2-actions,
+  .w2-axis-actions,
+  .w2-btn,
+  .bin-delete {
+    display: none !important;
+  }
+}

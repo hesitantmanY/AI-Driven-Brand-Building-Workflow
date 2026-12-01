@@ -25,17 +25,17 @@
     "personas": [
       {
         "id": "p1",
-        "name": "林小满",
+        "name": "",
         "painPoints": "宝宝红 PP 反复、担心成分刺激"
       },
       {
         "id": "p2",
-        "name": "周晓燕",
+        "name": "",
         "painPoints": "价格敏感、囤货焦虑"
       },
       {
         "id": "p3",
-        "name": "苏雅",
+        "name": "",
         "painPoints": "信任门槛高、需要医生背书"
       }
     ],
@@ -112,154 +112,225 @@
       "k": 3,
       "passes": 15,
       "iterations": 100,
-      "no_below": 2,
-      "no_above": 0.5
+      "no_below": 1,
+      "no_above": 1.0
     },
     "ldaResult": null,
     "ldaError": null,
     "topics": [
       {
         "id": 0,
-        "label": "成分与配方透明",
-        "share": 40,
+        "label": "成分透明与老客口碑",
+        "share": 30.3,
         "keywords": [
           {
-            "word": "成分",
-            "weight": 0.09
+            "word": "豆芽",
+            "weight": 0.0854
           },
           {
-            "word": "配方",
-            "weight": 0.08
+            "word": "成分表",
+            "weight": 0.0488
+          },
+          {
+            "word": "老客",
+            "weight": 0.0488
           },
           {
             "word": "配料表",
-            "weight": 0.07
+            "weight": 0.0488
           },
           {
-            "word": "检测",
-            "weight": 0.04
-          },
-          {
-            "word": "解读",
-            "weight": 0.03
+            "word": "评论",
+            "weight": 0.0488
           }
         ],
         "representative_docs": [
+          "豆芽的成分表我截图发过群，便宜又安心。",
           "配料表没看懂，有没有医生能解读一下？",
-          "豆芽的成分表我截图发过群"
+          "我买豆芽是看老客评论多，新牌子不敢试。"
         ]
       },
       {
         "id": 1,
-        "label": "红 PP 应急与医生背书",
-        "share": 35,
+        "label": "护臀膏体验与价格对比",
+        "share": 40.0,
         "keywords": [
           {
-            "word": "红PP",
-            "weight": 0.09
+            "word": "臀膏",
+            "weight": 0.0769
           },
           {
-            "word": "护臀膏",
-            "weight": 0.08
+            "word": "宝宝",
+            "weight": 0.0769
           },
           {
-            "word": "医生",
-            "weight": 0.06
+            "word": "妈妈",
+            "weight": 0.0769
           },
           {
-            "word": "推荐",
-            "weight": 0.05
+            "word": "豆芽",
+            "weight": 0.044
           },
           {
-            "word": "儿科",
-            "weight": 0.03
+            "word": "价格比",
+            "weight": 0.044
+          },
+          {
+            "word": "袋鼠",
+            "weight": 0.044
+          },
+          {
+            "word": "味道",
+            "weight": 0.044
+          },
+          {
+            "word": "成分",
+            "weight": 0.044
           }
         ],
         "representative_docs": [
-          "宝宝红 PP 试了松达没用，换豆芽护臀膏就好",
-          "儿科医生推荐才买的"
+          "抖音上看到成分党妈妈推这个，但价格比袋鼠妈妈贵。",
+          "护臀膏味道很重，宝宝不喜欢，能改进吗？",
+          "宝宝红 PP 试了松达没用，换豆芽护臀膏就好。"
         ]
       },
       {
         "id": 2,
-        "label": "老客信任与价格",
-        "share": 25,
+        "label": "医生背书与试用装",
+        "share": 29.7,
         "keywords": [
           {
-            "word": "老客",
-            "weight": 0.08
+            "word": "儿科医生",
+            "weight": 0.0571
+          },
+          {
+            "word": "试用装",
+            "weight": 0.0571
+          },
+          {
+            "word": "贝亲",
+            "weight": 0.0571
+          },
+          {
+            "word": "配方",
+            "weight": 0.0571
           },
           {
             "word": "闺蜜",
-            "weight": 0.06
+            "weight": 0.0571
           },
           {
-            "word": "新牌子",
-            "weight": 0.05
+            "word": "豆芽",
+            "weight": 0.0143
           },
           {
-            "word": "价格",
-            "weight": 0.05
-          },
-          {
-            "word": "便宜",
-            "weight": 0.04
+            "word": "妈妈",
+            "weight": 0.0143
           }
         ],
         "representative_docs": [
-          "闺蜜推荐买的，5 年了",
-          "抖音上看到但价格比袋鼠妈妈贵"
+          "想要试用装，红 PP 严重不敢直接买。",
+          "儿科医生推荐才买的，比贝亲便宜。",
+          "闺蜜推荐买的，5 年了，配方一直没变。"
         ]
       }
     ],
     "wordFreqTop": [
       {
-        "word": "成分",
-        "count": 5
+        "word": "豆芽",
+        "count": 3
       },
       {
-        "word": "配方",
-        "count": 4
+        "word": "宝宝",
+        "count": 2
       },
       {
-        "word": "红PP",
-        "count": 4
+        "word": "臀膏",
+        "count": 2
+      },
+      {
+        "word": "妈妈",
+        "count": 2
+      },
+      {
+        "word": "成分表",
+        "count": 1
+      },
+      {
+        "word": "配料表",
+        "count": 1
       },
       {
         "word": "医生",
-        "count": 3
-      },
-      {
-        "word": "推荐",
-        "count": 3
-      },
-      {
-        "word": "老客",
-        "count": 3
-      },
-      {
-        "word": "价格",
-        "count": 2
-      },
-      {
-        "word": "护臀膏",
-        "count": 2
+        "count": 1
       },
       {
         "word": "闺蜜",
-        "count": 2
+        "count": 1
       },
       {
-        "word": "检测",
-        "count": 2
+        "word": "配方",
+        "count": 1
+      },
+      {
+        "word": "成分",
+        "count": 1
+      },
+      {
+        "word": "价格比",
+        "count": 1
+      },
+      {
+        "word": "袋鼠",
+        "count": 1
+      },
+      {
+        "word": "试用装",
+        "count": 1
+      },
+      {
+        "word": "儿科医生",
+        "count": 1
+      },
+      {
+        "word": "贝亲",
+        "count": 1
+      },
+      {
+        "word": "老客",
+        "count": 1
+      },
+      {
+        "word": "评论",
+        "count": 1
+      },
+      {
+        "word": "牌子",
+        "count": 1
+      },
+      {
+        "word": "味道",
+        "count": 1
+      },
+      {
+        "word": "亲子装",
+        "count": 1
+      },
+      {
+        "word": "全家",
+        "count": 1
       }
     ],
     "stats": {
       "raw_count": 10,
       "valid_count": 10,
-      "total_words": 142,
-      "vocab_size": 38,
-      "coherence": 0.45
+      "total_words": 44,
+      "unique_words": 37,
+      "vocab_size": 37,
+      "coherence": 0.6095,
+      "k": 3,
+      "passes": 15,
+      "iterations": 100
     },
     "painMap": [
       {
@@ -297,7 +368,7 @@
           "老客背书",
           "品牌历史"
         ],
-        "linkedTopicId": 2,
+        "linkedTopicId": 0,
         "type": "痛点",
         "scenarioId": "s2"
       },
@@ -309,7 +380,7 @@
         "linkedNeeds": [
           "价值证明"
         ],
-        "linkedTopicId": 2,
+        "linkedTopicId": 1,
         "type": "痒点",
         "scenarioId": "s3"
       },
@@ -321,11 +392,19 @@
         "linkedNeeds": [
           "试用装"
         ],
-        "linkedTopicId": 1,
+        "linkedTopicId": 2,
         "type": "痒点",
         "scenarioId": "s1"
       }
-    ]
+    ],
+    "corpusComposition": {
+      "real": 10,
+      "simulated": 0,
+      "total": 10
+    },
+    "_simulated": false,
+    "ldaEngine": "pos-v1",
+    "ldaStale": false
   },
   "candidates": [
     {

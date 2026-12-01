@@ -1,0 +1,202 @@
+/* 1.5 合成调研 — legacy-rendered question cards, restyled (2026-11-29).
+   The designer actions (generate / rebuild / add) sit next to the heading. */
+
+#steps1 .q-design-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin: 0 0 14px;
+}
+
+#steps1 .q-design-head h3 {
+  margin: 0;
+}
+
+#steps1 .q-design-head .q-design-actions {
+  margin: 0;
+}
+/* Markup/handlers stay in Work1.render.survey:
+   - the statement input opts into the soft paper-2 + blue-focus template;
+   - the five Likert anchor fields become one segmented track (the supplied
+     template): grey rounded container, white sliding indicator that follows
+     the hovered / focused segment, transparent editable labels on top. */
+
+#steps1 .q-text {
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--color-ink);
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+#steps1 .q-text::placeholder {
+  color: var(--color-ink-2);
+  opacity: 0.6;
+  font-style: normal;
+}
+
+#steps1 .q-text:hover,
+#steps1 .q-text:focus {
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background: var(--color-paper);
+  outline: none;
+}
+
+/* ---------- segmented anchor track (supplied template) ---------- */
+#steps1 .q-anchors {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  padding: 2px;
+  margin-top: 8px;
+  background: #dadadb;
+  border-radius: calc(var(--radius-control) + 1px);
+}
+
+/* The sliding white indicator. Hidden until a segment is hovered / focused,
+   then it snaps to that segment (same mechanic as the app's tab strips). */
+#steps1 .q-anchors::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 5);
+  z-index: 0;
+  border: 0.5px solid rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+#steps1 .q-anchors:has(.q-anchor:nth-child(1):hover)::before,
+#steps1 .q-anchors:has(.q-anchor:nth-child(1) input:focus)::before {
+  opacity: 1;
+  transform: translateX(0%);
+}
+
+#steps1 .q-anchors:has(.q-anchor:nth-child(2):hover)::before,
+#steps1 .q-anchors:has(.q-anchor:nth-child(2) input:focus)::before {
+  opacity: 1;
+  transform: translateX(100%);
+}
+
+#steps1 .q-anchors:has(.q-anchor:nth-child(3):hover)::before,
+#steps1 .q-anchors:has(.q-anchor:nth-child(3) input:focus)::before {
+  opacity: 1;
+  transform: translateX(200%);
+}
+
+#steps1 .q-anchors:has(.q-anchor:nth-child(4):hover)::before,
+#steps1 .q-anchors:has(.q-anchor:nth-child(4) input:focus)::before {
+  opacity: 1;
+  transform: translateX(300%);
+}
+
+#steps1 .q-anchors:has(.q-anchor:nth-child(5):hover)::before,
+#steps1 .q-anchors:has(.q-anchor:nth-child(5) input:focus)::before {
+  opacity: 1;
+  transform: translateX(400%);
+}
+
+#steps1 .q-anchor {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 6px 8px;
+}
+
+#steps1 .q-anchor-n {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--color-ink-2);
+}
+
+#steps1 .q-anchors input {
+  width: 100%;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+#steps1 .q-anchors input:hover,
+#steps1 .q-anchors input:focus {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #steps1 .q-anchors::before {
+    transition: none;
+  }
+}
+/* 1.5 整步 Vue：设计器在 Vue 侧补的几处布局 */
+.w1-survey-vue {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.survey-design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.w1-survey-vue .q-card header .bin-delete {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.survey-question-text {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.w1-survey-vue .q-card-list {
+  margin: 6px 0 0;
+}
+
+.survey-designer-empty {
+  padding: 16px 18px;
+  border: 1px dashed var(--color-rule);
+  border-radius: var(--radius-card);
+  color: var(--color-ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}

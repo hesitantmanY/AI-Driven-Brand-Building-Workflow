@@ -57,62 +57,9 @@ const App = {
     });
     return healed;
   },
-  // BIZ14：位置真值 = URL（?w=&s=&case=），state.meta.currentWork/currentStep 只是镜像。
-  // syncUrl —— 导航后把当前 work/step/case 写回 URL（replaceState，不污染 history 栈）。
-  syncUrl(){
-    try{
-      const p = new URLSearchParams(location.search);
-      const w = state && state.meta ? state.meta.currentWork : null;
-      const s = state && state.meta ? state.meta.currentStep : null;
-      const c = state && state.meta ? state.meta.demoCase : null;
-      if([1,2,3,4,5].includes(w)) p.set('w', String(w)); else p.delete('w');
-      if(s) p.set('s', String(s)); else p.delete('s');
-      if(c) p.set('case', String(c)); else p.delete('case');
-      const qs = p.toString();
-      history.replaceState(null, '', location.pathname + (qs ? '?'+qs : '') + (location.hash || ''));
-    }catch(_){}
-  },
-  // BIZ14：从 URL 恢复位置。返回 {work, step, case} 或 null（无有效参数）。
-  posFromUrl(){
-    try{
-      const p = new URLSearchParams(location.search);
-      const rawW = p.get('w');
-      const rawS = p.get('s')||'';
-      const rawCase = p.get('case')||'';
-      const validW = /^[1-5]$/.test(rawW||'');
-      if(rawW != null && !validW){
-        // 非法 work 参数连同 step 一起忽略；case 仍按自己的合法性处理。
-        return rawCase ? {work:null, step:null, case:rawCase} : null;
-      }
-      if(!validW && !rawS && !rawCase) return null;
-      return {
-        work: validW ? Number(rawW) : null,
-        step: rawS || null,
-        case: rawCase || null
-      };
-    }catch(_){ return null; }
-  },
-  // BIZ14：init 时从 URL 恢复位置（含 case 深链/刷新在案例中）。必须 await：
-  // 首次带 case 参数打开时需先 toggleDemo 进入案例（会 async saveNow + renderAll）。
-  async restoreFromUrl(){
-    if(!state || !state.meta) return;
-    const pos = this.posFromUrl();
-    if(!pos) return;
-    // case 参数：确保进入该案例。刷新在案例中时 server 存的是进入前工作区，
-    // state.meta.demoCase 为空——URL 的 case 参数负责把它重新打开。
-    if(pos.case && state.meta.demoCase !== pos.case){
-      if(typeof Cases!=='undefined' && Cases.has && Cases.has(pos.case)){
-        await this.toggleDemo(pos.case);
-      }else{
-        pos.case = null;   // 未知案例：忽略 case 参数
-      }
-    }
-    if(pos.work && [1,2,3,4,5].includes(pos.work)) state.meta.currentWork = pos.work;
-    if(pos.step){
-      const mod={1:Work1,2:Work2,3:Work3,4:Work4,5:Work5}[state.meta.currentWork];
-      if(mod && mod.steps && mod.steps.some(s => s.id === pos.step)) state.meta.currentStep = pos.step;
-    }
-  },
+  // M1b: URL ownership moved to Vue Router (web/src/router.js +
+  // web/src/services/app.js). This legacy copy is kept for the node tests and
+  // http://docs legacy paths only; syncUrl/posFromUrl/restoreFromUrl are gone.
   async init(){
     if(typeof Interaction!=='undefined')Interaction.installTargetTips();
     this.observeShellLayout();
@@ -142,9 +89,6 @@ const App = {
       // 刷新后若在案例中（demoCase+demoSnapshot 都在），保留现场，
       // 由用户点「退出案例」主动还原——旧版"存在即污染"守卫已移除。
     }
-    // BIZ14：位置从 URL 恢复（?w=&s=&case=），取代 BIZ13 的 localStorage 兜底。
-    // URL 由浏览器原生保留——刷新天然回到当前页面，且无 64KB 限制、不依赖网络。
-    try{ await this.restoreFromUrl(); }catch(e){ console.warn('[URL restore]', e); }
     // 4. 未保存时关闭/刷新 → 浏览器原生确认弹窗。
     window.addEventListener('beforeunload', e=>{
       if(dirty){
@@ -239,7 +183,7 @@ const App = {
       if(scope)this._caseObserver.observe(scope,{childList:true,subtree:true});
     });
   },
-  goWork(n){
+  goWork(n, stepId=null){
     // 切 tab 不写服务器（数据在内存，切换不丢；由 2 分钟周期保存兜底）
     this.currentWork=n;
     state.meta.currentWork = n;
@@ -248,8 +192,10 @@ const App = {
     this.renderSubtabs(n);
     this.bindSubtabs();
     // default step
-    const first = this.workshopSteps(n)[0]?.id || 1;
-    this.goStep(first);
+    const steps = this.workshopSteps(n);
+    const first = steps[0]?.id || 1;
+    const target = stepId && steps.some(s=>s.id===stepId) ? stepId : first;
+    this.goStep(target);
     // 2026-09-01 wayfinder T03：进入 W5 即同步上游章节（覆盖前自动存档，见 Work5.autoSync）。
     if(n===5){
       try{
@@ -289,6 +235,16 @@ const App = {
       bar.appendChild(b);
     });
     this.subtabMod = mod;
+    // Re-rendering the bar (after a delete/backfill) must keep the current step
+    // active. Several call sites invoke renderSubtabs() while staying on the
+    // step; without this, goStep's .active is lost and the sliding indicator
+    // falls back to the first tab (BIZ14 position looks wrong but URL/step are
+    // still correct).
+    $$('#subtabsBar .subtab').forEach(t => {
+      const active = t.dataset.target === this.currentStep;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-current', active ? 'step' : 'false');
+    });
   },
   bindSubtabs(){
     if(this._subtabBound) return;
@@ -315,8 +271,6 @@ const App = {
     if(!validIds.includes(id)) return;
     this.currentStep=id;
     state.meta.currentStep = id;
-    // BIZ14：位置同步到 URL（浏览器原生负责"刷新后回到当前页面"）。
-    this.syncUrl();
     const wEl = document.querySelector(`.workshop[data-workshop="${this.currentWork}"]`);
     if(!wEl) return;
     $$('.step', wEl).forEach(s=>s.classList.toggle('active', s.dataset.step===id));
@@ -372,9 +326,6 @@ const App = {
     if(st && this.workshopSteps(w).some(s=>s.id===st)) this.goStep(st);
     // 2026-08-28：刷新顶栏「当前档案」标签（meta.loadedFrom / demoCase 状态）
     this.updateArchiveLabel();
-    // BIZ14：renderAll 是所有 state 替换路径（init/案例/历史/导入/重置）的必经点，
-    // 结束时让 URL 与最终恢复的位置保持一致。
-    this.syncUrl();
     // 2026-09-07 导出菜单：案例模式禁用「导出 ▼」（不提供 MD/PDF 导出）。
     if(typeof ExportMenu!=='undefined' && ExportMenu.sync) ExportMenu.sync();
   },
@@ -549,8 +500,6 @@ const App = {
     }
     this.renderAll();
     this.updateSummary();
-    // BIZ14：进入案例写入 ?case=，退出案例清除 ?case= 并回到进入前位置。
-    this.syncUrl();
     this.syncExportLock();
     // 退出案例：renderAll 已按快照的 meta 恢复原 work/step（回到进入前的位置与内容）。
     // 进入案例：已导航到案例起点，滚动回顶部。

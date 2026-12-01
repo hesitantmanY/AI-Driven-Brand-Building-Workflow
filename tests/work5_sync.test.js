@@ -46,7 +46,7 @@ sandbox.Work2 = {
   computeMatrix: () => [{ id:'m1', x:8, y:9 }]
 };
 sandbox.Work4 = {
-  summaryText: k => ({ route:'路径：先印尼后越南', product:'产品：成分透明配方奶粉', price:'价格：中高端三档', place:'渠道：线上自营+本地分销', promotion:'促销：主题「成分透明」' })[k] || ''
+  summaryText: k => ({ route:'路径：先印尼后越南；政企关系：记录合资审批、准入许可与监管沟通', product:'产品：成分透明配方奶粉', price:'价格：中高端三档', place:'渠道：线上自营+本地分销', promotion:'促销：主题「成分透明」' })[k] || ''
 };
 
 function freshState(){
@@ -81,6 +81,9 @@ async function main(){
   ok('PEST 带入', st.work5.ch2_environment.political === '政策稳定');
   ok('targeting 带入', (st.work5.ch3_strategy.targeting||'').includes('目标市场：印尼'));
   ok('positioning 带入', (st.work5.ch3_strategy.positioning||'').includes('价值主张：'));
+  ok('路径与政企关系带入 4.1',
+    (st.work5.ch4_mix.route||'').includes('先印尼后越南')
+    && (st.work5.ch4_mix.route||'').includes('准入许可与监管沟通'));
   ok('4P 带入', (st.work5.ch4_mix.product||'').includes('成分透明配方奶粉'));
   ok('覆盖前存档恰好一次', counters.archive === 1 && counters.saveNow >= 1);
   ok('人工产物不被覆盖（展望/SWOT）',

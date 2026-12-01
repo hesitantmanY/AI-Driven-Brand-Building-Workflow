@@ -3,9 +3,11 @@
   'use strict';
   const pending = new Map();
   const busy = new Set();
+  const noticeActions = new Map();
   let serial=0, epoch=0, undoHost=null, noticeHost=null;
   const current=()=>typeof state!=='undefined' ? state : (typeof window!=='undefined' ? window.state : null);
   const locked=()=>!!(current()?.meta?.isDemo || current()?.meta?.demoCase);
+  const vueUi=()=>typeof window!=='undefined' && !!window.__gbwInteractionVue;
   const now=()=>Date.now();
   const contentStamp=()=>JSON.stringify([current()?.work1,current()?.work2,current()?.work3,current()?.work4,current()?.work5]);
   const restoreFocus=target=>{ if(target && target.isConnected!==false && typeof target.focus==='function') target.focus(); };
@@ -33,7 +35,22 @@
     validSnapshot(meta){
       return !!(meta && typeof meta==='object' && typeof meta.id==='string' && meta.id.trim() && typeof meta.name==='string' && meta.name.trim());
     },
+    _chooseVue({title,message,actions,trigger}={}){
+      const id='interaction-dialog-'+(++serial);
+      return new Promise(resolve=>{
+        let finished=false;
+        const onResult=event=>{
+          if(finished || event.detail?.id!==id)return;
+          finished=true;
+          window.removeEventListener('interaction:dialog-result',onResult);
+          resolve(event.detail?.value ?? null);
+        };
+        window.addEventListener('interaction:dialog-result',onResult);
+        window.dispatchEvent(new CustomEvent('interaction:dialog-open',{detail:{id,title,message,actions,trigger}}));
+      });
+    },
     choose({title,message,actions,trigger}={}){
+      if(vueUi())return this._chooseVue({title,message,actions,trigger});
       const previous=trigger || document.activeElement;
       return new Promise(resolve=>{
         const id='interaction-dialog-'+(++serial);
@@ -153,6 +170,11 @@
       const id=++serial;
       const record={id,type,name,restore,workspace,generation,collection,remaining:10000,started:now(),hover:false,focus:false,timer:null,node:null};
       pending.set(id,record);
+      if(vueUi()){
+        window.dispatchEvent(new CustomEvent('interaction:undo-add',{detail:{id,type,name,remaining:10}}));
+        this._resumeUndo(record);
+        return id;
+      }
       if(typeof document!=='undefined' && document.body){
         if(!undoHost || undoHost.isConnected===false){ undoHost=el('aside',{id:'undoNotices',class:'undo-notices','aria-label':'删除撤销'});document.body.appendChild(undoHost); }
         const label=el('span',{role:'status'},'已删除'+type+'：'+name+' · ');
@@ -172,6 +194,14 @@
     _pauseUndo(record){
       if(record.timer){clearInterval(record.timer);record.timer=null;record.remaining=Math.max(0,record.remaining-(now()-record.started));}
     },
+    pauseUndo(id){
+      const record=pending.get(id);
+      if(record){record.hover=true;this._pauseUndo(record);}
+    },
+    resumeUndo(id){
+      const record=pending.get(id);
+      if(record){record.hover=false;this._resumeUndo(record);}
+    },
     _resumeUndo(record){
       if(record.hover||record.focus||record.timer||!pending.has(record.id))return;
       if(record.remaining<=0){this._dropUndo(record.id);return;}
@@ -179,6 +209,7 @@
       record.timer=setInterval(()=>{
         const remaining=record.remaining-(now()-record.started);
         if(record.countdown)record.countdown.textContent=Math.max(0,Math.ceil(remaining/1000))+' 秒';
+        if(vueUi())window.dispatchEvent(new CustomEvent('interaction:undo-update',{detail:{id:record.id,remaining:Math.max(0,remaining/1000)}}));
         if(remaining<=0)this._dropUndo(record.id);
       },100);
       if(record.timer?.unref)record.timer.unref();
@@ -187,6 +218,7 @@
       const record=pending.get(id);if(!record)return;
       if(record.timer)clearInterval(record.timer);
       record.node?.remove();pending.delete(id);
+      if(vueUi())window.dispatchEvent(new CustomEvent('interaction:undo-drop',{detail:{id}}));
     },
     undo(id){
       const record=pending.get(id);if(!record)return false;
@@ -204,6 +236,12 @@
     },
     notice({key,message,actionLabel='重试',onAction}){
       if(typeof document==='undefined'||!document.body)return;
+      if(vueUi()){
+        this.clearNotice(key);
+        noticeActions.set(key,onAction||null);
+        window.dispatchEvent(new CustomEvent('interaction:notice-upsert',{detail:{key,message,actionLabel,hasAction:!!onAction}}));
+        return;
+      }
       if(!noticeHost || noticeHost.isConnected===false){
         noticeHost=el('aside',{id:'interactionNotices',class:'interaction-notices','aria-live':'polite'});
         const main=document.querySelector('main');
@@ -221,7 +259,14 @@
       noticeHost.appendChild(row);
     },
     clearNotice(key){
+      noticeActions.delete(key);
+      if(vueUi())window.dispatchEvent(new CustomEvent('interaction:notice-clear',{detail:{key}}));
       if(noticeHost)Array.from(noticeHost.children).filter(n=>n.dataset.noticeKey===key).forEach(n=>n.remove());
+    },
+    async runNoticeAction(key){
+      const action=noticeActions.get(key);
+      if(typeof action!=='function')return false;
+      try{return await action();}finally{/* notice may clear itself */}
     },
     async runProtected({key,archiveName,apply,retry,refresh,onFailure,onComplete}){
       if(busy.has(key)||locked())return false;
@@ -284,6 +329,7 @@
     installTargetTips(){
       if(typeof document==='undefined'||this._tipsInstalled)return;
       this._tipsInstalled=true;
+      if(vueUi())return;
       const tip=el('div',{id:'interactionTargetTip',class:'interaction-target-tip',role:'tooltip',hidden:true});
       document.body.appendChild(tip);
       const show=target=>{

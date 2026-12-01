@@ -41,8 +41,8 @@ scripts/
 
 **Bundle 规则（2026-09-01 架构评审候选 3）**：应用同时支持 file:// 与服务器，
 案例不能 fetch JSON，因此每个案例仍是 JS 数据文件（纯数据，无逻辑）；
-`global-brand-building.html` 只挂载 `<script src="cases/bundle.js">` +
-`cases/loader.js` 两个标签。**编辑任何案例源文件后必须重新生成 bundle**：
+`web/index.html` 只挂载 `<script src="/cases/bundle.js">` +
+`/cases/loader.js` 两个标签。**编辑任何案例源文件后必须重新生成 bundle**：
 `node scripts/build-cases-bundle.js`（构建脚本自动从 loader.js 取品牌清单，
 无第二份注册表）。
 
@@ -91,7 +91,7 @@ one sub-field filled). The exact list per work:
 - `proposition`: `{coreValueIds[], alternatives[], chosenValueText, positioning{brand,audience,coreValue,category}, positioningStatement, sloganOptions[], chosenSlogan, mbti, personalityTraits[]}`
 
 ### work4 (营销组合)
-- `route`: `{scope, oemType, entryMode, light[], politicalPower}`
+- `route`: `{scope, oemType, entryMode, light[], politicalPower, politicalPowerAi}`
 - `product`: `{name, description, coreDifferentiators[], physicalFeatures, serviceOffering, technologyMoat, skus[], businessType, certifications, localization, serviceLocalization, people, process, physicalEvidence}`
 - `price`: `{strategy, strategyNote, tiers[], channelPricing[], promotions[], competitorPrices, ppp, pricingNumbers, fxSensitivity}`
 - `place`: `{onlineSelf[], onlineThird[], onlineNotes, offlineDirect[], offlineDistrib[], offlineRetail[], offlineNotes, keyPartners[{name, side}], channelIncentives, structure[], localChannelRelations}`

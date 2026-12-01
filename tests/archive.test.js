@@ -139,9 +139,12 @@ async function main(){
   delete global.window;
 
   // shell no longer has inline snapshot fetches
-  const htmlSrc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'global-brand-building.html'), 'utf8');
-  ok('HTML loads lib/archive.js', /<script src="lib\/archive\.js\?v=\d+"><\/script>/.test(htmlSrc));
-  ok('no inline /api/snapshots fetches remain', !/fetch\(apiUrl\('\/api\/snapshots/.test(htmlSrc));
+  // 2026-11-29：旧版单页退役，加载清单在 Vue 外壳 web/index.html，
+  // 内联核心在 docs/legacy-core.js。
+  const shellSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+  const coreSrc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'legacy-core.js'), 'utf8');
+  ok('Vue shell loads lib/archive.js', /<script src="\/lib\/archive\.js\?v=\d+"><\/script>/.test(shellSrc));
+  ok('no inline /api/snapshots fetches remain', !/fetch\(apiUrl\('\/api\/snapshots/.test(coreSrc));
 }
 
 main().then(() => {

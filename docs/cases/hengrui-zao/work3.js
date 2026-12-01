@@ -25,17 +25,17 @@
     "personas": [
       {
         "id": "p1",
-        "name": "王工",
+        "name": "",
         "painPoints": "图纸响应慢、检测报告不全"
       },
       {
         "id": "p2",
-        "name": "李博士",
+        "name": "",
         "painPoints": "医疗认证复杂、量产风险"
       },
       {
         "id": "p3",
-        "name": "陈总",
+        "name": "",
         "painPoints": "上游不稳定、账期长"
       }
     ],
@@ -111,154 +111,237 @@
       "k": 3,
       "passes": 15,
       "iterations": 100,
-      "no_below": 2,
-      "no_above": 0.5
+      "no_below": 1,
+      "no_above": 1.0
     },
     "ldaResult": null,
     "ldaError": null,
     "topics": [
       {
         "id": 0,
-        "label": "精度与打样交期",
-        "share": 40,
+        "label": "自有品牌定位与后处理",
+        "share": 22.1,
         "keywords": [
           {
-            "word": "精度",
-            "weight": 0.1
+            "word": "经验",
+            "weight": 0.0714
           },
           {
-            "word": "打样",
-            "weight": 0.08
+            "word": "品牌",
+            "weight": 0.0714
           },
           {
-            "word": "24h",
-            "weight": 0.06
+            "word": "定位",
+            "weight": 0.0714
           },
           {
-            "word": "紧急",
-            "weight": 0.05
+            "word": "喷砂",
+            "weight": 0.0714
           },
           {
-            "word": "量产",
-            "weight": 0.04
+            "word": "阳极",
+            "weight": 0.0714
+          },
+          {
+            "word": "后处理",
+            "weight": 0.0714
+          },
+          {
+            "word": "客户",
+            "weight": 0.0179
+          },
+          {
+            "word": "国产",
+            "weight": 0.0179
           }
         ],
         "representative_docs": [
-          "0.005mm 精度确实能打",
-          "24h 打样响应快"
+          "你们 30+ 年 OEM 经验，自有品牌怎么定位？",
+          "一站式后处理（喷砂+阳极）能不能也做？",
+          "能不能给个 SPC 报告？我们客户审计要。"
         ]
       },
       {
         "id": 1,
-        "label": "资质与文档",
-        "share": 33,
+        "label": "医疗认证与工艺文档",
+        "share": 22.6,
         "keywords": [
           {
-            "word": "认证",
-            "weight": 0.09
+            "word": "文档",
+            "weight": 0.0645
+          },
+          {
+            "word": "工艺",
+            "weight": 0.0645
           },
           {
             "word": "医疗",
-            "weight": 0.07
+            "weight": 0.0645
           },
           {
-            "word": "工艺文档",
-            "weight": 0.06
+            "word": "项目",
+            "weight": 0.0645
           },
           {
-            "word": "SPC",
-            "weight": 0.05
+            "word": "后处理",
+            "weight": 0.0161
           },
           {
-            "word": "报告",
-            "weight": 0.04
+            "word": "客户",
+            "weight": 0.0161
           }
         ],
         "representative_docs": [
-          "医疗认证能不能帮我们辅导",
-          "能不能给个 SPC 报告"
+          "医疗认证能不能帮我们辅导？工艺文档不全。",
+          "24h 打样响应快，紧急项目救过我的命。",
+          "能不能给个 SPC 报告？我们客户审计要。"
         ]
       },
       {
         "id": 2,
-        "label": "专精特新与一站式",
-        "share": 27,
+        "label": "专精特新与小批量试单",
+        "share": 55.3,
         "keywords": [
           {
-            "word": "专精特新",
-            "weight": 0.08
+            "word": "替代",
+            "weight": 0.0408
           },
           {
-            "word": "国产替代",
-            "weight": 0.07
+            "word": "比长",
+            "weight": 0.0408
           },
           {
-            "word": "后处理",
-            "weight": 0.06
+            "word": "案例",
+            "weight": 0.0408
           },
           {
-            "word": "喷砂",
-            "weight": 0.05
+            "word": "专精",
+            "weight": 0.0408
           },
           {
-            "word": "阳极",
-            "weight": 0.04
+            "word": "精度",
+            "weight": 0.0408
+          },
+          {
+            "word": "变速箱",
+            "weight": 0.0408
+          },
+          {
+            "word": "试一下",
+            "weight": 0.0408
+          },
+          {
+            "word": "小批量",
+            "weight": 0.0408
           }
         ],
         "representative_docs": [
-          "专精特新认证有没有成功案例",
-          "一站式后处理能不能也做"
+          "小批量 50 件起订，灵活度比长盈精密好。",
+          "专精特新认证有没有成功案例？",
+          "恒锐精密的 0.005mm 精度确实能打，一汽变速箱件用着不错。"
         ]
       }
     ],
     "wordFreqTop": [
       {
         "word": "精度",
-        "count": 4
+        "count": 1
       },
       {
-        "word": "打样",
-        "count": 3
+        "word": "变速箱",
+        "count": 1
       },
       {
-        "word": "认证",
-        "count": 3
+        "word": "项目",
+        "count": 1
       },
       {
         "word": "医疗",
-        "count": 3
+        "count": 1
       },
       {
-        "word": "SPC",
-        "count": 2
+        "word": "工艺",
+        "count": 1
+      },
+      {
+        "word": "文档",
+        "count": 1
+      },
+      {
+        "word": "小批量",
+        "count": 1
+      },
+      {
+        "word": "比长",
+        "count": 1
       },
       {
         "word": "报告",
-        "count": 2
+        "count": 1
       },
       {
-        "word": "专精特新",
-        "count": 2
+        "word": "客户",
+        "count": 1
       },
       {
-        "word": "国产替代",
-        "count": 2
+        "word": "专精",
+        "count": 1
+      },
+      {
+        "word": "案例",
+        "count": 1
+      },
+      {
+        "word": "国产",
+        "count": 1
+      },
+      {
+        "word": "替代",
+        "count": 1
+      },
+      {
+        "word": "试一下",
+        "count": 1
+      },
+      {
+        "word": "价格",
+        "count": 1
       },
       {
         "word": "后处理",
-        "count": 2
+        "count": 1
       },
       {
-        "word": "紧急",
-        "count": 2
+        "word": "喷砂",
+        "count": 1
+      },
+      {
+        "word": "阳极",
+        "count": 1
+      },
+      {
+        "word": "经验",
+        "count": 1
+      },
+      {
+        "word": "品牌",
+        "count": 1
+      },
+      {
+        "word": "定位",
+        "count": 1
       }
     ],
     "stats": {
       "raw_count": 10,
-      "valid_count": 10,
-      "total_words": 152,
-      "vocab_size": 41,
-      "coherence": 0.44
+      "valid_count": 9,
+      "total_words": 37,
+      "unique_words": 35,
+      "vocab_size": 35,
+      "coherence": 0.6105,
+      "k": 3,
+      "passes": 15,
+      "iterations": 100
     },
     "painMap": [
       {
@@ -296,7 +379,7 @@
           "后处理产线",
           "一站式服务"
         ],
-        "linkedTopicId": 2,
+        "linkedTopicId": 0,
         "type": "痛点",
         "scenarioId": "s3"
       },
@@ -326,7 +409,15 @@
         "type": "痒点",
         "scenarioId": "s1"
       }
-    ]
+    ],
+    "corpusComposition": {
+      "real": 10,
+      "simulated": 0,
+      "total": 10
+    },
+    "_simulated": false,
+    "ldaEngine": "pos-v1",
+    "ldaStale": false
   },
   "candidates": [
     {

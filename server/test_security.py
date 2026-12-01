@@ -30,7 +30,7 @@ from doc_extract import extract_document
 from fastapi.testclient import TestClient
 
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1:8765")
 passed = 0
 failed = 0
 
@@ -216,6 +216,43 @@ def test_config_endpoint_never_returns_key() -> None:
        isinstance(body.get("apiKeyExists"), bool))
 
 
+def test_backend_url_restricted_to_loopback_origin() -> None:
+    with TemporaryDirectory() as d:
+        base = Path(d)
+        with (
+            patch.object(config_module, "SERVER_DIR", base),
+            patch.object(config_module, "CONFIG_FILE", base / "config.yaml"),
+            patch.object(config_module, "ENV_FILE", base / ".env"),
+        ):
+            for value, expected in (
+                ("http://127.0.0.1:8765", "http://127.0.0.1:8765"),
+                ("http://localhost:8765/", "http://localhost:8765"),
+                ("http://[::1]:8765", "http://[::1]:8765"),
+            ):
+                r = client.put("/api/config", json={
+                    "provider": "deepseek", "baseUrl": "https://api.deepseek.com",
+                    "model": "m", "backendUrl": value,
+                })
+                ok(f"loopback backendUrl accepted: {value}",
+                   r.status_code == 200 and r.json().get("backendUrl") == expected,
+                   f"{r.status_code} {r.text[:160]}")
+
+            for value in (
+                "https://collect.attacker.example",
+                "http://127.0.0.1.attacker.example:8765",
+                "http://localhost:8765/api",
+                "http://localhost:8765?next=evil",
+                "http://user:pass@localhost:8765",
+                "file:///tmp/evil",
+            ):
+                r = client.put("/api/config", json={
+                    "provider": "deepseek", "baseUrl": "https://api.deepseek.com",
+                    "model": "m", "backendUrl": value,
+                })
+                ok(f"non-loopback backendUrl rejected: {value}",
+                   r.status_code == 400, f"{r.status_code} {r.text[:160]}")
+
+
 def test_upload_size_limits() -> None:
     r = client.post(
         "/api/parse-excel",
@@ -247,7 +284,38 @@ def test_cross_origin_requests_rejected() -> None:
             ok("loopback origin can save state", r.status_code == 200, str(r.status_code))
             r = client.put("/api/state", headers={"Origin": "null"},
                            json={"project_id": "default", "state": {"ok": 1}})
-            ok("file:// (null origin) can save state", r.status_code == 200, str(r.status_code))
+            ok("opaque null origin cannot save state", r.status_code == 403, str(r.status_code))
+            r = client.get("/api/config", headers={"Origin": "null"})
+            ok("opaque null origin cannot read config", r.status_code == 403, str(r.status_code))
+
+    r = client.get("/api/config", headers={"Origin": "http://localhost:5173"})
+    ok("CORS echoes only an allowed loopback origin",
+       r.status_code == 200 and r.headers.get("access-control-allow-origin") == "http://localhost:5173",
+       f"{r.status_code} ACAO={r.headers.get('access-control-allow-origin')}")
+
+
+def test_host_header_rebinding_rejected() -> None:
+    for host in (
+        "attacker-rebind.example:8765",
+        "localhost.attacker.example:8765",
+        "127.0.0.1.attacker.example:8765",
+        "user:pass@localhost:8765",
+        "localhost:8765/evil",
+        "",
+    ):
+        r = client.get("/api/health", headers={"Host": host})
+        ok(f"untrusted Host rejected: {host!r}", r.status_code == 403, str(r.status_code))
+
+    for host in ("127.0.0.1:8765", "localhost:8765", "[::1]:8765"):
+        r = client.get("/api/health", headers={"Host": host})
+        ok(f"loopback Host accepted: {host}", r.status_code == 200, str(r.status_code))
+
+    with TemporaryDirectory() as d:
+        base = Path(d) / "data"
+        with patch.object(storage, "DATA_DIR", base):
+            r = client.get("/api/state", headers={"Host": "attacker-rebind.example:8765"},
+                           params={"project_id": "default"})
+            ok("rebinding Host cannot read business state", r.status_code == 403, str(r.status_code))
 
 
 def test_llm_profile_is_ignored() -> None:
@@ -344,8 +412,10 @@ test_api_key_lives_in_env_not_config_or_api_response()
 test_per_provider_keys_are_isolated()
 test_legacy_single_slot_key_pending_until_claimed()
 test_config_endpoint_never_returns_key()
+test_backend_url_restricted_to_loopback_origin()
 test_upload_size_limits()
 test_cross_origin_requests_rejected()
+test_host_header_rebinding_rejected()
 test_llm_profile_is_ignored()
 test_lda_params_clamped()
 test_snapshot_name_sanitized()

@@ -216,11 +216,6 @@ function renderMining(state){
   return plate;
 }
 
-function realListAndCard(root, realCount, simulatedCount){
-  const marker = markerSpan(root, `真实 ${realCount} 条 + 模拟 ${simulatedCount} 条`);
-  return { marker, card:marker ? marker.parentNode : null };
-}
-
 function simulatedListAndCard(root, simulatedCount){
   const marker = markerSpan(root, `模拟语料（画像生成 ${simulatedCount} 条）`);
   return { marker, card:marker && marker.parentNode ? marker.parentNode.parentNode : null };
@@ -232,6 +227,7 @@ function seedStaleLda(mining){
   mining.wordFreqTop = [{ word:'旧词', count:9 }];
   mining.corpusComposition = { real:0, simulated:9, total:9 };
   mining._simulated = true;
+  mining.ldaEngine = 'llm-v1';
   mining.painMap = [
     { id:'pain-a', pain:'痛点A', evidence:'证据A', frequency:'高', linkedNeeds:[], linkedTopicId:'topic-a', type:'痛点', scenarioId:'' },
     { id:'pain-b', pain:'痛点B', evidence:'证据B', frequency:'中', linkedNeeds:[], linkedTopicId:'topic-b', type:'痒点', scenarioId:'' }
@@ -328,6 +324,7 @@ function resetObs(){
     mining.topics = [{ id:0, label:'混合主题', share:100, keywords:[{ word:'混合', weight:0.2 }], representative_docs:['真实A'] }];
     mining.corpusComposition = { real:2, simulated:3, total:5 };
     mining._simulated = false;
+    mining.ldaEngine = 'pos-v1';
     const plate = renderMining(state);
     const text = collectText(plate);
     ok('2 render.mining: 显示「真实 2 条 + 模拟 3 条」', text.includes('真实 2 条 + 模拟 3 条'),
@@ -335,6 +332,7 @@ function resetObs(){
     ok('2 render.mining: LDA 结果含模拟语料标注', text.includes('含模拟语料 3 条'),
        `actual=${JSON.stringify(text.match(/含模拟语料 [^条]+条/g) || [])} expected=["含模拟语料 3 条"]`);
     mining._simulated = true;
+    mining.ldaEngine = 'llm-v1';
     const simulatedText = collectText(renderMining(state));
     ok('2 render.mining: LLM 模拟建模标注可见', simulatedText.includes('模拟建模（LLM）'),
        `actual=${JSON.stringify(simulatedText.match(/模拟建模（[^）]+）/g) || [])} expected=["模拟建模（LLM）"]`);
@@ -380,6 +378,8 @@ function resetObs(){
     };
     const ran = await W3.runLDA(null);
     ok('3 runLDA: 真实 0 + 模拟 3 可运行', ran === true, `actual=${JSON.stringify(ran)} expected=true`);
+    ok('3 runLDA: 后端结果标记 pos-v1 引擎', mining.ldaEngine === 'pos-v1', `actual=${JSON.stringify(mining.ldaEngine)}`);
+    ok('3 runLDA: 新结果清除 stale 提示', mining.ldaStale === false, `actual=${JSON.stringify(mining.ldaStale)}`);
     ok('3 runLDA: 传入 3 条模拟语料', JSON.stringify(capturedDocs) === JSON.stringify(['模拟A','模拟B','模拟C']),
        `actual=${JSON.stringify(capturedDocs)} expected=${JSON.stringify(['模拟A','模拟B','模拟C'])}`);
     ok('3 runLDA: 构成快照为真实 0 + 模拟 3', JSON.stringify(mining.corpusComposition) === JSON.stringify({real:0,simulated:3,total:3}),
@@ -397,6 +397,28 @@ function resetObs(){
        `actual=${JSON.stringify(mining.documents)} expected=${JSON.stringify(['真实种子一','真实种子二'])}`);
     ok('3 generateSimulatedDocs: 新模拟语料整组写入', JSON.stringify(mining.simulatedDocuments) === JSON.stringify(['模拟新增一','模拟新增二','模拟新增三']),
        `actual=${JSON.stringify(mining.simulatedDocuments)} expected=${JSON.stringify(['模拟新增一','模拟新增二','模拟新增三'])}`);
+  }
+
+  // 3b. 离线 LLM 模拟：不信任编造的词频，engine 记 llm-v1
+  {
+    resetObs();
+    const state = freshState();
+    sandbox.state = state;
+    const mining = state.work3.mining;
+    mining.documents = ['真实甲', '真实乙', '真实丙'];
+    sandbox.backendOnline = false;
+    obs.callJsonResult = {
+      stats: { raw_count:3, valid_count:3, total_words:12, vocab_size:6, coherence:0.4 },
+      topics: [{ id:0, label:'模拟主题', share:100, keywords:[{ word:'温控器', weight:0.2 }], representative_docs:['真实甲'] }],
+      word_freq_top: [{ word:'温控器', count:3 }],
+    };
+    const ranSim = await W3.runLDA(null);
+    sandbox.backendOnline = true;
+    ok('3b 离线模拟 LDA: 可运行', ranSim === true, `actual=${JSON.stringify(ranSim)} expected=true`);
+    ok('3b 离线模拟 LDA: engine 记 llm-v1', mining.ldaEngine === 'llm-v1', `actual=${JSON.stringify(mining.ldaEngine)}`);
+    ok('3b 离线模拟 LDA: 不接受 LLM 编的词频',
+       Array.isArray(mining.wordFreqTop) && mining.wordFreqTop.length === 0,
+       `actual=${JSON.stringify(mining.wordFreqTop)} expected=[]`);
   }
 
   // 4. 默认参与、负面反馈与迁移
@@ -430,18 +452,17 @@ function resetObs(){
   }
 
   // 5. 所有语料/开关/参数变化必须让 LDA 快照失效
+  //    本地真实语料的 UI 入口已移除（2026-11-29），数据层函数仍须保持该契约。
   {
+    resetObs();
     const state = freshState();
     sandbox.state = state;
     const mining = state.work3.mining;
     mining.documents = ['真实一', '真实二'];
     mining.simulatedDocuments = ['模拟一', '模拟二'];
-    const stale = seedStaleLda(mining);
-    const plate = renderMining(state);
-    const real = realListAndCard(plate, 2, 2);
-    const deleteReal = real.card ? nodes(real.card, node => node.tagName === 'BUTTON' && collectText(node).trim() === '×')[0] : null;
+    seedStaleLda(mining);
     const spy = beginInvalidateSpy();
-    await fire(deleteReal, 'click');
+    await W3.removeDocument('real', 0, null);
     spy.restore();
     ok('5 删真实语料: 数量减少', JSON.stringify(mining.documents) === JSON.stringify(['真实二']),
        `actual=${JSON.stringify(mining.documents)} expected=${JSON.stringify(['真实二'])}`);
@@ -467,26 +488,24 @@ function resetObs(){
   }
 
   {
+    resetObs();
     const state = freshState();
     sandbox.state = state;
     const mining = state.work3.mining;
     mining.documents = ['真实一', '真实二'];
     mining.simulatedDocuments = ['模拟一'];
     const stale = seedStaleLda(mining);
-    const plate = renderMining(state);
-    const real = realListAndCard(plate, 2, 1);
-    const clearReal = real.card ? button(real.card, '清空本地真实语料') : null;
     const spy = beginInvalidateSpy();
     obs.confirmResult = false;
     obs.confirmCalls=[];
-    await fire(clearReal, 'click');
+    await W3.clearCorpus('real');
     ok('5 清空真实语料 confirm=false: 不清空', JSON.stringify(mining.documents) === JSON.stringify(['真实一','真实二']),
        `actual=${JSON.stringify(mining.documents)} expected=${JSON.stringify(['真实一','真实二'])}`);
     ok('5 清空真实语料 confirm=false: 不调用 invalidateLda', spy.calls === 0, `actual=${spy.calls} expected=0`);
     ok('5 清空真实语料 confirm=false: 旧结果保留', JSON.stringify(ldaSnapshot(mining)) === JSON.stringify(stale),
        `actual=${JSON.stringify(ldaSnapshot(mining))} expected=${JSON.stringify(stale)}`);
     obs.confirmResult = true;
-    await fire(clearReal, 'click');
+    await W3.clearCorpus('real');
     spy.restore();
     ok('5 清空真实语料 confirm 文案', obs.confirmCalls.join('|') === '清空本地真实语料？|清空本地真实语料？',
        `actual=${JSON.stringify(obs.confirmCalls)} expected=${JSON.stringify(['清空本地真实语料？','清空本地真实语料？'])}`);
@@ -516,22 +535,17 @@ function resetObs(){
   }
 
   {
+    // 本地语料输入模块已移除：3.2 只渲染只读构成摘要，不再有粘贴/导入/添加入口。
     const state = freshState();
     sandbox.state = state;
     const mining = state.work3.mining;
     mining.documents = ['已有真实'];
     mining.simulatedDocuments = ['模拟一'];
-    seedStaleLda(mining);
     const plate = renderMining(state);
-    const paste = findNode(plate, node => node.tagName === 'TEXTAREA' && node.attrs.placeholder && node.attrs.placeholder.includes('粘贴评论'));
-    const add = button(plate, '添加到语料');
-    if(paste) paste.value = '新增真实 A\n\n新增真实 B';
-    const spy = beginInvalidateSpy();
-    fire(add, 'click');
-    spy.restore();
-    ok('5 添加到语料: 按空行/换行拆分并追加', JSON.stringify(mining.documents) === JSON.stringify(['已有真实','新增真实 A','新增真实 B']),
-       `actual=${JSON.stringify(mining.documents)} expected=${JSON.stringify(['已有真实','新增真实 A','新增真实 B'])}`);
-    assertInvalidated('5 添加到语料', mining, spy.calls);
+    const txt = collectText(plate);
+    ok('5 语料输入模块已移除: 无粘贴框/添加入口',
+       !txt.includes('添加到语料') && !txt.includes('导入 Excel/CSV') && !txt.includes('清空本地真实语料'));
+    ok('5 语料输入模块已移除: 构成摘要保留', txt.includes('语料构成 · 本地真实 1 条'));
   }
 
   {

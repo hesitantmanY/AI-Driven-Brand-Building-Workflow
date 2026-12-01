@@ -6,15 +6,15 @@ import mimetypes
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 # Some machines (notably Windows) don't register the woff2 MIME type; without
 # it StaticFiles serves the font as application/octet-stream and browsers refuse it.
 mimetypes.add_type("font/woff2", ".woff2")
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -44,37 +44,93 @@ from storage import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML_FILE = ROOT / "docs" / "global-brand-building.html"
+# Vue migration (M0): source lives in web/, build output in docs/app/.
+APP_DIR = ROOT / "docs" / "app"
 # project_id becomes a directory name under server/data; only safe basenames
 # are allowed (same contract as storage._PROJECT_ID_RE).
 PROJECT_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
 
 app = FastAPI(title="Global Brand Building and Marketing Communication", version="0.2.0")
 
-# The HTML is opened from disk (file://, Origin "null") or served at / — the
-# trust gate below still lets both through while blocking remote websites.
+# The Vue shell is served from this service or the loopback Vite dev server.
+# Keep CORS readable only for loopback origins; the trust gate below rejects
+# remote origins and opaque "null" origins from sandboxed frames.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=r"^https?://(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$",
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# --- Vue shell cache policy (2026-11-29) -----------------------------------
+# Vite emits content-hashed assets plus an unhashed index.html that points at
+# them. StaticFiles sends only ETag/Last-Modified, so browsers heuristically
+# cache the old index.html and a normal reload keeps the previous build (the
+# 1.4 「评分性质」card appeared "still there" after a rebuild). Index/HTML must
+# revalidate every load; hashed assets are safe to cache forever.
+@app.middleware("http")
+async def vue_shell_cache_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/app" or path.startswith("/app/"):
+        if "/assets/" in path:
+            response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        else:
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 # --- Trust gate (SEC01 / SEC05) -------------------------------------------
 # The service is unauthenticated and bound to localhost. Without this gate any
 # webpage the user visits could drive it cross-origin: rewrite the LLM config
 # (baseUrl → attacker), then POST /api/llm so the real API key is sent to the
 # attacker, read/rewrite the whole brand plan, and burn LLM quota.
-# Allow only loopback origins plus "null" (page opened from disk as file://).
-# Requests without an Origin header (curl, same-origin navigations) pass.
-# ponytail: file:// and any loopback-served page count as the operator; a
-# locally downloaded .html is the same trust level as running the tool.
+# Allow only loopback origins. Requests without an Origin header (same-origin
+# fetches and non-browser clients) pass this check and are constrained by the
+# Host allowlist below.
 _LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 _MAX_JSON_BODY = 32 * 1024 * 1024  # /api/state + /api/lda body cap
 
 
+def _loopback_origin(value: Any) -> str | None:
+    if not isinstance(value, str) or not value or value != value.strip():
+        return None
+    if any(ord(ch) < 32 for ch in value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        parsed.port
+    except ValueError:
+        return None
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in _LOOPBACK_HOSTS:
+        return None
+    if parsed.username is not None or parsed.password is not None:
+        return None
+    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        return None
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+def _host_allowed(host: str | None) -> bool:
+    if not host:
+        return False
+    try:
+        parsed = urlsplit("//" + host)
+        parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.hostname in _LOOPBACK_HOSTS
+        and parsed.username is None
+        and parsed.password is None
+        and parsed.path == ""
+        and not parsed.query
+        and not parsed.fragment
+    )
+
+
 def _origin_allowed(origin: str | None) -> bool:
-    if not origin or origin == "null":
+    if not origin:
         return True
     try:
         return urlparse(origin).hostname in _LOOPBACK_HOSTS
@@ -84,6 +140,9 @@ def _origin_allowed(origin: str | None) -> bool:
 
 @app.middleware("http")
 async def _api_trust_gate(request, call_next):
+    if not _host_allowed(request.headers.get("host")):
+        return JSONResponse(status_code=403,
+                            content={"error": "untrusted host denied"})
     path = request.url.path
     if path.startswith("/api/"):
         origin = request.headers.get("origin")
@@ -274,6 +333,15 @@ def update_config(cfg: ConfigUpdate) -> dict:
     base = data.get("baseUrl") or ""
     if base and not re.match(r"^https?://", base):
         raise HTTPException(status_code=400, detail="baseUrl 必须以 http(s):// 开头")
+    backend = data.get("backendUrl") or ""
+    if backend:
+        origin = _loopback_origin(backend)
+        if origin is None:
+            raise HTTPException(
+                status_code=400,
+                detail="backendUrl 仅支持回环地址源（http://127.0.0.1:8765、http://localhost:8765 或 http://[::1]:8765），不能包含路径、查询或片段",
+            )
+        data["backendUrl"] = origin
     # If apiKey is None or masked, don't update the key
     if data.get("apiKey") in (None, "", "********"):
         data.pop("apiKey", None)
@@ -451,11 +519,9 @@ async def extract_doc_endpoint(file: UploadFile = File(...)) -> dict:
 # ---------------------------------------------------------------------------
 
 @app.get("/")
-def index() -> FileResponse:
-    if not HTML_FILE.exists():
-        raise HTTPException(status_code=404, detail="HTML file not found")
-    return FileResponse(HTML_FILE, media_type="text/html",
-                        headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+def index() -> RedirectResponse:
+    # 旧版单页已于 2026-11-29 退役：/ 直接进入 Vue 外壳。
+    return RedirectResponse(url="/app/", status_code=302)
 
 
 # Serve workshop JS modules and demo data from docs/.
@@ -463,6 +529,19 @@ def index() -> FileResponse:
 DOCS_DIR = ROOT / "docs"
 if DOCS_DIR.exists():
     app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")
+    # Vue app (M0). Built separately (web/ -> docs/app/); if the build is
+    # missing, /app/* returns the build hint below (there is no legacy page
+    # to fall back to since 2026-11-29).
+    if APP_DIR.exists():
+        app.mount("/app", StaticFiles(directory=str(APP_DIR), html=True), name="app")
+    else:
+        @app.get("/app")
+        @app.get("/app/{path:path}")
+        def app_missing(path: str = "") -> None:
+            raise HTTPException(
+                status_code=404,
+                detail="Vue 构建产物不存在：先在 web/ 执行 npm install && npm run build，然后重启后端。",
+            )
     FONTS_DIR = DOCS_DIR / "fonts"
     if FONTS_DIR.exists():
         app.mount("/fonts", StaticFiles(directory=str(FONTS_DIR)), name="fonts")

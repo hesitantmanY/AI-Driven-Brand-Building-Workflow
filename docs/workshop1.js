@@ -4,7 +4,7 @@
    ============================================================ */
 // 构建戳：每次前端有用户可感知改动时递增，summary bar 显示；
 // 刷新后戳不变 = 浏览器在用缓存 JS（需硬刷新）。
-Work1.BUILD = '0912e';
+Work1.BUILD = '0912g'; // 2026-11-29: 场景矩阵「关联画像」标题与复选框行中心对齐
 
 Work1.steps = [
   {id:'sbu', label:'1. SBU'},
@@ -147,6 +147,8 @@ Work1._renderFull = function(sec, id){
   const fn = Work1.render[id];
   if(fn) fn(sec);
   UI.mountMark(sec, Work1);
+  const prv = typeof UI.stepPrevCta==='function' ? UI.stepPrevCta(1, id) : null;
+  if(prv) sec.querySelector('.plate').appendChild(prv);
   // 步间跳转 CTA：本步 mvo 全过后在底部显示「下一步 →」（2026-08-28 提公共版）
   const nxt = UI.stepNextCta(1, id);
   if(nxt) sec.querySelector('.plate').appendChild(nxt);
@@ -372,7 +374,7 @@ Work1.clearAdoptedPersonas = async function(trigger){
   }
   state.work1.personas=[];state.work1.scenarios=[];Work1.detachPersonas(ids);
   Work1.personaDraft.clear();Work1.personaDraft.close(false);
-  Work1.afterRemoval('personas');Work1.focusAction('personas','+ 添加画像');
+  Work1.afterRemoval('personas');Work1.focusAction('personas','添加画像+');
   showToast('已清空画像 '+personas.length+' 个、场景 '+scenarios.length+' 个');return true;
 };
 Work1.questionRemovalImpact = function(questions){
@@ -452,6 +454,9 @@ const REGION_COUNTRIES = {
   '全球': []
 };
 const REGIONS = ['国内','东南亚','东亚（日韩）','南亚（印度等）','中东','欧洲','北美','拉美','非洲','大洋洲','全球'];
+// Vue migration: expose the shared region data (legacy render still uses it).
+Work1.REGIONS = REGIONS;
+Work1.REGION_COUNTRIES = REGION_COUNTRIES;
 
 const SBU_SAMPLES = [
   {name:'HOTO 智能电动工具出海品牌', category:'电动工具', stage:'海外扩张期', scope:'北美', countries:['美国','加拿大'],
@@ -905,15 +910,15 @@ Work1.renderSmileCurve = function(){
       const labelY = isHigh ? y - 16 : y + 24;
       const valueY = isHigh ? y - 4 : y + 36;
       const valueColor = n.v >= 7 ? 'var(--color-accent)' : (n.v <= 3 ? 'var(--color-ink-2)' : 'var(--color-ink)');
-      const why = n.reason || n.tip || '';
-      // SEC04：节点文本（label/得分/理由）可来自导入档案与 AI 起草，必须先转义
-      const lab = esc(String(n.label ?? '')); const val = esc(String(n.v ?? '')); const whyS = esc(String(why));
+      // SEC04：节点文本（label/得分）可来自导入档案与 AI 起草，必须先转义
+      const lab = esc(String(n.label ?? '')); const val = esc(String(n.v ?? ''));
+      // 节点提示用 aria-label，不用 SVG <title>：浏览器会给 <title> 弹原生白底
+      // tooltip（2026-11-29 用户要求去掉 hover 白底方块）。
       return `
         <g>
-          <circle class="smile-node" data-idx="${i}" cx="${x}" cy="${y}" r="6" fill="var(--color-ink)"/>
+          <circle class="smile-node" data-idx="${i}" role="img" aria-label="${lab} · ${val} 分" cx="${x}" cy="${y}" r="6" fill="var(--color-ink)"/>
           <text data-label-idx="${i}" x="${x}" y="${labelY}" text-anchor="middle" font-family="var(--font-display)" font-style="normal" font-size="14" fill="var(--color-ink)">${lab}</text>
           <text data-value-idx="${i}" x="${x}" y="${valueY}" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="${valueColor}">附加值 ${val}</text>
-          <title>${lab} · ${val} 分\n${whyS}</title>
         </g>`;
     }).join('');
     const axisY = yFor(0);
@@ -1403,10 +1408,26 @@ Work1.render.personas = function(sec){
   // —— Step 4：场景级感知价值矩阵（4×4）——
   if(!Array.isArray(state.work1.scenarios)) state.work1.scenarios=[];
   const sc=state.work1.scenarios;
+  // 场景删除 bin：供给模板原样（两片 SVG，lid 0–14 / body 0–57）。
+  // uid 进 clipPath id，避免同屏多按钮 id 冲突。fill 用 CSS 盖成白色。
+  const BIN_LID_D = 'M20.8232 2.62734L19.9948 4.21304C19.8224 4.54309 19.4808 4.75 19.1085 4.75H4.92857C2.20246 4.75 0 6.87266 0 9.5C0 12.1273 2.20246 14.25 4.92857 14.25H64.0714C66.7975 14.25 69 12.1273 69 9.5C69 6.87266 66.7975 4.75 64.0714 4.75H49.8915C49.5192 4.75 49.1776 4.54309 49.0052 4.21305L48.1768 2.62734C47.3451 1.00938 45.6355 0 43.7719 0H25.2281C23.3645 0 21.6549 1.00938 20.8232 2.62734ZM64.0023 20.0648C64.0397 19.4882 63.5822 19 63.0044 19H5.99556C5.4178 19 4.96025 19.4882 4.99766 20.0648L8.19375 69.3203C8.44018 73.0758 11.6746 76 15.5712 76H53.4288C57.3254 76 60.5598 73.0758 60.8062 69.3203L64.0023 20.0648Z';
+  const BIN_BODY_D = 'M20.8232 -16.3727L19.9948 -14.787C19.8224 -14.4569 19.4808 -14.25 19.1085 -14.25H4.92857C2.20246 -14.25 0 -12.1273 0 -9.5C0 -6.8727 2.20246 -4.75 4.92857 -4.75H64.0714C66.7975 -4.75 69 -6.8727 69 -9.5C69 -12.1273 66.7975 -14.25 64.0714 -14.25H49.8915C49.5192 -14.25 49.1776 -14.4569 49.0052 -14.787L48.1768 -16.3727C47.3451 -17.9906 45.6355 -19 43.7719 -19H25.2281C23.3645 -19 21.6549 -17.9906 20.8232 -16.3727ZM64.0023 1.0648C64.0397 0.4882 63.5822 0 63.0044 0H5.99556C5.4178 0 4.96025 0.4882 4.99766 1.0648L8.19375 50.3203C8.44018 54.0758 11.6746 57 15.5712 57H53.4288C57.3254 57 60.5598 54.0758 60.8062 50.3203L64.0023 1.0648Z';
+  Work1.binScenarioIcons = function(uid){
+    return '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 69 14" class="svgIcon bin-top" aria-hidden="true">'
+      + '<g clip-path="url(#bin-top-' + uid + ')"><path fill="black" d="' + BIN_LID_D + '"></path></g>'
+      + '<defs><clipPath id="bin-top-' + uid + '"><rect x="0" y="0" width="69" height="14"></rect></clipPath></defs></svg>'
+      + '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 69 57" class="svgIcon bin-bottom" aria-hidden="true">'
+      + '<g clip-path="url(#bin-bottom-' + uid + ')"><path fill="black" d="' + BIN_BODY_D + '"></path></g>'
+      + '<defs><clipPath id="bin-bottom-' + uid + '"><rect x="0" y="0" width="69" height="57"></rect></clipPath></defs></svg>';
+  };
   // 标题行：左侧标题 + 右侧"一键生成"按钮（同行右对齐区）
-  const headRow = el('div',{class:'scenario-head-row', style:'display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:6px'});
+  const headRow = el('div',{class:'scenario-head-row', style:'display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:6px'});
   headRow.appendChild(el('h3',{style:'margin:0'},'场景级客户感知价值矩阵'));
-  headRow.appendChild(el('button',{class:'primary', onclick:()=>Work1.openPersonaGenerator()},'一键生成使用场景和用户画像'));
+  headRow.appendChild(el('button',{class:'primary persona-generate-btn', onclick:()=>Work1.openPersonaGenerator()},
+    el('span',{class:'pgb-text'},
+      el('span',{class:'pgb-title'},'一键生成使用场景和用户画像'),
+      el('span',{class:'pgb-sub'},'基于 SBU 与已有画像，一次生成场景、画像与 4×4 感知价值矩阵')),
+    el('span',{class:'pgb-arrow','aria-hidden':'true'},'→')));
   plate.appendChild(headRow);
   plate.appendChild(el('p',{class:'muted',style:'font-size:13px'},
     '客户感知价值 = 总利益（使用/服务/人员/形象）− 总成本（货币/时间/精力/心理）。按场景拆分（建议 2-4 个），每张矩阵勾选关联画像，并定位决定性短板（信任 / 易用 / 规模化成本）。'));
@@ -1421,16 +1442,21 @@ Work1.render.personas = function(sec){
       el('input',{type:'text',value:s.name||'',placeholder:'场景名（如：自用购买 / 送礼 / 复购）',
         style:{flex:'1',fontFamily:'var(--font-body)',fontSize:'18px',fontStyle:'normal',border:'none',borderBottom:'1px solid var(--color-rule)',background:'transparent'},
         oninput:e=>{s.name=e.target.value;autosave();}}),
-      el('button',Interaction.deleteButton({class:'ghost small',onclick:e=>Work1.removeScenario(i,e.currentTarget)},'场景',()=>s.name,i,()=>state.work1.scenarios),'删除场景'));
+      el('button',Interaction.deleteButton({class:'bin-button',type:'button',onclick:e=>Work1.removeScenario(i,e.currentTarget)},'场景',()=>s.name,i,()=>state.work1.scenarios),
+        el('span',{class:'bin-icons','aria-hidden':'true',html:Work1.binScenarioIcons('sc'+i)})));
     card.appendChild(head);
     // persona association
     if(state.work1.personas.length){
-      const pw=el('div',{class:'scenario-personas'}, el('span',{class:'mono',style:'font-size:11px;margin-right:8px'},'关联画像'));
+      // 容器走 flex + align-items:center：让「关联画像」标题与复选框行中心对齐。
+      // 原来容器是 block，标题与 inline-flex 标签按基线对齐，标题会掉到复选框底边（低约 5px）。
+      const pw=el('div',{class:'scenario-personas',style:'display:flex;flex-wrap:wrap;align-items:center'}, el('span',{class:'mono',style:'font-size:11px;margin-right:8px'},'关联画像'));
       state.work1.personas.forEach((p, idx)=>{
         const cb=el('input',{type:'checkbox',checked:s.personaIds.includes(p.id),
           onchange:e=>{ if(e.target.checked){ if(!s.personaIds.includes(p.id)) s.personaIds.push(p.id); }else{ s.personaIds=s.personaIds.filter(x=>x!==p.id); } autosave(); }});
         // 显示"画像#N"而非名字, 名字过长会换行破坏 chip 布局
-        pw.appendChild(el('label',{title:p.name, style:'display:inline-flex;gap:3px;align-items:center;margin-right:10px;font-size:13px;cursor:pointer;white-space:nowrap'},cb, document.createTextNode('画像 #' + (idx + 1))));
+        // margin-bottom:0 —— 全局 label{margin-bottom:8px} 在 inline 布局下不生效，
+        // 变成 flex item 后会把整行撑高 8px，把居中的内容顶偏 4px
+        pw.appendChild(el('label',{title:p.name, style:'display:inline-flex;gap:3px;align-items:center;margin:0 10px 0 0;font-size:13px;cursor:pointer;white-space:nowrap'},cb, document.createTextNode('画像 #' + (idx + 1))));
       });
       card.appendChild(pw);
     }
@@ -1469,12 +1495,18 @@ Work1.render.personas = function(sec){
   d.forEach((p,i)=>list.appendChild(Work1.personaCard(p, i)));
   plate.appendChild(list);
   plate.appendChild(el('div',{class:'row',style:{marginTop:'16px'}},
-    el('button',{onclick:()=>{
+    el('button',{class:'persona-add-btn',type:'button',onclick:()=>{
       d.push({id:uid('p'),name:'',gender:'',age:'',occupation:'',income:'',region:'',values:[],painPoints:'',channels:[],quote:'',traits:''});
       // 2026-09-11：结构性增删必须 rerender——renderStep 有 RENDER_VERSION 守卫，
       // 已渲染的步只走 refreshDynamic（而它只认 survey），界面会纹丝不动。
       autosave(); Work1.rerender('personas');
-    }},'+ 添加画像')
+    }},
+      el('span',{class:'pa-text'},'添加画像'),
+      el('span',{class:'pa-icon','aria-hidden':'true',
+        // legacy el() 走 createElement('svg') 会得到 HTMLUnknownElement；
+        // 用 innerHTML 让 HTML 解析器建真 SVG（外空 svg 占位 + .pa-plus 显示 +）。
+        html:'<svg viewBox="0 0 24 24" height="24" width="24" xmlns="http://www.w3.org/2000/svg"></svg><span class="pa-plus">+</span>'})
+    )
   ));
 };
 Work1.personaCard = function(p, i){
@@ -2012,9 +2044,7 @@ Work1.render.metrics = function(sec){
   // 顶部操作行（同 step3 按钮位置：描述句右对齐区）
   Work1.metricsHeadRow(sec);
 
-  // 评分性质声明（5.4.4 必加）
-  plate.appendChild(el('div',{class:'notice disclaimer'},
-    '评分性质说明：以下「自评分」是你基于品牌现状的主观判断（1-10），非真实调研结果。完成 合成调研或导入真实问卷后，系统会用李克特 1-5 均值映射成 1-10 回填「实测分」，并保留自评分以对照偏差。'));
+  // 2026-11-29 用户决策：删除「评分性质说明」卡（旧注释的 5.4.4 必加不再适用）。
 
   // —— 评分标尺说明（解决"1-10 分到底怎么打"）——
   plate.appendChild(el('div',{class:'metric-legend'},
@@ -2150,8 +2180,9 @@ Work1.render.metrics = function(sec){
   const noQ=[];
   m.dimensions.forEach(d=>(d.secondaries||[]).forEach(s=>{ if(!qIds.has(s.id)) noQ.push(s.name||'(未命名)'); }));
   if(noQ.length) issues.push(noQ.length+' 个测评点没有对应调研题，实测分无法回填。');
-  const health=el('div',{class:'metric-health'+(issues.length?'':' ok')});
+  // 2026-11-29 用户决策：结构完整时不渲染健康面板（「指标体系结构完整。」卡无用，删除）。
   if(issues.length){
+    const health=el('div',{class:'metric-health'});
     health.appendChild(el('div',{}, el('strong',{},'待完善：')));
     const ul=el('ul',{});
     issues.forEach(t=>ul.appendChild(el('li',{},t)));
@@ -2160,10 +2191,8 @@ Work1.render.metrics = function(sec){
       health.appendChild(el('button',{class:'ghost small',style:'margin-top:8px',
         onclick:()=>Work1.generateMissingQuestions()},'一键生成缺题'));
     }
-  }else{
-    health.appendChild(el('div',{class:'mh-ok'},'指标体系结构完整。'));
+    plate.appendChild(health);
   }
-  plate.appendChild(health);
 
   // 整组与单项汇总
   const sum=el('div',{class:'metric-summary'});
@@ -2241,13 +2270,17 @@ Work1.rebuildQuestionsFromMetrics = async function(trigger){
   const dims=m.dimensions||[];
   const totalSec=dims.reduce((n,d)=>n+(d.secondaries||[]).length,0);
   if(!totalSec){ showToast('请先在「指标体系」中建立二级指标'); return; }
-  const generated=(s.questions||[]).filter(q=>q.sourceIndicatorId!=null),manualCount=s.questions.length-generated.length;
-  const impact=Work1.questionRemovalImpact(generated);
+  const generated=(s.questions||[]).filter(q=>q.sourceIndicatorId!=null);
+  // 2026-11-29 用户决策：空白手动题（+ 添加题目后一直没填陈述）没有任何调研价值，
+  // 重建时一并清理；否则它会一直留在问卷/图表里（「Q13（未命名）」）。
+  const blankManual=(s.questions||[]).filter(q=>q.sourceIndicatorId==null && !String(q.text||'').trim());
+  const manualCount=s.questions.length-generated.length-blankManual.length;
+  const impact=Work1.questionRemovalImpact([...generated,...blankManual]);
   if(!await Interaction.confirm({title:'重建全部指标生成题？',confirmLabel:'重建指标生成题',trigger,
-    message:'将删除全部 '+generated.length+' 道指标生成题，并按当前测评点重建 '+totalSec+' 道。'+manualCount+' 道手动题及其答案保留。'+
+    message:'将删除全部 '+generated.length+' 道指标生成题'+(blankManual.length?(' 和 '+blankManual.length+' 道空白手动题'):'')+'，并按当前测评点重建 '+totalSec+' 道。'+manualCount+' 道手动题及其答案保留。'+
       '旧指标题的 '+impact.answers+' 条答案、相关统计/主题会清除，实测回填重新计算；已完成记录和进度会重置，综合洞察如受影响需重新生成。此操作不可撤销。'})) return false;
   if(state!==workspace || state.meta?.isDemo || state.meta?.demoCase)return false;
-  s.questions=(s.questions||[]).filter(q=>q.sourceIndicatorId==null);
+  s.questions=(s.questions||[]).filter(q=>q.sourceIndicatorId==null && String(q.text||'').trim());
   let added=0;
   dims.forEach(d=>(d.secondaries||[]).forEach(s2=>{
     s.questions.push({id:uid('q'),type:'likert',
@@ -2255,7 +2288,7 @@ Work1.rebuildQuestionsFromMetrics = async function(trigger){
       options:[],anchors:[...LIKERT5],sourceIndicatorId:s2.id});
     added++;
   }));
-  Work1.clearQuestionReferences(generated);
+  Work1.clearQuestionReferences([...generated,...blankManual]);
   s._doneKeys=[];s.status='idle';s.progress={done:0,total:0};s.error=null;
   Work1.afterRemoval('survey');Work1.focusAction('survey','重建全部题目');
   showToast('已重建 '+added+' 道题目');
@@ -2325,7 +2358,31 @@ Work1.render.survey = function(sec){
     return;
   }
   // Survey responses are AI-synthesized; responses are not directly editable.
-  plate.appendChild(el('h3',{},'问卷设计'));
+  // 2026-11-29 用户决策：题目设计器的三个动作挪到「问卷设计」标题右侧。
+  const designerActions=el('div',{class:'ai-actions q-design-actions'});
+  designerActions.appendChild(el('button',{class:'survey-btn survey-btn--primary survey-btn--small',onclick:()=>{
+    const dims=state.work1.metrics.dimensions||[];
+    const total=dims.reduce((n,d)=>n+(d.secondaries||[]).length,0);
+    if(!total){ showToast('请先在「指标体系」中建立二级指标'); return; }
+    const existing=new Set(s.questions.map(qq=>qq.sourceIndicatorId).filter(Boolean));
+    let added=0;
+    dims.forEach(d=>(d.secondaries||[]).forEach(s2=>{
+      if(existing.has(s2.id)) return;
+      s.questions.push({id:uid('q'),type:'likert',
+        text:Work1.questionTextFor(s2),
+        options:[],anchors:[...LIKERT5],sourceIndicatorId:s2.id});
+      added++;
+    }));
+    autosave(); Work1.rerender('survey');
+    showToast(added? ('已根据指标生成 '+added+' 道李克特题'):((state.work1.metrics.dimensions||[]).reduce((n,d)=>n+(d.secondaries||[]).length,0)+' 个测评点都已有对应题目；指标有变化时用「重建全部题目」同步'));
+  }},' 从指标体系生成李克特题目'));
+  designerActions.appendChild(el('button',{class:'survey-btn survey-btn--danger survey-btn--small','aria-label':'重建全部指标生成题',title:'重建全部指标生成题','data-tooltip':'重建全部指标生成题',
+    onclick:e=>Work1.rebuildQuestionsFromMetrics(e.currentTarget)},'重建全部题目'));
+  designerActions.appendChild(el('button',{class:'survey-btn survey-btn--small',onclick:()=>{
+    s.questions.push({id:uid('q'),type:'likert',text:'',options:[],anchors:[...LIKERT5],sourceIndicatorId:null});
+    autosave(); Work1.rerender('survey');
+  }},'+ 添加题目'));
+  plate.appendChild(el('div',{class:'q-design-head'}, el('h3',{},'问卷设计'), designerActions));
 
   const ensureAnchors=q=>{ if(!Array.isArray(q.anchors)||q.anchors.length!==5) q.anchors=[...LIKERT5]; };
 
@@ -2386,32 +2443,6 @@ Work1.render.survey = function(sec){
     list.appendChild(card);
   });
   plate.appendChild(list);
-
-  // actions: generate from metrics + add blank
-  const designerActions=el('div',{class:'ai-actions'});
-  designerActions.appendChild(el('button',{class:'primary',onclick:()=>{
-    const dims=state.work1.metrics.dimensions||[];
-    const total=dims.reduce((n,d)=>n+(d.secondaries||[]).length,0);
-    if(!total){ showToast('请先在「指标体系」中建立二级指标'); return; }
-    const existing=new Set(s.questions.map(qq=>qq.sourceIndicatorId).filter(Boolean));
-    let added=0;
-    dims.forEach(d=>(d.secondaries||[]).forEach(s2=>{
-      if(existing.has(s2.id)) return;
-      s.questions.push({id:uid('q'),type:'likert',
-        text:Work1.questionTextFor(s2),
-        options:[],anchors:[...LIKERT5],sourceIndicatorId:s2.id});
-      added++;
-    }));
-    autosave(); Work1.rerender('survey');
-    showToast(added? ('已根据指标生成 '+added+' 道李克特题'):((state.work1.metrics.dimensions||[]).reduce((n,d)=>n+(d.secondaries||[]).length,0)+' 个测评点都已有对应题目；指标有变化时用「重建全部题目」同步'));
-  }},' 从指标体系生成李克特题目'));
-  designerActions.appendChild(el('button',{class:'ghost danger delete-control','aria-label':'重建全部指标生成题',title:'重建全部指标生成题','data-tooltip':'重建全部指标生成题',
-    onclick:e=>Work1.rebuildQuestionsFromMetrics(e.currentTarget)},'重建全部题目'));
-  designerActions.appendChild(el('button',{class:'ghost',onclick:()=>{
-    s.questions.push({id:uid('q'),type:'likert',text:'',options:[],anchors:[...LIKERT5],sourceIndicatorId:null});
-    autosave(); Work1.rerender('survey');
-  }},'+ 添加题目'));
-  plate.appendChild(designerActions);
 
   plate.appendChild(el('hr',{class:'rule'}));
   plate.appendChild(el('h3',{},'运行合成调研'));
@@ -2505,12 +2536,15 @@ Work1.runSurvey = async function(button){
 
   s.status='running'; s.error=null;
   s.progress={done:s._doneKeys.length, total:allTasks.length};
-  Work1.refreshDynamic('survey');
 
   const task=Runner.start({id:'work1-survey', label:'合成调研', button, total:tasks.length, pausable:true,
     onPause:()=>{ s.status='paused'; Work1.refreshDynamic('survey'); autosave(); },
     onResume:()=>{ s.status='running'; Work1.refreshDynamic('survey'); }});
   if(!task){ s.status=s._doneKeys.length?('paused'):'idle'; return; }
+  // 2026-11-29：先让 Runner 接管当前按钮，再刷新进度/状态。顺序反了会让
+  // refreshDynamic 在没有活动任务时 rerender 整步，把按钮换成新元素——
+  // 牛顿摆/运行态就画在旧按钮上，界面只剩禁用态 + 全局兜底条。
+  Work1.refreshDynamic('survey');
   task.done=0; // count only this batch for the button progress
   Runner.renderUI();
 

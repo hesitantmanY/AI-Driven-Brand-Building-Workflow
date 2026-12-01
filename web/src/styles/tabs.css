@@ -1,0 +1,307 @@
+/* Top workshop tabs — sliding segmented pill (2026-11-28).
+   Structure follows the supplied template (segmented wrap + sliding indicator
+   + hover preview); colours stay editorial. The template's dark/light toggle
+   is intentionally not included: the app has no dark mode. */
+
+.tabs {
+  position: sticky;
+  top: calc(var(--width-notice-height, 0px) + var(--masthead-height, 160px));
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: calc(100% - 48px);
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 4px 8px;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card, 16px);
+  box-sizing: border-box;
+  z-index: 90;
+}
+
+.tabs .tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: calc(var(--radius-card, 16px) - 5px);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: color 200ms var(--ease-out);
+}
+
+.tabs .tab .tab-num {
+  display: block;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--color-ink-2);
+  transition: color 200ms var(--ease-out);
+}
+
+.tabs .tab:hover {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
+}
+
+.tabs .tab:hover .tab-num {
+  color: var(--color-ink);
+}
+
+.tabs .tab.active,
+.tabs .tab.active:hover {
+  background: transparent;
+  color: var(--color-accent);
+  border-color: transparent;
+}
+
+.tabs .tab.active .tab-num {
+  color: var(--color-accent);
+}
+
+.tabs-slidebar {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 8px;
+  width: calc((100% - 16px) / 5);
+  z-index: 0;
+  pointer-events: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: calc(var(--radius-card, 16px) - 5px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: transform 450ms cubic-bezier(0.33, 0.83, 0.99, 0.98);
+}
+
+/* Active position */
+.tabs:has(.tab:nth-child(1).active) .tabs-slidebar { transform: translateX(0); }
+.tabs:has(.tab:nth-child(2).active) .tabs-slidebar { transform: translateX(100%); }
+.tabs:has(.tab:nth-child(3).active) .tabs-slidebar { transform: translateX(200%); }
+.tabs:has(.tab:nth-child(4).active) .tabs-slidebar { transform: translateX(300%); }
+.tabs:has(.tab:nth-child(5).active) .tabs-slidebar { transform: translateX(400%); }
+
+/* Hover previews the destination (template behaviour). */
+.tabs:has(.tab:nth-child(1):hover) .tabs-slidebar { transform: translateX(0); }
+.tabs:has(.tab:nth-child(2):hover) .tabs-slidebar { transform: translateX(100%); }
+.tabs:has(.tab:nth-child(3):hover) .tabs-slidebar { transform: translateX(200%); }
+.tabs:has(.tab:nth-child(4):hover) .tabs-slidebar { transform: translateX(300%); }
+.tabs:has(.tab:nth-child(5):hover) .tabs-slidebar { transform: translateX(400%); }
+
+/* ---------- Step subtabs: same segmented pill, variable count ---------- */
+
+#subtabsBar {
+  position: sticky;
+  top: calc(var(--width-notice-height, 0px) + var(--masthead-height, 160px) + var(--tabs-height, 80px));
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: calc(100% - 48px);
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 4px 8px;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card, 16px);
+  box-sizing: border-box;
+  overflow: visible;
+  z-index: 30;
+}
+
+#subtabsBar .subtab {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: none;
+  border-radius: calc(var(--radius-card, 16px) - 5px);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: color 200ms var(--ease-out);
+}
+
+#subtabsBar .subtab .sub-num {
+  display: inline-block;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--color-ink-2);
+  transition: color 200ms var(--ease-out);
+}
+
+#subtabsBar .subtab:hover {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
+}
+
+#subtabsBar .subtab:hover .sub-num {
+  color: var(--color-ink);
+}
+
+#subtabsBar .subtab.active,
+#subtabsBar .subtab.active:hover {
+  background: transparent;
+  color: var(--color-accent);
+  border-color: transparent;
+}
+
+#subtabsBar .subtab.active .sub-num {
+  color: var(--color-accent);
+}
+
+#subtabsBar .subtab-badge {
+  margin-left: 0;
+}
+
+.subtabs-slidebar {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 8px;
+  width: calc((100% - 16px) / var(--subtab-count, 1));
+  z-index: 0;
+  pointer-events: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: calc(var(--radius-card, 16px) - 5px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: transform 450ms cubic-bezier(0.33, 0.83, 0.99, 0.98);
+}
+
+#subtabsBar:has(.subtab:nth-child(1).active) .subtabs-slidebar { transform: translateX(0); }
+#subtabsBar:has(.subtab:nth-child(2).active) .subtabs-slidebar { transform: translateX(100%); }
+#subtabsBar:has(.subtab:nth-child(3).active) .subtabs-slidebar { transform: translateX(200%); }
+#subtabsBar:has(.subtab:nth-child(4).active) .subtabs-slidebar { transform: translateX(300%); }
+#subtabsBar:has(.subtab:nth-child(5).active) .subtabs-slidebar { transform: translateX(400%); }
+#subtabsBar:has(.subtab:nth-child(6).active) .subtabs-slidebar { transform: translateX(500%); }
+#subtabsBar:has(.subtab:nth-child(7).active) .subtabs-slidebar { transform: translateX(600%); }
+#subtabsBar:has(.subtab:nth-child(8).active) .subtabs-slidebar { transform: translateX(700%); }
+
+#subtabsBar:has(.subtab:nth-child(1):hover) .subtabs-slidebar { transform: translateX(0); }
+#subtabsBar:has(.subtab:nth-child(2):hover) .subtabs-slidebar { transform: translateX(100%); }
+#subtabsBar:has(.subtab:nth-child(3):hover) .subtabs-slidebar { transform: translateX(200%); }
+#subtabsBar:has(.subtab:nth-child(4):hover) .subtabs-slidebar { transform: translateX(300%); }
+#subtabsBar:has(.subtab:nth-child(5):hover) .subtabs-slidebar { transform: translateX(400%); }
+#subtabsBar:has(.subtab:nth-child(6):hover) .subtabs-slidebar { transform: translateX(500%); }
+#subtabsBar:has(.subtab:nth-child(7):hover) .subtabs-slidebar { transform: translateX(600%); }
+#subtabsBar:has(.subtab:nth-child(8):hover) .subtabs-slidebar { transform: translateX(700%); }
+
+@media (max-width: 1200px) {
+  #subtabsBar .subtab {
+    padding: 8px 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    gap: 4px;
+  }
+
+  #subtabsBar .subtab .sub-num {
+    font-size: 16px;
+  }
+}
+
+/* ---------- API auto/manual mode switch: same sliding pill ---------- */
+
+.mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 232px;
+  padding: 3px;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.mode-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 200ms var(--ease-out);
+}
+
+.mode-switch button:hover {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
+}
+
+.mode-switch button.active,
+.mode-switch button.active:hover {
+  background: transparent;
+  color: var(--color-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.mode-slidebar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  z-index: 0;
+  pointer-events: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: transform 300ms var(--ease-out);
+}
+
+.mode-switch:has(button[data-mode="manual"].active) .mode-slidebar {
+  transform: translateX(100%);
+}
+
+.mode-switch:has(button[data-mode="api"]:hover) .mode-slidebar {
+  transform: translateX(0);
+}
+
+.mode-switch:has(button[data-mode="manual"]:hover) .mode-slidebar {
+  transform: translateX(100%);
+}

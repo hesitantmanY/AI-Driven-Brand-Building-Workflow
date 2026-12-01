@@ -1,0 +1,183 @@
+/* Step / cross-workshop CTA — supplied pill template (2026-11-28).
+   Ink pill, circular arrow badge, green blob expanding from the left on hover.
+   Primary/AI buttons keep the normal control radius. */
+
+.metric-next .cta-template {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 14px 9px 20px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.metric-next .cta-template::after {
+  content: none;
+}
+
+.metric-next .cta-template::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 100%;
+  aspect-ratio: 1;
+  z-index: 0;
+  border-radius: 50%;
+  background: var(--color-switch-on, #16a34a);
+  transform: translateY(-50%);
+  transition: left 600ms var(--ease-out), transform 600ms var(--ease-out);
+}
+
+.metric-next .cta-template:hover {
+  border-color: var(--color-switch-on, #16a34a);
+}
+
+.metric-next .cta-template:hover::before {
+  left: 0;
+  transform: translateY(-50%) scale(1.5);
+}
+
+.metric-next .cta-label {
+  position: relative;
+  z-index: 1;
+}
+
+.metric-next .cta-icon {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transform: rotate(45deg);
+  transition: transform 300ms var(--ease-out), border-color 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+.metric-next .cta-template:hover .cta-icon {
+  transform: rotate(90deg);
+  border-color: var(--color-paper);
+}
+
+.metric-next .cta-icon svg {
+  width: 14px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Previous-step CTA: paper button with a green slider that opens from the
+   left on hover, matching the supplied Go Back reference. */
+.metric-prev .cta-template {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 210px;
+  min-height: 56px;
+  max-width: 100%;
+  padding: 8px 18px 8px 8px;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transition: border-color 300ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.metric-prev .cta-template::after {
+  content: none;
+}
+
+.metric-prev .cta-template::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 48px;
+  z-index: 0;
+  border-radius: 12px;
+  background: var(--color-switch-on, #16a34a);
+  transition: width 500ms var(--ease-out);
+}
+
+.metric-prev .cta-template:hover {
+  border-color: var(--color-switch-on, #16a34a);
+}
+
+.metric-prev .cta-template:hover::before {
+  width: calc(100% - 8px);
+}
+
+.metric-prev .cta-template:active {
+  transform: scale(0.98);
+}
+
+.metric-prev .cta-label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.metric-prev .cta-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 40px;
+  flex: 0 0 48px;
+  color: var(--color-ink);
+  transition: transform 300ms var(--ease-out);
+}
+
+.metric-prev .cta-template:hover .cta-icon {
+  transform: translateX(-3px);
+}
+
+.metric-prev .cta-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metric-next .cta-template::before,
+  .metric-next .cta-icon,
+  .metric-prev .cta-template,
+  .metric-prev .cta-template::before,
+  .metric-prev .cta-icon {
+    transition: none;
+  }
+}

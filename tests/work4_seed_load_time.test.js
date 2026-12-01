@@ -51,6 +51,29 @@ const custom = {place:{structure:[{name:'线上',children:[{name:'我的',share:
 ok('非空自定义结构不受迁移影响',
    W4.migrateSeedStructure(custom) === false && custom.place.structure[0].children[0].name === '我的');
 
+// 4. keyPartners 的稳定 id 必须原样保留；否则 Pinia hydrate 每次补 id，
+//    schema migration 又每次去 id，刷新会无限重复「旧档案已迁移」。
+{
+  const partnersBefore = [
+    {id:'partner_keep', name:'天猫', side:'线上', extra:'keep'},
+    {id:'partner_keep_2', name:'区域代理', side:'线下'},
+  ];
+  const place = {
+    structure:[
+      {name:'线上', children:[]},
+      {name:'线下', children:[]},
+    ],
+    keyPartners: partnersBefore,
+  };
+  const snapshot = JSON.stringify(partnersBefore);
+  W4.migrateKeyPartners({place});
+  ok('migrateKeyPartners 对已规范对象不重复改写（保留稳定 id）',
+    JSON.stringify(place.keyPartners) === snapshot,
+    JSON.stringify(place.keyPartners));
+  ok('migrateKeyPartners 不丢弃伙伴扩展字段',
+    place.keyPartners[0].extra === 'keep');
+}
+
 // 3. 渲染路径零写入：place 渲染中不再有「空则填种子 + autosave」
 const seedBlock = src.slice(src.indexOf('渠道结构（销售占比）'), src.indexOf('渠道结构表'));
 ok('渲染块不再写种子', !/p\.structure\s*=\s*\[/.test(seedBlock), seedBlock.slice(0, 200));

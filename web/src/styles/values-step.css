@@ -1,0 +1,92 @@
+/* 1.7 客户价值框架 — complete Vue slice (2026-11-29).
+   Reuses the editorial hallmark list; adds the soft tag input and the three
+   chosen-axis fields (soft inputs / textarea). */
+
+.w1-values-vue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.values-lead {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-ink-2);
+}
+
+.values-ai {
+  margin-bottom: 4px;
+}
+
+.values-chip-row {
+  margin-top: 10px;
+}
+
+.values-tag-input {
+  flex: 1 1 160px;
+  min-width: 140px;
+  padding: 7px 10px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-ink);
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+.values-tag-input::placeholder {
+  color: var(--color-ink-2);
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.values-tag-input:hover,
+.values-tag-input:focus {
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background: var(--color-paper);
+  outline: none;
+}
+
+.values-axes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.values-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.values-axis--full {
+  grid-column: 1 / -1;
+}
+
+.values-axis-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+@media (max-width: 1100px) {
+  .values-axes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Operational chrome — not part of the printed deliverable. */
+@media print {
+  .values-ai,
+  .values-tag-input {
+    display: none !important;
+  }
+}

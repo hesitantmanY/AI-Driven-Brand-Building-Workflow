@@ -20,7 +20,7 @@ sandbox.state={work1:sandbox.Work1,work2:W2.defaultData()};
 sandbox.state.work2.candidates=[{id:'c',name:'手动市场',reason:'手填理由',source:'user'}];
 function render(){const sec=sandbox.el('section');const plate=sandbox.el('div',{class:'plate'});sec.querySelector=()=>plate;W2.render.framework(sec);return collect(plate)}
 let txt=render();
-ok('手动候选后仍为 AI 从 work1 推导评估体系',txt.includes('AI 从 work1 推导评估体系')&&!txt.includes('重新推导评估体系'),txt.slice(0,300));
+ok('手动候选后仍为从 work1 推导评估体系',txt.includes('从 work1 推导评估体系')&&!txt.includes('AI 从 work1 推导评估体系')&&!txt.includes('重新推导评估体系'),txt.slice(0,300));
 sandbox.state.work2._frameworkGenerated=true; txt=render();
 ok('AI 已生成后变重新推导评估体系',txt.includes('重新推导评估体系'),txt.slice(0,300));
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

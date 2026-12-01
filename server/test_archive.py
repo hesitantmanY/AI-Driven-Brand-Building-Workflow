@@ -20,7 +20,7 @@ class ArchiveTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         with TemporaryDirectory() as d, patch.object(storage, "DATA_DIR", Path(d) / "startup"):
             from app import app
-        cls.client = TestClient(app, raise_server_exceptions=False)
+        cls.client = TestClient(app, base_url="http://127.0.0.1:8765", raise_server_exceptions=False)
 
     def setUp(self) -> None:
         self.temp = TemporaryDirectory()

@@ -59,6 +59,16 @@ const UI = {
         const mod=window['Work'+owner.work];
         if(mod?.rerender)mod.rerender(owner.step);
       }else render();
+      // 2026-11-29：提交 / 删除 / 撤销标签都会改变 MVO 判据，但这里以前只
+      // 回调 onChange（autosave），从不派发 DOM 事件；而步区闸门的活体同步
+      // （UI.mvoCard / syncCtas、StepperRail bridge）只监听 sec 的 input/change。
+      // 最后一个动作是回车加标签时，checks 已全过而「下一步」仍隐藏
+      // （1.3 添加新画像后无法进入 1.4）。与 Vue 画像卡的 notifyChange 同
+      // 约定：派发冒泡 change。守卫照旧兼容最小 DOM 测试桩。
+      if(typeof wrap.dispatchEvent==='function'){
+        const ev=(typeof Event==='function') ? new Event('change',{bubbles:true}) : {type:'change',bubbles:true};
+        wrap.dispatchEvent(ev);
+      }
     };
     function render(){
       wrap.innerHTML='';
@@ -74,12 +84,21 @@ const UI = {
       });
       wrap.appendChild(input);
     }
-    input.addEventListener('keydown', e=>{
-      if(e.key==='Enter' && input.value.trim()){
-        e.preventDefault();
+    const commit=()=>{
+      if(input.value.trim()){
         get().push(input.value.trim()); input.value=''; changed();
+        return true;
+      }
+      return false;
+    };
+    input.addEventListener('keydown', e=>{
+      // IME 回车是「上屏」，此时提交会把未完成的拼音当标签；交给失焦补交。
+      if(e.key==='Enter' && !e.isComposing){
+        e.preventDefault();
+        commit();
       }
     });
+    input.addEventListener('blur', ()=>{ commit(); });
     render();
     return { el:wrap, get:()=>get().slice(), set:arr=>{
       if(typeof initial==='function')get().splice(0,get().length,...arr);else items=[...arr];
@@ -123,6 +142,42 @@ const UI = {
     cta._gate=()=>mvo().checks.every(c=>c.test());
     if(!cta._gate()) cta.classList.add('metric-next--hidden');
     cta.appendChild(el('button',{class:'primary small',onclick:()=>{ if(typeof App!=='undefined'&&App.goStep) App.goStep(target); }},'下一步：'+label+' →'));
+    return cta;
+  },
+  // 上一步导航：始终可用，不受 MVO 闸门限制。每个工作坊首步回到上一坊末步；
+  // W1 首步与无上一步的工作坊不渲染按钮。
+  stepPrevCta(n, id){
+    const mods={1:Work1,2:Work2,3:Work3,4:Work4,5:Work5};
+    const mod=mods[n]; if(!mod || !Array.isArray(mod.steps)) return null;
+    const idx=mod.steps.findIndex(s=>s.id===id);
+    if(idx<0) return null;
+    let targetWork=n, targetStep='', targetLabel='';
+    if(idx>0){
+      const target=mod.steps[idx-1];
+      targetStep=target.id;
+      targetLabel=(mod.titles && mod.titles[target.id]) || target.label || target.id;
+    }else if(n>1){
+      const prevMod=mods[n-1];
+      if(!prevMod || !Array.isArray(prevMod.steps) || !prevMod.steps.length) return null;
+      const target=prevMod.steps[prevMod.steps.length-1];
+      targetWork=n-1;
+      targetStep=target.id;
+      targetLabel=(prevMod.titles && prevMod.titles[target.id]) || target.label || target.id;
+    }else{
+      return null;
+    }
+    const label='上一步：'+targetLabel;
+    const cta=el('div',{class:'metric-prev'});
+    cta.appendChild(el('button',{
+      class:'ghost small',
+      'aria-label':label,
+      title:label,
+      onclick:()=>{
+        if(typeof App==='undefined') return;
+        if(targetWork!==n && typeof App.goWork==='function') App.goWork(targetWork, targetStep);
+        else if(typeof App.goStep==='function') App.goStep(targetStep);
+      }
+    },'上一步'));
     return cta;
   },
   // 活体同步步区内所有门控 CTA 的显隐（由 mvoCard.refresh 调用）。

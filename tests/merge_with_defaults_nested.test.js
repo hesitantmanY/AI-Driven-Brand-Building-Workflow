@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'global-brand-building.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'legacy-core.js'), 'utf8');
 function extractFunction(src, name){
   const start = src.indexOf(`function ${name}(`);
   if(start < 0) throw new Error(`missing function ${name}`);

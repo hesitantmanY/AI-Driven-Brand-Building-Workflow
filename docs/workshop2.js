@@ -9,7 +9,7 @@
 Work2.steps = [
   {id:'framework', label:'1. 构建评估体系'},
   {id:'evaluate', label:'2. 评估候选市场'},
-  {id:'decision', label:'3. 矩阵 + 三档决策'}
+  {id:'decision', label:'3. 矩阵与三档决策'}
 ];
 // 每步的下游步骤；末步（decision）无下游，出口走跨坊 CTA（2026-08-28 统一步间 CTA）
 Work2.NEXT_STEPS = { framework:'evaluate', evaluate:'decision' };
@@ -339,7 +339,7 @@ Work2.defaultData = () => ({
   },
   // ===== Tab 2: 评估候选市场 =====
   scoring: {},   // marketId: { indId: {score, evidence, url, source:'user'|'ai'} }
-  // ===== Tab 3: 矩阵 + 三档决策 =====
+  // ===== Tab 3: 矩阵与三档决策 =====
   matrix: { xCut: null, yCut: null, notes: '' },
   decision: {
     explanations: {},   // marketName -> 为什么落在这个象限
@@ -479,6 +479,7 @@ Work2.renderStep = function(id){
   sec.appendChild(el('div',{class:'plate plate--empty'}));
   UI.mountMvo(sec, Work2, id);
   const fn=Work2.render[id]; if(fn) fn(sec);
+  const prv=typeof UI.stepPrevCta==='function'?UI.stepPrevCta(2,id):null; if(prv) sec.querySelector('.plate').appendChild(prv);
   // 步间跳转 CTA：本步 mvo 全过后显示「下一步 →」（2026-08-28 统一步间 CTA）
   const nxt=UI.stepNextCta(2,id); if(nxt) sec.querySelector('.plate').appendChild(nxt);
   // 跨工作坊闭环 CTA：末步 mvo 全过后显示「III. 价值主张 →」
@@ -512,7 +513,7 @@ Work2.refreshDynamic=function(id){
 Work2.titles = {
   framework: '构建评估体系',
   evaluate: '评估候选市场',
-  decision: '矩阵 + 三档决策'
+  decision: '矩阵与三档决策'
 };
 Work2.subtitles = {
   framework: '候选清单 → 筛选标准 → 应用筛选 → 4×2 指标体系 → Hybrid 2 Delphi 定权重。',
@@ -602,11 +603,11 @@ Work2.render.framework = function(sec){
   const plate = sec.querySelector('.plate');
   const w2 = state.work2;
 
-  // 主按键：AI 从 work1 推导评估体系（4 单元流水线：候选→标准→筛选→指标）
+  // 主按键：从 work1 推导评估体系（4 单元流水线：候选→标准→筛选→指标）
   const ai = el('div',{class:'ai-box'});
   const mid = el('div',{class:'ai-box-mid'});
   const fwGenerated = (state.work2._pipeDone||[]).length>0 || state.work2._frameworkGenerated===true;
-  const mainBtn = el('button',{class:'primary'}, fwGenerated ? '重新推导评估体系' : 'AI 从 work1 推导评估体系');
+  const mainBtn = el('button',{class:'primary'}, fwGenerated ? '重新推导评估体系' : '从 work1 推导评估体系');
   mid.appendChild(mainBtn);
   const needsAll = ['sbu','environment','personas','competitors'];
   const handle = (typeof AiContext!=='undefined')
@@ -836,7 +837,7 @@ Work2.runFrameworkPipeline = function(button, container, cfg){
       r=>Work2.acceptAxisIndicators('competitiveness', r),
       {type:'object', required:['categories'], fields:{categories:{type:'array'}}})
   ];
-  API.aiPipeline({button, container, label:'AI 推导评估体系', units, store:Work2.pipeStore,
+  API.aiPipeline({button, container, label:'推导评估体系', units, store:Work2.pipeStore,
     onDone: ()=>{ state.work2._frameworkGenerated=true; autosave(); Work2.rerender('framework'); }});
 };
 
@@ -946,9 +947,13 @@ Work2.renderDelphi = function(plate){
 /* persona 并行：每个 persona 一个深 system prompt（含 rationale + keySignals RAG）+ few-shot，并行 call */
 Work2.runPersonas = async function(button){
   if(!Work2.guardWork1()) return;
+  const personaNeeds={workId:'work2',sections:['sbu','environment','competitors','personas','indicators']};
   const d = state.work2.delphi;
   const inds = Work2.allIndicators();
   if(inds.length<2){ showToast('请先完成指标体系（至少 2 个二级指标）'); return; }
+  const useManual=!!(state.settings?.manualMode || (state.settings?.api && !state.settings.api.apiKey));
+  if(!useManual && typeof API._blockIfNoContext==='function'
+      && API._blockIfNoContext(button?.parentElement, personaNeeds)) return;
   const pers = d.recruitment.perspectives;
   // 并行完成顺序可能与招聘顺序不同；按名称和出现次数匹配，避免删除后漏跑或重复。
   const completed=new Map();
@@ -1004,6 +1009,9 @@ Work2.runPersonas = async function(button){
       const messages = [{role:'system',content:sys}];
       if(fs) messages.push({role:'system',content:'格式示例（仅参考格式，勿照抄内容）：\n'+fs});
       messages.push({role:'user',content:user});
+      if(typeof AiContext!=='undefined' && typeof AiContext.tagMessages==='function'){
+        AiContext.tagMessages(messages, personaNeeds);
+      }
       const r = await API.callJson(messages, {signal:Runner.signal(),
         schema:{type:'object', required:['ratings'], fields:{ratings:{type:'object'}, reasoning:{type:'string'}}}});
       Runner.tick(1);
@@ -1257,7 +1265,7 @@ Work2.aiScore = async function(btn, container, scope, cfg){
 Work2.hasAnyScore = () => Object.values(state.work2.scoring||{})
   .some(mk => mk && Object.values(mk).some(c => c && c.score != null));
 
-/* ---------- TAB 3: 矩阵 + 三档决策 ---------- */
+/* ---------- TAB 3: 矩阵与三档决策 ---------- */
 Work2.computeMatrix = function(){
   const mks = state.work2.retained || [];
   const w = Work2.effectiveWeights();

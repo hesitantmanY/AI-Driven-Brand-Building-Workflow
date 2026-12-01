@@ -20,7 +20,9 @@ function ok(name, cond, detail){
 
 const appSrc = fs.readFileSync(path.join(root, 'server', 'app.py'), 'utf8');
 const proxySrc = fs.readFileSync(path.join(root, 'server', 'llm_proxy.py'), 'utf8');
-const htmlSrc = fs.readFileSync(path.join(root, 'docs', 'global-brand-building.html'), 'utf8');
+// 2026-11-29：旧版单页退役——加载清单在 Vue 外壳，内联核心在 legacy-core.js。
+const htmlSrc = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+const coreSrc = fs.readFileSync(path.join(root, 'docs', 'legacy-core.js'), 'utf8');
 const w1Src = fs.readFileSync(path.join(root, 'docs', 'workshop1.js'), 'utf8');
 
 // Server: request validation is wired into the live endpoint.
@@ -40,32 +42,32 @@ ok('proxy_llm passes opts to _proxy_gemini',
   /_proxy_gemini\(\s*base_url, model, api_key, messages, temperature, opts\s*\)/.test(proxySrc));
 
 // Frontend: providers.js is loaded and the JSON-mode negotiation uses it.
-ok('HTML loads lib/providers.js',
-  /<script src="lib\/providers\.js\?v=\d+"><\/script>/.test(htmlSrc));
+ok('shell loads lib/providers.js',
+  /<script src="\/lib\/providers\.js\?v=\d+"><\/script>/.test(htmlSrc));
 ok('callJson negotiates mode via Providers.getMode',
-  /Providers\.getMode\(provider, model\)/.test(htmlSrc));
+  /Providers\.getMode\(provider, model\)/.test(coreSrc));
 ok('callJson maps openai/gemini modes to response_format',
-  /mode==='openai_response_format' \|\| mode==='gemini_response_mime_type'/.test(htmlSrc));
+  /mode==='openai_response_format' \|\| mode==='gemini_response_mime_type'/.test(coreSrc));
 
 // Frontend: AI JSON 调用与李克特解析走已加载的库（候选 1）。
-ok('HTML loads schema_check.js',
-  /<script src="lib\/schema_check\.js\?v=\d+"><\/script>/.test(htmlSrc));
-ok('HTML loads call_json_strict.js',
-  /<script src="lib\/call_json_strict\.js\?v=\d+"><\/script>/.test(htmlSrc));
-ok('HTML loads likert_parse.js',
-  /<script src="lib\/likert_parse\.js\?v=\d+"><\/script>/.test(htmlSrc));
+ok('shell loads schema_check.js',
+  /<script src="\/lib\/schema_check\.js\?v=\d+"><\/script>/.test(htmlSrc));
+ok('shell loads call_json_strict.js',
+  /<script src="\/lib\/call_json_strict\.js\?v=\d+"><\/script>/.test(htmlSrc));
+ok('shell loads likert_parse.js',
+  /<script src="\/lib\/likert_parse\.js\?v=\d+"><\/script>/.test(htmlSrc));
 // 2026-09-03：AI 溯源徽章与山木茶事批注层随资产删除（决策：不要 AI 标记、
 // 案例只读）——反向断言锁死：被删的脚本不得重新出现在加载清单里。
-ok('HTML no longer loads deleted ai_provenance.js',
-  !/<script src="lib\/ai_provenance\.js/.test(htmlSrc));
-ok('HTML no longer loads deleted demo_notes.js',
-  !/<script src="lib\/demo_notes\.js/.test(htmlSrc));
+ok('shell no longer loads deleted ai_provenance.js',
+  !/<script src="\/lib\/ai_provenance\.js/.test(htmlSrc));
+ok('shell no longer loads deleted demo_notes.js',
+  !/<script src="\/lib\/demo_notes\.js/.test(htmlSrc));
 ok('callJson delegates to CallJsonStrict.run',
-  /CallJsonStrict\.run\(\{/.test(htmlSrc));
+  /CallJsonStrict\.run\(\{/.test(coreSrc));
 ok('callJson keeps transport errors throwing (raw==null)',
-  /if\(r\.raw == null\) throw new Error\(r\.error/.test(htmlSrc));
+  /if\(r\.raw == null\) throw new Error\(r\.error/.test(coreSrc));
 ok('API.extractJson delegates to JsonExtract.run (one parser)',
-  /if\(typeof JsonExtract!=='undefined' && JsonExtract\.run\)\{\s*return JsonExtract\.run\(text\);/.test(htmlSrc));
+  /if\(typeof JsonExtract!=='undefined' && JsonExtract\.run\)\{\s*return JsonExtract\.run\(text\);/.test(coreSrc));
 ok('workshop1 uses LikertParse.parseValue',
   /LikertParse\.parseValue\(an\?\.value\)/.test(w1Src));
 ok('file_context.js deleted (unreferenced dead module)',

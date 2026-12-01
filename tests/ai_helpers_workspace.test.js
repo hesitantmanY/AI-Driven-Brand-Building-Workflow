@@ -1,7 +1,7 @@
 /* Shared AI helpers: deferred synthetic requests and manual fallbacks keep task/workspace identity. */
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(path.join(__dirname,'..','docs/global-brand-building.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'..','docs/legacy-core.js'),'utf8');
 const start=html.indexOf('const API = {'),end=html.indexOf('\n};',start);
 const source=html.slice(start,end+3)+'\nthis.API=API;';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return{promise,resolve,reject};};
@@ -17,7 +17,7 @@ function workspace(){return {meta:{},settings:{manualMode:false,api:{apiKey:'syn
 function harness(){
   const s={console,Map,Set,AbortController,DOMException,Promise,JSON,state:workspace(),el:node,autosave(){},showToast(){},
     Runner:{current:null,start(opts){if(this.current)return null;return this.current={...opts,aborted:false,done:0,controller:new AbortController()};},finish(){this.current=null;},async checkpoint(){if(this.current?.aborted)throw new DOMException('Aborted','AbortError');},renderUI(){}}};
-  s.window=s;vm.createContext(s);vm.runInContext(source,s,{filename:'global-brand-building.html#API'});return s;
+  s.window=s;vm.createContext(s);vm.runInContext(source,s,{filename:'legacy-core.js#API'});return s;
 }
 const tests=[];const test=(n,f)=>tests.push([n,f]);
 test('single helper ignores a replaced workspace and does not finish a newer task',async()=>{

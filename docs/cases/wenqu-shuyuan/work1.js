@@ -63,15 +63,15 @@
       }
     },
     personas: [
-      { id:'p1', name:'李姐', gender:'女', age:'36', occupation:'小学三年级家长', income:'杭州 25 万/年（家庭）', region:'杭州西湖',
+      { id:'p1', name:'', gender:'女', age:'36', occupation:'小学三年级家长', income:'杭州 25 万/年（家庭）', region:'杭州西湖',
         values:['鸡娃焦虑','性价比','效果可见'], painPoints:'孩子学习兴趣低、报班多花销大、效果难量化',
         channels:['小红书家长群','美团点评','抖音'], quote:'我愿意花钱，但要看得到孩子进步。',
         traits:{lifestyle:'鸡娃家长，重效果',cert:'ESFJ'} },
-      { id:'p2', name:'小王', gender:'男', age:'22', occupation:'大四应届生', income:'暂无', region:'宁波',
+      { id:'p2', name:'', gender:'男', age:'22', occupation:'大四应届生', income:'暂无', region:'宁波',
         values:['学完能找到工作','实战项目','简历加分'], painPoints:'大学学的没用、简历没亮点、面试总被拒',
         channels:['抖音','小红书','B 站'], quote:'我学完最关心能不能进面试、能不能拿 offer。',
         traits:{lifestyle:'应届生，就业导向',cert:'ENTJ'} },
-      { id:'p3', name:'张姐', gender:'女', age:'32', occupation:'传统行业待业 6 月', income:'失业金', region:'绍兴',
+      { id:'p3', name:'', gender:'女', age:'32', occupation:'传统行业待业 6 月', income:'失业金', region:'绍兴',
         values:['学一门新技能','转行可行','老师负责'], painPoints:'30+ 转行难、培训机构套路多、学完就业没保障',
         channels:['抖音','小红书','老学员推荐'], quote:'我已经被坑过两次，这次必须看口碑+就业案例。',
         traits:{lifestyle:'30+ 转行者，谨慎',cert:'INFJ'} }

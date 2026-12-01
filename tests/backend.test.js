@@ -31,6 +31,7 @@ function res(body, status = 200, text){
 
 // base() 从 window.state 读
 global.window = { state: { settings: { api: { backendUrl: 'http://localhost:9999' } } } };
+global.location = { origin: 'http://127.0.0.1:8799' };
 global.DEFAULT_SETTINGS = { backendUrl: 'http://localhost:8765' };
 global.backendOnline = false;
 
@@ -42,6 +43,11 @@ global.backendOnline = false;
   ok('health returns true on ok', healthy === true);
   ok('health GETs /api/health from window.state base', calls[0].url === 'http://localhost:9999/api/health');
   ok('health sets backendOnline', global.backendOnline === true);
+
+  global.window.state = null;
+  ok('base before state load uses the current loopback origin',
+     Backend.base() === 'http://127.0.0.1:8799');
+  global.window.state = { settings: { api: { backendUrl: 'http://localhost:9999' } } };
 
   // health failure
   mockFetch(() => res({}, 500));

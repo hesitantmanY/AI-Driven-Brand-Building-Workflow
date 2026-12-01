@@ -52,7 +52,11 @@ function fakeNode(tag, attrs={}){
 
 global.el = (tag, attrs={}, ...children)=>{
   const n = fakeNode(tag, attrs);
-  children.flat().forEach(c=>n.appendChild(typeof c==='string' ? (()=>{const t=fakeNode('#text');t._text=c;return t;})() : c));
+  // Mirror the real el(): null/false children are skipped (optional markup).
+  children.flat().forEach(c=>{
+    if(c==null||c===false) return;
+    n.appendChild(typeof c==='string' ? (()=>{const t=fakeNode('#text');t._text=c;return t;})() : c);
+  });
   return n;
 };
 global.showToast = ()=>{};
@@ -121,6 +125,19 @@ const Runner = require(path.join(__dirname, '..', 'docs', 'lib', 'runner.js'));
   const t2=Runner.start({id:'one',label:'单次生成',button:b2,pausable:false});
   click(host2,b2);
   ok('单调用主体点击只中止，不重新启动', starts2===0 && t2.paused===false && t2.aborted===true);
+  Runner.finish();
+
+  // --- W2 2.1 opt-in loader: use its supplied orbit loader, not thin bar ---
+  const host3=fakeNode('div'), b3=fakeNode('button',{class:'ai-draft-btn'});
+  b3.dataset={w2Loader:'true'};
+  host3.appendChild(b3);
+  const hasClass=(node, cls)=>!!node && (
+    node.classList?.contains?.(cls) ||
+    (node.children||[]).some(child=>hasClass(child,cls))
+  );
+  const t3=Runner.start({id:'w2-framework',label:'推导评估体系',button:b3,pausable:false});
+  ok('W2 2.1 生成按钮运行态使用 w2-loader', hasClass(b3,'w2-loader') === true);
+  ok('W2 2.1 生成按钮不绘制通用细进度条', hasClass(b3,'ai-draft-progress') === false);
   Runner.finish();
 
   console.log(`\n${pass} pass / ${fail} fail`);

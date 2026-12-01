@@ -75,7 +75,10 @@ ok('migrate3: idempotent + non-destructive',
 // ---- Work 2 read rules: new schema (tier1/tier2) ----
 sandbox.state = {
   work1: {
-    sbu:{ name:'S', summary:'摘要' }, personas:[{id:'p1', name:'画像', painPoints:'痛', values:[], quote:'', region:'R'}],
+    sbu:{ name:'S', summary:'摘要' }, personas:[
+      {id:'p1', name:'画像', painPoints:'痛', values:[], quote:'', region:'R'},
+      {id:'p2', name:'', painPoints:'未命名画像', values:[], quote:'', region:'R'}
+    ],
     values:{ chosenFunctional:'F', chosenEmotional:'E', chosenSocial:'S' },
     survey:{ responses:[{personaId:'p1', answers:[]}] }, scenarios: []
   },
@@ -99,6 +102,8 @@ ok('syncContext: targetMarketReason = tier1 rationale', c3.targetMarketReason ==
 ok('syncContext: tier2 copied', c3.tier2.length === 2);
 ok('syncContext: hasSurvey detected', c3.hasSurvey === true);
 ok('syncContext: valueFramework from work1', c3.valueFramework.length === 3);
+ok('syncContext: unnamed personas get P-number display names', c3.personas[1].name === 'P2', c3.personas[1].name);
+ok('syncContext: named personas are untouched', c3.personas[0].name === '画像', c3.personas[0].name);
 
 // ---- Work 2 read rules: legacy fallback (matrix.selectedMarketId + markets) ----
 const w2legacy = {

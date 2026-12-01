@@ -1,15 +1,5 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 驱动的品牌建设</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=7">
-<link rel="stylesheet" href="workshop5-editorial.css?v=9">
-<style>
+/* Hand-maintained legacy asset (promoted from docs/global-brand-building.html when the legacy page was retired, 2026-11-29). */
+
 /* ============================================================
    HALLMARK · GRID 01 — design.md is the source of truth
    Token imports: docs/tokens.css (hex sRGB palette + 4pt scale + motion)
@@ -17,9 +7,9 @@
    ============================================================ */
 /* 中文字体：正体=寒蝉端黑宋（Latin 仍由 Playfair / Lora / JetBrains Mono 负责） */
 @font-face{font-family:'ChillDuanCN';font-weight:400;font-style:normal;font-display:swap;
-  src:url('fonts/web/ChillDuanSong-Regular.woff2') format('woff2');}
+  src:url('/fonts/web/ChillDuanSong-Regular.woff2') format('woff2');}
 @font-face{font-family:'ChillDuanCN';font-weight:700;font-style:normal;font-display:swap;
-  src:url('fonts/web/ChillDuanSong-Bold.woff2') format('woff2');}
+  src:url('/fonts/web/ChillDuanSong-Bold.woff2') format('woff2');}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -920,7 +910,7 @@ footer.doc-foot .doc{display:flex;justify-content:space-between;flex-wrap:wrap;g
 #printRoot .bar-row,#printRoot .budget-row{margin-bottom:10px;page-break-inside:avoid}
 #printRoot .plate,#printRoot .card{border:none;background:transparent;padding:0;margin:0 0 16px}
 #printRoot button,#printRoot input,#printRoot select,#printRoot textarea,
-#printRoot .mvo-card,#printRoot .metric-next,#printRoot .ai-box,
+#printRoot .mvo-card,#printRoot .metric-next,#printRoot .metric-prev,#printRoot .ai-box,
 #printRoot .ai-settings,#printRoot .ai-context,#printRoot .ai-actions,
 #printRoot .edit-hint,#printRoot .lede{display:none!important}
 #printRoot [data-pv-empty]{display:none!important}
@@ -933,7 +923,7 @@ footer.doc-foot .doc{display:flex;justify-content:space-between;flex-wrap:wrap;g
 #printRoot .persona-row-label::after{content:"：";}
 /* 清洗后克隆仍带原工作坊类；编辑控件已由 JS 文本化，剩余编辑区只读输出 */
 #printRoot .ai-box,#printRoot .ai-actions,#printRoot .ai-settings-check,
-#printRoot .progress-bar,#printRoot .runner-bar,#printRoot .metric-next,
+#printRoot .progress-bar,#printRoot .runner-bar,#printRoot .metric-next,#printRoot .metric-prev,
 #printRoot .metric-card-actions,#printRoot .metric-legend,#printRoot .metric-health,
 #printRoot .metric-empty,#printRoot .metric-suggest,#printRoot .notice,
 #printRoot .muted,
@@ -1124,7 +1114,12 @@ body.is-demo #steps1 .metric-next button,
 body.is-demo #steps2 .metric-next button,
 body.is-demo #steps3 .metric-next button,
 body.is-demo #steps4 .metric-next button,
-body.is-demo #steps5 .metric-next button{
+body.is-demo #steps5 .metric-next button,
+body.is-demo #steps1 .metric-prev button,
+body.is-demo #steps2 .metric-prev button,
+body.is-demo #steps3 .metric-prev button,
+body.is-demo #steps4 .metric-prev button,
+body.is-demo #steps5 .metric-prev button{
   opacity:1;cursor:pointer;pointer-events:auto;
 }
 .step-number{
@@ -1353,6 +1348,77 @@ table.data textarea{font-family:var(--font-body);font-style:normal;font-size:14p
 .scenario-list{display:flex;flex-direction:column;gap:16px;margin:14px 0}
 .scenario-card{border:1px solid var(--color-rule);background:var(--color-paper);padding:18px 20px}
 .scenario-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+
+/* 1.3 一键生成 CTA 卡片（2026-11-29）：ink 卡 + 标题/说明/纸色箭头圆 */
+.scenario-head-row .persona-generate-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:13px 14px 13px 20px;
+  border:1px solid var(--color-ink);
+  border-radius:var(--radius-card,16px);
+  background:var(--color-ink);
+  color:var(--color-paper);
+  box-shadow:var(--shadow-card,0 2px 8px rgba(0,0,0,.04));
+  cursor:pointer;text-align:left;max-width:460px;
+}
+.persona-generate-btn .pgb-title{display:block;font-family:var(--font-display);font-size:17px;font-weight:600;color:var(--color-paper);letter-spacing:-.01em}
+.persona-generate-btn .pgb-sub{display:block;margin-top:4px;font-family:var(--font-body);font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
+.persona-generate-btn .pgb-arrow{flex:0 0 32px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--color-paper);color:var(--color-ink);font-size:14px}
+@media(max-width:900px){
+  .scenario-head-row{flex-wrap:wrap}
+  .scenario-head-row .persona-generate-btn{width:100%;max-width:none}
+}
+
+/* 1.3 「添加画像」按钮（2026-11-29 供给模板原样）：绿底滑盖，+ 居中。
+   仅两处适配：.row 的 flex:1 拉伸 → flex:0 0 150px；补 focus-visible。 */
+button.persona-add-btn{
+  width:150px;height:50px;flex:0 0 150px;cursor:pointer;
+  display:flex;align-items:center;position:relative;padding:0;
+  background:#00a600;border:none;border-radius:5px;
+  box-shadow:1px 1px 3px rgba(0,0,0,.15);
+}
+button.persona-add-btn,
+button.persona-add-btn span{transition:200ms}
+button.persona-add-btn .pa-text{transform:translateX(35px);color:#fff;font-weight:bold}
+button.persona-add-btn .pa-icon{
+  position:absolute;border-left:1px solid #007300;
+  transform:translateX(110px);height:40px;width:40px;
+  display:flex;align-items:center;justify-content:center;
+}
+button.persona-add-btn svg{width:15px;fill:#eee}
+button.persona-add-btn:hover{background:#00a600}
+button.persona-add-btn:active{background:#00cc00}
+button.persona-add-btn:hover .pa-text{color:transparent}
+button.persona-add-btn:hover .pa-icon{width:150px;border-left:none;transform:translateX(0)}
+button.persona-add-btn:focus{outline:none}
+button.persona-add-btn:active .pa-icon svg{transform:scale(.8)}
+button.persona-add-btn .pa-plus{color:#fff;font-size:30px;margin:150px;line-height:1}
+button.persona-add-btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+
+/* 1.3 场景删除 bin：供给模板原样（两片 SVG，盖子 hover 旋转 160°） */
+#steps1 .scenario-card .scenario-head button.bin-button{
+  width:50px;height:50px;min-width:50px;flex:0 0 50px;
+  border-radius:50%;background:rgb(20,20,20);border:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(0,0,0,.164);cursor:pointer;
+  transition-duration:.3s;overflow:hidden;position:relative;gap:2px;padding:0;
+}
+#steps1 .scenario-card .scenario-head button.bin-button .svgIcon{width:12px;transition-duration:.3s}
+#steps1 .scenario-card .scenario-head button.bin-button .svgIcon path{fill:#fff}
+#steps1 .scenario-card .scenario-head button.bin-button .bin-icons{
+  /* The two SVGs must stack like the template's flex column — as inline
+     elements they flow side-by-side on the text baseline and the lid lands
+     next to the body. */
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+#steps1 .scenario-card .scenario-head button.bin-button .bin-icons svg{display:block}
+#steps1 .scenario-card .scenario-head button.bin-button:hover .bin-icons{gap:0}
+#steps1 .scenario-card .scenario-head button.bin-button .bin-top{transform-origin:bottom right}
+#steps1 .scenario-card .scenario-head button.bin-button:hover{
+  background:rgb(255,69,69);gap:0;
+}
+#steps1 .scenario-card .scenario-head button.bin-button:hover .bin-top{
+  transition-duration:.5s;transform:rotate(160deg);
+}
 .scenario-personas{margin-bottom:12px;font-size:14px}
 .scenario-card .grid2 textarea{min-height:72px;font-family:var(--font-body);font-style:normal;font-size:14px}
 .metric-list{display:flex;flex-direction:column;gap:14px}
@@ -1375,7 +1441,8 @@ table.data textarea{font-family:var(--font-body);font-style:normal;font-size:14p
 .archive-label[hidden]{display:none!important}
 .archive-label .archive-rename{background:none;border:none;color:var(--color-ink-2);cursor:pointer;padding:0 2px;font:inherit;line-height:1}
 .archive-label .archive-rename:hover{color:var(--color-ink)}
-.metric-next{display:flex;align-items:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.metric-next,.metric-prev{display:flex;align-items:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.metric-prev{margin-bottom:-4px}
 /* 2026-08-28：步间/跨坊 CTA 的活体显隐（mvo 全过才显示）。不能用 [hidden]——display:flex 会覆盖 UA 规则。 */
 .metric-next--hidden{display:none!important}
 
@@ -2546,934 +2613,3 @@ body[data-w4-entry="greenfield"] .x-entry-heavy { display:block; }
 .persona-draft-overlay .pd-drawer-foot{
   padding:12px 16px;border-top:1px solid var(--color-rule);
 }
-</style>
-<link rel="stylesheet" href="interaction.css?v=1">
-</head>
-<body>
-
-<aside class="narrow-width-notice" role="note">当前窗口宽度小于 1024px，不在支持范围内。建议使用电脑或扩大窗口；下方保留桌面界面，可横向滚动。</aside>
-
-<div class="demo-banner" id="demoBanner"><span id="demoBannerText">— 已载入案例 · 可编辑可保存 · 点「退出案例」回到进入前的内容 —</span></div>
-
-<header class="masthead no-print">
-  <div class="masthead-top">
-    <div>
-      <h1>AI 驱动的品牌建设工作流</h1>
-      <span class="slash">AI-Driven Brand Building Workflow</span>
-    </div>
-    <div class="masthead-actions">
-      <div class="demo-menu-wrap">
-        <button class="ghost" id="demoBtn" type="button">演示案例 ▼</button>
-        <div class="demo-menu-popup" id="demoMenuPopup">
-          <div class="demo-menu-title">选择一个演示案例</div>
-          <div class="demo-menu-list" id="demoMenuList"></div>
-          <!-- <div class="demo-menu-foot">载入案例 = 查看参考实现（可编辑）；点「退出案例」恢复进入前的内容。</div> -->
-        </div>
-      </div>
-      <span class="archive-label" id="archiveLabel" hidden>
-        <span id="archiveLabelText"></span>
-        <button class="archive-rename" id="archiveRenameBtn" type="button" title="重命名此档案" aria-label="重命名">✎</button>
-      </span>
-      <button class="ghost" onclick="App.importMd()">导入 .md</button>
-      <div class="export-wrap">
-        <button class="ghost" id="exportBtn" type="button">导出 ▼</button>
-        <div class="export-menu-popup" id="exportMenuPopup">
-          <button class="export-menu-item" type="button" onclick="ExportMenu.md()">导出 Markdown</button>
-          <button class="export-menu-item" type="button" onclick="ExportMenu.openPrint()">导出 PDF</button>
-        </div>
-      </div>
-      <button class="ghost" onclick="History.open()">历史记录</button>
-      <div class="save-wrap">
-        <button class="ghost" id="saveBtn" type="button" onclick="SavePanel.open()">保存</button>
-        <div class="save-popup" id="savePopup">
-          <label for="saveName">版本名（留空 = 时间命名）</label>
-          <input type="text" id="saveName" placeholder="如：初稿、给老板看的版本" autocomplete="off"
-                 onkeydown="if(event.key==='Enter'){event.preventDefault();SavePanel.commit()}">
-          <div class="save-popup-actions">
-            <button class="small" type="button" onclick="SavePanel.cancel()">取消</button>
-            <button class="small primary" type="button" onclick="SavePanel.commit()">保存</button>
-          </div>
-        </div>
-      </div>
-      <button class="ghost danger" onclick="App.reset()">重置工作区</button>
-      <div class="mode-switch" id="modeSwitch" title="切换 AI 调用模式">
-        <button type="button" data-mode="api" onclick="Settings.setMode('api')">API 自动</button>
-        <button type="button" data-mode="manual" onclick="Settings.setMode('manual')">手动模式</button>
-      </div>
-      <button class="ghost icon-btn" id="settingsGear" onclick="Settings.open()" title="API 设定" aria-label="API 设定">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.16.38.5.66.9.74.13.03.27.04.4.04H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-  <div class="summary-bar" id="summaryBar">
-    <span>SBU: <strong id="sumSbu">— 未填写</strong></span>
-    <span class="clickable" onclick="App.goWork(2)">目标市场: <strong id="sumMarket">— 未填写</strong></span>
-    <span class="clickable" onclick="App.goWork(3)">价值主张: <strong id="sumValue">— 未填写</strong></span>
-    <span id="saveStatus">— 未保存</span>
-    <span id="buildTag" class="build-tag" title="前端构建戳：刷新后仍显示旧值说明浏览器在用缓存 JS，请 Cmd+Shift+R 硬刷新">—</span>
-    <span>本地服务: <strong id="sumBackend">未连接</strong></span>
-  </div>
-</header>
-
-<nav class="tabs no-print">
-  <button class="tab active" data-work="1" onclick="App.goWork(1)"><span class="tab-num">I.</span>业务价值体系</button>
-  <button class="tab" data-work="2" onclick="App.goWork(2)"><span class="tab-num">II.</span>目标市场</button>
-  <button class="tab" data-work="3" onclick="App.goWork(3)"><span class="tab-num">III.</span>价值主张</button>
-  <button class="tab" data-work="4" onclick="App.goWork(4)"><span class="tab-num">IV.</span>营销组合</button>
-  <button class="tab" data-work="5" onclick="App.goWork(5)"><span class="tab-num">V.</span>策划书</button>
-</nav>
-
-<main id="workArea">
-<nav class="subtabs no-print" id="subtabsBar"></nav>
-<section class="workshop active" data-workshop="1" id="work1">
-  <div id="steps1"></div>
-</section>
-<section class="workshop" data-workshop="2" id="work2">
-  <div id="steps2"></div>
-</section>
-<section class="workshop" data-workshop="3" id="work3">
-  <div id="steps3"></div>
-</section>
-<section class="workshop" data-workshop="4" id="work4">
-  <div id="steps4"></div>
-</section>
-<section class="workshop" data-workshop="5" id="work5">
-  <div id="steps5"></div>
-</section>
-</main>
-
-<!-- Settings modal -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal">
-    <button class="modal-close" aria-label="关闭设置面板" title="关闭设置面板" onclick="Settings.close()">×</button>
-    <h2>设置</h2>
-    <p class="muted">配置 LLM 提供商与本地服务。API Key 不会离开本机。每家厂商各有自己的 Key；「保存」会把当前厂商设为激活。</p>
-    <div class="warning" id="legacyKeyBanner" style="display:none;margin:0 0 12px">检测到旧 key，请到设置中重新配置 <button type="button" class="ghost small" onclick="Settings.discardLegacy()">丢弃旧 Key</button></div>
-    <div class="field">
-      <label for="setProvider">厂商（✓=已配置 Key，保存后激活）</label>
-      <select id="setProvider" onchange="Settings.onProviderChange()">
-        <option value="deepseek">DeepSeek</option>
-        <option value="doubao">火山方舟（豆包）</option>
-        <option value="moonshot">Kimi（Moonshot）</option>
-        <option value="minimax">MiniMax</option>
-        <option value="qwen">通义千问</option>
-        <option value="zhipu">智谱 GLM</option>
-        <option value="openai">OpenAI</option>
-        <option value="gemini">Google Gemini</option>
-        <option value="custom">其他（OpenAI 兼容）</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="setBaseUrl">Base URL</label>
-      <input type="text" id="setBaseUrl">
-    </div>
-    <div class="field">
-      <label for="setModel">Model</label>
-      <input type="text" id="setModel">
-    </div>
-    <div class="field">
-      <label for="setApiKey">API Key</label>
-      <div class="row">
-        <input type="password" id="setApiKey" placeholder="sk-..." oninput="Settings.onApiKeyInput()" style="flex:1">
-        <button type="button" class="ghost" id="setClearKey" onclick="Settings.clearKey()" style="display:none">清除此厂商 Key</button>
-      </div>
-    </div>
-    <div class="field">
-      <label for="setTemperature">Temperature: <span id="setTempVal">1.0</span>
-        <span class="help-q" data-help="控制 LLM 答案的随机性:\n• 0.0 = 几乎确定, 每次答案接近, 适合事实/分类\n• 0.7-1.0 = 平衡, 推荐 (本工具默认 1.0)\n• 1.5-2.0 = 高随机, 适合头脑风暴但容易跑题\n\n调参建议: 合成调研/打分用 0.7-1.0 (稳定); 创意文案/命名用 1.2-1.5 (发散)">?</span>
-      </label>
-      <input type="range" id="setTemperature" min="0" max="2" step="0.1" value="1" oninput="document.getElementById('setTempVal').textContent=this.value">
-    </div>
-    <div class="row">
-      <button class="primary" onclick="Settings.save()">保存</button>
-      <button onclick="Settings.test()">测试连接</button>
-      <span id="setTestResult" class="mono"></span>
-    </div>
-    <hr class="rule">
-    <div class="field">
-      <label for="setBackendUrl">本地 Python 服务</label>
-      <div class="row">
-        <input type="text" id="setBackendUrl" value="http://localhost:8765">
-        <button onclick="Settings.testBackend()">测试</button>
-      </div>
-      <div class="hint" id="setBackendResult">未测试</div>
-    </div>
-  </div>
-</div>
-
-<!-- History modal -->
-<div class="modal-backdrop" id="historyModal">
-  <div class="modal">
-    <button class="modal-close" aria-label="关闭历史记录面板" title="关闭历史记录面板" onclick="History.close()">×</button>
-    <h2>历史记录.</h2>
-    <p class="muted">加载会直接覆盖当前工作区，不会自动创建恢复备份；如需保留当前内容，请先保存版本。</p>
-    <p class="muted">自定义名版本永久保留；时间名版本保留最近 10 个。</p>
-    <input type="text" id="snapSearch" class="snap-search" placeholder="检索版本名…" aria-label="检索版本名" autocomplete="off"
-           oninput="History.render()">
-    <hr class="rule">
-    <div id="snapList"></div>
-  </div>
-</div>
-
-<!-- Print / PDF picker modal -->
-<div class="modal-backdrop" id="printModal">
-  <div class="modal">
-    <button class="modal-close" aria-label="关闭导出 PDF 面板" title="关闭导出 PDF 面板" onclick="ExportMenu.closePrint()">×</button>
-    <h2>导出 PDF</h2>
-    <p class="muted">选择要纳入PDF 的工作坊（可多选；Work5 策划书成稿会放在最后，前序工作坊只提炼关键结论）。</p>
-    <div class="print-pick-list" id="printPickList"></div>
-    <div class="print-pick-foot">
-      <button type="button" onclick="ExportMenu.closePrint()">取消</button>
-      <button type="button" class="primary" id="printGoBtn" disabled onclick="ExportMenu.doPrint()">导出 PDF</button>
-    </div>
-  </div>
-</div>
-
-<!-- Backend blocker -->
-<div id="backendBlocker">
-  <div class="blocker-card">
-    <h2>本地服务未启动.</h2>
-    <p class="muted">此工具的数据保存与 AI 功能依赖本地 Python 服务。请先在项目目录运行：</p>
-    <div class="blocker-commands">cd server<br>pip install -r requirements.txt<br>python app.py</div>
-    <button class="primary" onclick="location.reload()">已启动，重新连接</button>
-  </div>
-</div>
-
-<div class="tooltip" id="tooltip"></div>
-<div class="toast" id="toast"></div>
-<div id="printRoot" aria-hidden="true"></div>
-
-<script>
-/* ============================================================
-   CORE STATE & UTILITIES
-   ============================================================ */
-const STORAGE_KEY = 'gbw_atelier_v1';
-
-const DEFAULT_SETTINGS = {
-  provider: 'deepseek',
-  apiKey: '',
-  baseUrl: 'https://api.deepseek.com',
-  model: 'deepseek-v4-flash',
-  temperature: 1.0,
-  backendUrl: 'http://localhost:8765'
-};
-
-function defaultState(){
-  return {
-    meta: { savedAt: null, isDemo: false, demoSnapshot: null, currentWork: 1, currentStep: null,
-            // BIZ14（2026-09-07）：位置真值改为 URL（?w=&s=&case=）。state.meta.currentWork/
-            // currentStep 只是 URL 的镜像（init 时从 URL 写入、导航时同步更新），
-            // 不再参与持久化/刷新恢复。旧 lastSavedStep/lastSavedWork 字段已退役，
-            // 遗留存档里的值由 mergeWithDefaults 忽略，无迁移成本。
-            // 2026-08-28：当前档案名。History.load 时写入 name+id，导出 MD 驱动
-            // 文件名与文档标题；demoCase 存在时由它驱动；两者都无时隐藏。
-            loadedFrom: null, loadedFromId: null },
-    // 档案名从 state.meta.loadedFrom 取（2026-08-28 grilling 共识），
-    // 由 History.load 写入，导出 MD 时驱动文件名与文档标题。
-    settings: { api: {...DEFAULT_SETTINGS}, autoSave: true, manualMode: false },
-    work1: Work1 ? Work1.defaultData() : {},
-    work2: Work2 ? Work2.defaultData() : {},
-    work3: Work3 ? Work3.defaultData() : {},
-    work4: Work4 ? Work4.defaultData() : {},
-    work5: Work5 ? Work5.defaultData() : {}
-  };
-}
-
-let state = null;
-let backendOnline = false;
-
-const $ = s => document.querySelector(s);
-const $$ = s => Array.from(document.querySelectorAll(s));
-const el = (tag, attrs={}, ...children) => {
-  const e = document.createElement(tag);
-  for(const [k,v] of Object.entries(attrs)){
-    if(k==='class') e.className=v;
-    else if(k==='html') e.innerHTML=v;
-    else if(k.startsWith('on') && typeof v==='function') e.addEventListener(k.slice(2), v);
-    else if(k==='style'){
-      if(typeof v==='object') Object.assign(e.style, v);
-      else if(typeof v==='string') e.style.cssText=v;
-    } else if(typeof v==='boolean'){
-      if(v) e.setAttribute(k, ''); else e.removeAttribute(k);
-    }
-    // 2026-08-31：null/undefined = 不设置属性。setAttribute 会把 null 串成 "null"，
-    // 而 readonly/disabled/checked 等布尔属性只要存在即生效 → readonly:"null" 也会锁死输入框。
-    else if(v==null) continue;
-    else e.setAttribute(k, v);
-  }
-  for(const c of children.flat()){
-    if(c==null||c===false) continue;
-    e.appendChild(typeof c==='string'||typeof c==='number' ? document.createTextNode(c) : c);
-  }
-  return e;
-};
-const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = (p='id') => p+'_'+Math.random().toString(36).slice(2,10);
-const clamp = (v,lo,hi)=>Math.max(lo,Math.min(hi,v))
-const median = arr => { if(!arr.length) return 0; const s=[...arr].sort((a,b)=>a-b); const m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }
-const mean = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
-const sd = arr => { if(arr.length<2) return 0; const m=mean(arr); return Math.sqrt(mean(arr.map(x=>(x-m)**2))); }
-
-function showToast(msg, ms=1800){
-  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove('show'), ms);
-}
-
-/* ============================================================
-   PERSISTENCE — server-backed store (replaces localStorage)
-   State lives in server/data/default/current.json; every save
-   overwrites the current workspace; named versions are created explicitly.
-   ============================================================ */
-// Absolute backend URL for API calls — works whether the page is served by
-// the backend (http://localhost:8765/) or opened from disk (file://), because
-// the backend allows any origin via CORS.
-function apiUrl(path){ return (state?.settings?.api?.backendUrl || DEFAULT_SETTINGS.backendUrl) + path; }
-
-
-
-// Merge a (possibly partial) saved state over defaults so new fields exist.
-// 也是 schema 迁移的统一入口（所有载入路径都经过这里）。
-function runSchemaMigrations(st){
-  // 2026-09-01 候选 4：迁移注册表驱动（SchemaMigrate.run）。各工作坊声明
-  // WorkN.workKey + WorkN.migrations；幂等、JSON 对比判变更、变更落盘由
-  // mergeWithDefaults 统一处理。
-  return (typeof SchemaMigrate!=='undefined' && SchemaMigrate.run)
-    ? SchemaMigrate.run(st, [Work1,Work2,Work3,Work4,Work5].filter(Boolean))
-    : false;
-}
-function mergeWithDefaults(parsed, options){
-  options=options||{};
-  // Nested defaults must survive partial saved state. Arrays are values and are
-  // replaced by the saved array; plain objects are recursively merged so newly
-  // added fields do not depend on a migration being present.
-  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-  const mergeObj = (defVal, parsedVal) => {
-    if(!isObj(defVal)) return parsedVal === undefined ? defVal : parsedVal;
-    if(!isObj(parsedVal)) return defVal;
-    const out = {...defVal};
-    Object.keys(parsedVal).forEach(k=>{
-      if(parsedVal[k] === undefined) return;
-      out[k] = isObj(defVal[k]) && isObj(parsedVal[k])
-        ? mergeObj(defVal[k], parsedVal[k])
-        : parsedVal[k];
-    });
-    return out;
-  };
-  const def = defaultState();
-  const merged = {
-    ...def, ...(parsed||{}),
-    meta: mergeObj(def.meta, parsed && parsed.meta),
-    settings: mergeObj(def.settings, parsed && parsed.settings),
-    work1: mergeObj(def.work1, parsed && parsed.work1),
-    work2: mergeObj(def.work2, parsed && parsed.work2),
-    work3: mergeObj(def.work3, parsed && parsed.work3),
-    work4: mergeObj(def.work4, parsed && parsed.work4),
-    work5: mergeObj(def.work5, parsed && parsed.work5)
-  };
-  const changed = runSchemaMigrations(merged);
-  // 导入/历史加载由调用方统一 await 保存；不能另起未等待的请求，
-  // 否则覆盖后的保存失败会被迁移请求的「已保存」状态掩盖。
-  if(changed && options.persistMigrations!==false){
-    try{
-      Promise.resolve(Store.save(merged)).then(saved=>{
-        if(typeof state!=='undefined' && state!==merged)return;
-        if(saved===true){
-          if(typeof showToast==='function')showToast('旧档案已迁移并保存，请复核关键数据。',3200);
-        }else{
-          if(typeof markDirty==='function')markDirty();
-          const status=typeof $==='function'?$('#saveStatus'):null;
-          if(status)status.textContent='未保存 · 迁移后的保存失败';
-          if(typeof Interaction!=='undefined')Interaction.notice({key:'migration-save',message:'旧档案已迁移，但尚未保存。',actionLabel:'重试保存',onAction:()=>Interaction.retrySave('migration-save')});
-        }
-      }).catch(e=>{if(typeof markDirty==='function')markDirty();console.warn('[schema migrate persist]',e);});
-    }catch(e){if(typeof markDirty==='function')markDirty();console.warn('[schema migrate persist]',e);}
-  }
-  return merged;
-}
-
-
-// 手动保存 + 未保存追踪。autosave() 只标记 dirty（状态栏「未保存」）；
-// 实际写服务器由两种路径触发：显式 saveNow()（保存/载入案例/重置等），
-// 以及 init 里每 2 分钟的周期保存（有改动时覆盖原档案，不新建版本）。
-// 刷新/关闭时由 beforeunload 弹原生确认窗兜底。
-let dirty = false;
-let changeRevision = 0;
-let lastServerStamp = null;  // BIZ03：本页签上次写入后服务器上的 savedAt（对账基准）
-function markDirty(){
-  if(!state || state.meta?.isDemo || state.meta?.demoCase) return;
-  changeRevision++;
-  dirty = true;
-  const ss=$('#saveStatus');
-  if(ss) ss.textContent='未保存 · 有更改';
-}
-async function saveNow(){
-  // BIZ02：案例浏览（isDemo）为只读，任何路径都不写盘（退出案例会先清标志再保存）。
-  if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) return true;
-  // BIZ03：写前对账——另一页签/恢复操作已把服务器推到更新的版本时先问。
-  // 静默覆盖会让「恢复旧版本」几分钟后又被别页签的旧内存内容顶掉。
-  try{
-    const pid = (typeof Store!=='undefined' && Store.projectId) || 'default';
-    const cur = await (await fetch(apiUrl('/api/state')+'?project_id='+encodeURIComponent(pid))).json();
-    const serverStamp = cur && cur.meta && cur.meta.savedAt;
-    if(serverStamp && lastServerStamp && serverStamp !== lastServerStamp){
-      const go = confirm('这份档案在另一个页签（或恢复操作）中已被更新。\n\n「确定」→ 用本页内容覆盖服务器版本\n「取消」→ 放弃本页未保存改动，载入服务器最新内容');
-      if(!go){
-        dirty = false;
-        if(typeof Interaction!=='undefined')Interaction.invalidateUndo();
-        state = cur;
-        if(typeof App!=='undefined'){ App.renderAll(); App.updateSummary(); }
-        return false; // 本次写入未完成，依赖保存成功的后续覆盖必须停止。
-      }
-    }
-  }catch(_){ /* 服务器不可达/首存无档案：跳过对账 */ }
-  const savingState=state, revision=changeRevision;
-  try{
-    const ok = await Store.save(savingState);
-    if(ok){
-      if(savingState!==state)return false;
-      dirty=revision!==changeRevision;
-      lastServerStamp = (savingState.meta && savingState.meta.savedAt) || null;
-      if(dirty){const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 有更改';}
-    }else{
-      dirty=true;const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';
-    }
-    return ok;
-  }catch(e){
-    /* 保存失败时保持 dirty，状态栏仍显示未保存 */
-    dirty=true;const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';
-    return false;
-  }
-}
-function autosave(){
-  markDirty();
-}
-
-// BIZ08 + BIZ14：关页/刷新前尽力同步——只守 dirty（用户输入改动）。位置（w/s/case）
-// 已由 URL 承担（BIZ14），导航不产生"未保存"、也不需要在 pagehide 补位。
-// 失败静默，超大档案仍由 2 分钟周期保存兜底。
-window.addEventListener('pagehide', ()=>{
-  if(!dirty || !state) return;
-  try{
-    const pid = (typeof Store!=='undefined' && Store.projectId) || 'default';
-    const payload = JSON.stringify({project_id: pid, state});
-    const blob = new Blob([payload], {type:'application/json'});
-    if(!navigator.sendBeacon || !navigator.sendBeacon(apiUrl('/api/state'), blob)){
-      fetch(apiUrl('/api/state'), {method:'POST', keepalive:true,
-        headers:{'Content-Type':'application/json'}, body:payload}).catch(()=>{});
-    }
-  }catch(_){}
-});
-
-/* ============================================================
-   LLM API ENGINE
-   ============================================================ */
-const API = {
-  config(){ return state.settings.api; },
-
-  // All LLM traffic goes through the local backend proxy — the API key
-  // never reaches the browser. Backend returns the provider response plus
-  // a normalized `_text` field with the extracted content.
-  async call(messages, opts={}){
-    if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) throw new Error('案例浏览中，不可调用 AI'); // BIZ02
-    const res = await fetch(apiUrl('/api/llm'), {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        messages,
-        opts: {temperature: opts.temperature, response_format: opts.response_format},
-        profile: opts.profile || null  // reserved: multi-model profiles (e.g. Delphi)
-      }),
-      signal: opts.signal || null
-    });
-    if(!res.ok){
-      let msg='HTTP '+res.status;
-      try{ const j=await res.json(); msg=j.error?.message||msg; }catch{}
-      if(res.status===401) throw new Error('API Key 无效 (401)');
-      if(res.status===429) throw new Error('请求被限流 (429)，请稍后再试');
-      throw new Error(msg);
-    }
-    const data=await res.json();
-    return data._text || '';
-  },
-
-  // Call with JSON mode and parse. Falls back to extracting JSON from text.
-  async callJson(messages, opts={}){
-    if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) throw new Error('案例浏览中，不可调用 AI'); // BIZ02
-    const opts2={...opts};
-    const provider=this.config().provider, model=this.config().model;
-    const mode=(typeof Providers!=='undefined' && Providers.getMode)
-      ? Providers.getMode(provider, model)
-      : (provider==='gemini' ? 'gemini_response_mime_type' : 'openai_response_format');
-    if(mode==='openai_response_format' || mode==='gemini_response_mime_type'){
-      opts2.response_format={type:'json_object'};
-    }
-    // 2026-09-01 架构评审候选 1：JSON 调用走 CallJsonStrict（唯一已加载的实现）。
-    // 解析失败自动带修正提示重试一次；传输失败仍抛错（与旧行为一致，保留 401/429 文案）。
-    if(typeof CallJsonStrict!=='undefined' && CallJsonStrict.run){
-      const r = await CallJsonStrict.run({
-        messages,
-        schema: opts.schema || null,
-        call: (msgs, o) => this.call(msgs, {...opts2, ...o}),
-        extractJson: text => this.extractJson(text),
-        lastExtractError: (typeof JsonExtract!=='undefined') ? JsonExtract.lastError : null,
-        signal: opts.signal
-      });
-      if(r.ok) return r.data;
-      if(r.raw == null) throw new Error(r.error || 'LLM 调用失败');
-      return null;
-    }
-    const text = await this.call(messages, opts2);
-    return this.extractJson(text);
-  },
-
-  extractJson(text){
-    if(!text) return null;
-    // 2026-09-01 架构评审候选 1 切片 C：统一到 JsonExtract（唯一解析实现）。
-    // JsonExtract 缺失时才用内联弱解析兜底（加载由 llm_seam.test.js 锁死）。
-    if(typeof JsonExtract!=='undefined' && JsonExtract.run){
-      return JsonExtract.run(text);
-    }
-    // Try direct parse first
-    try{ return JSON.parse(text); }catch{}
-    // Try fenced block
-    const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if(fence){ try{ return JSON.parse(fence[1]); }catch{} }
-    // Grab first { ... } or [ ... ]
-    const firstObj=text.indexOf('{'), firstArr=text.indexOf('[');
-    const start = firstObj===-1?firstArr : firstArr===-1?firstObj : Math.min(firstObj,firstArr);
-    if(start===-1) return null;
-    const open=text[start], close=open==='{'?'}':']';
-    let depth=0, inStr=false, esc=false;
-    for(let i=start;i<text.length;i++){
-      const ch=text[i];
-      if(inStr){ if(esc)esc=false; else if(ch==='\\')esc=true; else if(ch==='"')inStr=false; continue; }
-      if(ch==='"'){inStr=true;continue;}
-      if(ch===open)depth++;
-      else if(ch===close){depth--; if(depth===0){ try{return JSON.parse(text.slice(start,i+1));}catch{} return null; }}
-    }
-    return null;
-  },
-
-  // Manual-mode helper: replace {var} in a template.
-  fillVars(tpl, vars){
-    return tpl.replace(/\{(\w+)\}/g, (_,k)=> vars[k] ?? `{${k}}`);
-  },
-
-  manualBox(container, promptText, onParse, opts={}){
-    // 替换容器内容（移除触发按钮），整体为一块 hairline 卡片面板
-    container.innerHTML = '';
-    const panel = el('div',{class:'ai-panel'});
-    // 头部：标题 + 复制
-    const head = el('div',{class:'ai-panel-head'},
-      el('span',{class:'ai-panel-title'}, opts.title || 'AI 辅助预填'),
-      el('button',{type:'button',class:'ai-panel-copy',
-        onclick:()=>{ navigator.clipboard.writeText(promptText); showToast('已复制'); }
-      },'复制提示词')
-    );
-    panel.appendChild(head);
-    // 提示词：灰底卡片，等宽，固定高度可滚动
-    const promptEl = el('div',{class:'ai-prompt'}, promptText);
-    panel.appendChild(promptEl);
-    // 粘贴区 + 解析
-    const ta = el('textarea',{class:'ai-paste',rows:3,placeholder:'把 AI 的回答粘贴到这里…'});
-    const parseBtn = el('button',{type:'button',class:'ai-parse',onclick:()=>{
-      let parsed=null;
-      try{ parsed=JSON.parse(ta.value); }catch{ parsed=API.extractJson(ta.value); }
-      if(!parsed){
-        showToast('未能解析 JSON');
-        // AI08：rawOnly（纯字段目标）解析失败时也给出口——正文区保存，
-        // 与「作为文本填入」按钮同语义（onParse(null, raw) 由调用方决定落点）
-        if(opts.rawOnly){
-          pasteRow.appendChild(el('button',{type:'button',class:'ai-parse-ghost',
-            onclick:()=>onParse(null, ta.value)}, '仅保存为段落文本'));
-        }
-        return;
-      }
-      onParse(parsed, ta.value);
-    }}, '解析并填入');
-    const pasteRow = el('div',{class:'ai-paste-row'}, ta, parseBtn);
-    if(!opts.rawOnly) pasteRow.appendChild(el('button',{type:'button',class:'ai-parse-ghost',
-      onclick:()=>onParse(null, ta.value)}, '作为文本填入'));
-    panel.appendChild(pasteRow);
-    container.appendChild(panel);
-    return panel;
-  },
-
-  _workspaceGuard(){
-    const workspace=state,works=['work1','work2','work3','work4','work5'].map(k=>state[k]);
-    return ()=>state===workspace && !(state.meta?.isDemo || state.meta?.demoCase) && works.every((w,i)=>state['work'+(i+1)]===w);
-  },
-
-  // One-button AI helper with progress + manual fallback + abort.
-  async aiButton(opts){
-    if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)){ showToast('案例浏览中，不可用 AI'); return; } // BIZ02
-    const { button, container, buildPrompt, onResult, jsonMode=true, label='用 AI 生成' } = opts;
-    const isCurrent=this._workspaceGuard();
-    const useManual = state.settings.manualMode || !this.config().apiKey;
-    if(useManual){
-      // Manual mode: copy prompt, paste result. No background process, no Runner.
-      const promptText = typeof buildPrompt==='function' ? buildPrompt() : buildPrompt;
-      const fullPrompt = Array.isArray(promptText) ? promptText.map(m=>m.content).join('\n\n') : String(promptText);
-      API.manualBox(container, fullPrompt, (parsed, raw)=>{
-        if(isCurrent())onResult(parsed, raw, 'manual');
-      }, {title: label, rawOnly: !jsonMode});
-      return;
-    }
-    const task = Runner.start({id:label, label, button, pausable:false});
-    if(!task) return;
-    try{
-      const messages = typeof buildPrompt==='function' ? buildPrompt() : buildPrompt;
-      const result = jsonMode
-        ? await this.callJson(messages, {signal: task.controller.signal, schema: opts.schema || null})
-        : await this.call(messages, {signal: task.controller.signal});
-      if(task.aborted || Runner.current!==task || !isCurrent()) return;
-      onResult(result, null, 'api');
-    }catch(e){
-      if(task.aborted || (e && e.name==='AbortError')){ showToast('已中止'); return; }
-      if(Runner.current!==task || !isCurrent())return;
-      showToast('AI 失败: '+e.message);
-      const promptText = typeof buildPrompt==='function' ? buildPrompt() : buildPrompt;
-      const fullPrompt = Array.isArray(promptText) ? promptText.map(m=>m.content).join('\n\n') : String(promptText);
-      API.manualBox(container, fullPrompt, (parsed,raw)=>{if(isCurrent())onResult(parsed,raw,'manual');}, {title: label, rawOnly: !jsonMode});
-    }finally{
-      if(Runner.current===task)Runner.finish();
-    }
-  },
-
-  // ai_context.js 版按钮：ai-box = 主按键 + 「消息设置」折叠区。
-  // cfg: {workId, needs, system(fn|str), instruction(fn|str), fewShotKey,
-  //       fewShotDefault, jsonMode=true, label, onResult(r,raw,mode)}
-  aiCtxBox(cfg){
-    const box=el('div',{class:'ai-box'});
-    const mid=el('div',{class:'ai-box-mid'});
-    const btn=el('button',{class:'primary'}, cfg.label||'用 AI 生成');
-    mid.appendChild(btn);
-    const handle=typeof AiContext!=='undefined'
-      ? AiContext.mountSettings(mid,{
-          workId:cfg.workId, needs:cfg.needs||[],
-          fewShotKey:cfg.fewShotKey||null, fewShotDefault:cfg.fewShotDefault,
-          preview:()=>({
-            system: typeof cfg.system==='function'?cfg.system():(cfg.system||''),
-            instruction: typeof cfg.instruction==='function'?cfg.instruction():(cfg.instruction||'')
-          })
-        })
-      : {current:()=>({sections:(cfg.needs||[]).slice(), fewShot:cfg.fewShotKey||null})};
-    btn.addEventListener('click', async ()=>{
-      const c=handle.current();
-      const buildPrompt=()=>{
-        if(typeof AiContext==='undefined'){
-          const sys=typeof cfg.system==='function'?cfg.system():(cfg.system||'');
-          const ins=typeof cfg.instruction==='function'?cfg.instruction():(cfg.instruction||'');
-          return sys?[{role:'system',content:sys},{role:'user',content:ins}]:[{role:'user',content:ins}];
-        }
-        return AiContext.buildPrompt({
-          workId:cfg.workId, sections:c.sections,
-          system: typeof cfg.system==='function'?cfg.system():(cfg.system||''),
-          instruction: typeof cfg.instruction==='function'?cfg.instruction():(cfg.instruction||''),
-          fewShot: c.fewShot
-        });
-      };
-      await this.aiButton({
-        button:btn, container:mid, buildPrompt,
-        jsonMode:cfg.jsonMode!==false, label:cfg.label||'用 AI 生成',
-        schema:cfg.schema || null,
-        onResult:cfg.onResult
-      });
-    });
-    box.appendChild(mid);
-    return {box, btn, handle};
-  },
-
-  // 多单元流水线（真流水线）：顺序执行、单元间可暂停/中止、断点续跑、
-  // 单单元失败降级手动箱、手动模式逐单元推进。重跑语义由调用方决定。
-  // opts: {button, container, label, units:[{key,label,buildPrompt(fn),
-  //        onResult(r,raw,mode), jsonMode}], store:{get,set} 完成单元持久化}
-  async aiPipeline(opts){
-    if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)){ showToast('案例浏览中，不可用 AI'); return; } // BIZ02
-    const {button, container, label, units, store} = opts;
-    const isCurrent=this._workspaceGuard();
-    const done = new Set(store ? (store.get()||[]) : []);
-    const markDone = k => { if(!isCurrent())return;done.add(k); if(store){ store.set([...done]); } autosave(); };
-    const useManual = state.settings.manualMode || !this.config().apiKey;
-    if(useManual) return this._manualPipeline(container, label, units, done, markDone,isCurrent);
-    let startIdx = units.findIndex(u=>!done.has(u.key));
-    if(startIdx<0){ showToast('流水线已全部完成'); return; }
-    let i = startIdx;
-    const runBatch = async ()=>{
-      if(!isCurrent())return false;
-      const remaining = units.length - i;
-      const task = Runner.start({id:label, label, button, total:remaining, pausable:true});
-      if(!task) return false;
-      try{
-        while(i<units.length){
-          if(task.aborted || Runner.current!==task || !isCurrent()) break;
-          const u = units[i];
-          if(done.has(u.key)){ i++; task.done++; Runner.renderUI(); continue; }
-          try{
-            const messages = u.buildPrompt();
-            const r = u.jsonMode===false
-              ? await this.call(messages,{signal:task.controller.signal})
-              : await this.callJson(messages,{signal:task.controller.signal, schema:u.schema || null});
-            if(task.aborted || Runner.current!==task || !isCurrent()) break;
-            u.onResult(r, null, 'api');
-            markDone(u.key);
-          }catch(e){
-            if(task.aborted || (e&&e.name==='AbortError') || Runner.current!==task || !isCurrent()) break;
-            showToast(label+' · 单元失败：'+e.message);
-            if(Runner.current===task)Runner.finish();
-            // 降级手动箱：完成/跳过后从下一单元继续（新 Runner 批次）。
-            // AI04：跳过 ≠ 放弃整条流水线——跳过不 markDone，
-            // 后续单元照跑，下次运行会回到被跳过的单元。
-            const ok = await this._manualUnit(container, u, () => markDone(u.key), `${label} · ${u.label}`,isCurrent);
-            if(!isCurrent())return false;
-            i++;
-            if(i>=units.length) return ok;
-            return runBatch();
-          }
-          i++; task.done++;
-          Runner.renderUI();
-          try{ await Runner.checkpoint(); }catch{ break; }
-        }
-      }finally{
-        if(Runner.current===task)Runner.finish();
-      }
-      return !task.aborted && isCurrent();
-    };
-    const finished = await runBatch();
-    if(finished && i>=units.length && isCurrent()){
-      showToast(label+' 完成');
-      if(opts.onDone) opts.onDone();
-    }
-  },
-
-  // 手动模式流水线：逐单元「复制提示词 → 粘贴 → 解析填入 → 下一单元」，
-  // 可跳过；无后台进程（沿用 manualBox 语义）。
-  _manualPipeline(container, label, units, done, markDone,isCurrent){
-    isCurrent=isCurrent || this._workspaceGuard();
-    let idx = units.findIndex(u=>!done.has(u.key));
-    if(idx<0){ showToast('流水线已全部完成'); return; }
-    const advance = ()=>{
-      if(!isCurrent())return;
-      idx++;
-      while(idx<units.length && done.has(units[idx].key)) idx++;
-      if(idx>=units.length){ showToast(label+' 完成'); return; }
-      show();
-    };
-    const show = ()=>{ if(isCurrent())this._manualUnit(container, units[idx], ()=>markDone(units[idx].key), `${label} · ${units[idx].label}（${idx+1}/${units.length}）`,isCurrent).then(advance); };
-    show();
-  },
-
-  // 单单元手动箱。返回 Promise<filled:boolean>（粘贴解析成功与否；跳过为 false）。
-  _manualUnit(container, unit, onDone, title,isCurrent){
-    isCurrent=isCurrent || this._workspaceGuard();
-    if(!isCurrent())return Promise.resolve(false);
-    return new Promise(resolve=>{
-      container.innerHTML='';
-      const panel=el('div',{class:'ai-panel'});
-      const messages = unit.buildPrompt();
-      const promptText = messages.map(m=>m.content).join('\n\n');
-      panel.appendChild(el('div',{class:'ai-panel-head'},
-        el('span',{class:'ai-panel-title'}, title||unit.label),
-        el('button',{type:'button',class:'ai-panel-copy',onclick:()=>{navigator.clipboard.writeText(promptText); showToast('已复制');}},'复制提示词')
-      ));
-      panel.appendChild(el('div',{class:'ai-prompt'}, promptText));
-      const ta=el('textarea',{class:'ai-paste',rows:3,placeholder:'把 AI 的回答粘贴到这里…'});
-      const finish = filled => { container.innerHTML=''; resolve(filled); };
-      const parseBtn=el('button',{type:'button',class:'ai-parse',onclick:()=>{
-        if(!isCurrent()){finish(false);return;}
-        let parsed=null;
-        try{ parsed=JSON.parse(ta.value); }catch{ parsed=this.extractJson(ta.value); }
-        if(!parsed){ showToast('未能解析 JSON'); return; }
-        // onResult 抛错（如指标单元收到缺轴的 JSON）：toast 并保留面板，让用户重贴
-        try{ unit.onResult(parsed, ta.value, 'manual'); }
-        catch(e){ showToast(e.message || '填入失败'); return; }
-        onDone();
-        finish(true);
-      }},'解析并填入');
-      panel.appendChild(el('div',{class:'ai-paste-row'}, ta, parseBtn,
-        unit.jsonMode===false ? el('button',{type:'button',class:'ai-parse-ghost',onclick:()=>{
-          if(!isCurrent()){finish(false);return;}
-          unit.onResult(ta.value, ta.value, 'manual'); onDone(); finish(true);
-        }},'作为文本填入') : null,
-        el('button',{type:'button',class:'ai-parse-ghost',onclick:()=>finish(false)},'跳过此单元')
-      ));
-      container.appendChild(panel);
-    });
-  }
-};
-
-
-
-/* ============================================================
-   SETTINGS MODAL
-   ============================================================ */
-
-
-/* ============================================================
-   APP
-   ============================================================ */
-
-
-/* ============================================================
-   DEMO MENU — 多 case 选择器，挂在顶栏"演示案例"按钮
-   ============================================================ */
-// 用 var 而不是 const，确保 inline onclick="DemoMenu.toggle()" 在经典 script 顶层能解析到。
-// 之前 const DemoMenu 不会挂到 window，inline onclick 解析时找不到。
-
-
-/* ============================================================
-   SAVE PANEL — 保存 = 持久化 + 手动创建版本（命名优先）。
-   留空 = 服务端时间命名；重名自动加后缀；内容无变化不新建版本。
-   ============================================================ */
-
-
-/* ============================================================
-   HISTORY — snapshot list / search / restore / rename / delete
-   ============================================================ */
-
-
-/* ============================================================
-   SHARED UI COMPONENTS
-   ============================================================ */
-// Wrap ASCII Latin tokens (≥2 letters) in <em> for selective italic.
-// Chinese characters render as ugly fake-italic under font-style:normal,
-// so we only italicize Latin tokens and leave Chinese upright.
-// XSS-safe: HTML-escape is applied BEFORE inserting <em> tags; the
-// mark→escape→restore order prevents "&amp;" from being italicized.
-function latinize(s){
-  return s
-    .replace(/[A-Za-z]{2,}/g, m => '\u0001'+m+'\u0002')
-    .replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
-    .replace(/\u0001([\s\S]*?)\u0002/g, '<em>$1</em>');
-}
-
-
-/* ============================================================
-   SHARED SVG MATRIX (Work 2 + Work 3)
-   Plumb-scatter style, Atelier palette. No rounded corners.
-   ============================================================ */
-/* ============================================================
-   HORIZONTAL BAR CHART (F5-style, Atelier)
-   ============================================================ */
-// Keyed by logical step (work+step), NOT the element — renderStep() recreates
-// the container on every visit, so an element WeakSet would replay each time.
-const _revealedSteps = new Set();
-function _stepKey(container){
-  const step=container.closest('.step');
-  if(!step) return null;
-  const w=step.closest('.workshop')?.dataset.workshop||'?';
-  return w+'/'+step.dataset.step;
-}
-function renderBarChart(container, items, opts={}){
-  const { unit='', max=null, height=14, decimals=1 }=opts;
-  const m=max ?? Math.max(1,...items.map(i=>i.value));
-  container.innerHTML='';
-  // Bars grow from 0 only the first time a step's results are *visible*.
-  // At startup renderAll() builds hidden workshops too — don't count those as
-  // revealed, or the reveal plays invisibly and never fires when the user
-  // actually visits the step. Later visits/data updates render instantly.
-  const key=_stepKey(container);
-  const step=container.closest('.step');
-  const visible = !!step && step.classList.contains('active') &&
-    step.closest('.workshop')?.classList.contains('active');
-  const reveal = visible && key!=null && !_revealedSteps.has(key);
-  if(reveal) _revealedSteps.add(key);
-  const fills=[];
-  items.forEach(it=>{
-    const frac=clamp(it.value/m,0,1);
-    const fill=el('div',{class:'bar-fill',
-      style:{background:it.color||'var(--color-accent)',transform:'scaleX('+(reveal?0:frac)+')'}});
-    const row=el('div',{class:'bar-row'+(reveal?' anim':'')},
-      el('div',{style:{display:'flex','justify-content':'space-between','font-family':'var(--font-mono)','font-size':'11px',marginBottom:'3px'}},
-        el('span',{},it.label), el('span',{},it.value.toFixed(decimals)+unit)),
-      el('div',{class:'bar-track',style:{height:height+'px'}}, fill)
-    );
-    container.appendChild(row);
-    fills.push({fill,frac});
-  });
-  if(reveal){
-    // Double rAF ensures the initial scaleX(0) is painted before we retarget.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      fills.forEach(f=>f.fill.style.transform='scaleX('+f.frac+')');
-    }));
-  }
-}
-
-/* ============================================================
-   HUNDRED FIELD (L14 dot grid, 100 dots)
-   ============================================================ */
-function renderHundredField(container, segments){
-  // segments: [{label, count, color}]
-  const total=segments.reduce((a,b)=>a+b.count,0);
-  const W=240,H=30,dot=4,gap=2;
-  let html=`<svg class="chart" viewBox="0 0 ${W} ${H}" style="max-width:${W}px">`;
-  let i=0;
-  segments.forEach(seg=>{
-    for(let k=0;k<seg.count;k++){
-      const col=i%20, row=Math.floor(i/20);
-      html+=`<rect x="${col*(dot+gap)}" y="${row*(dot+gap)}" width="${dot}" height="${dot}" fill="${seg.color||'var(--color-ink)'}"/>`;
-      i++;
-    }
-  });
-  html+=`</svg>`;
-  const legend=el('div',{class:'chip-row',style:'margin-top:6px'},
-    ...segments.map(s=>el('span',{class:'chip'},
-      el('span',{style:{display:'inline-block',width:'8px',height:'8px',background:s.color||'var(--color-ink)',marginRight:'4px'}}),
-      s.label+' '+s.count+'%')));
-  container.innerHTML='';
-  container.insertAdjacentHTML('beforeend', html);
-  container.appendChild(legend);
-}
-
-/* placehold for workshop modules — they are appended below and assigned */
-var Work1={steps:[],defaultData:()=>({})};
-var Work2={steps:[],defaultData:()=>({})};
-var Work3={steps:[],defaultData:()=>({})};
-var Work4={steps:[],defaultData:()=>({})};
-var Work5={steps:[],defaultData:()=>({})};
-</script>
-
-<!-- ============================================================
-     WORKSHOP MODULES (injected below)
-     ============================================================ -->
-<script src="lib/ai_context.js?v=50002"></script>
-<script src="lib/json_extract.js?v=3"></script>
-<script src="lib/schema_check.js?v=1"></script>
-<script src="lib/call_json_strict.js?v=1"></script>
-<script src="lib/likert_parse.js?v=2"></script>
-<script src="lib/providers.js?v=2"></script>
-<script src="lib/interaction.js?v=1"></script>
-<script src="lib/archive.js?v=2"></script>
-<script src="lib/runner.js?v=2"></script>
-<script src="lib/backend.js?v=1"></script>
-<script src="lib/matrix_chart.js?v=3"></script>
-<script src="lib/store.js?v=2"></script>
-<script src="lib/schema_migrate.js?v=2"></script>
-<script src="lib/markdown_exchange.js?v=1"></script>
-<script src="lib/ui.js?v=2"></script>
-<script src="lib/settings.js?v=5"></script>
-<script src="lib/savepanel.js?v=2"></script>
-<script src="lib/demomenu.js?v=1"></script>
-<script src="lib/history.js?v=2"></script>
-<script src="lib/export_menu.js?v=1"></script>
-<script src="lib/app.js?v=7"></script>
-<script src="workshop1.js?v=50041"></script>
-<script src="workshop2.js?v=50021"></script>
-<script src="workshop3.js?v=50021"></script>
-<script src="workshop4.js?v=50027"></script>
-<script src="workshop5.js?v=50023"></script>
-<script src="lib/pdf_export.js?v=1"></script>
-<script src="cases/bundle.js?v=4"></script>
-<script src="cases/loader.js?v=50037"></script>
-<script>
-document.addEventListener('DOMContentLoaded', ()=>{
-  // 演示菜单独立于 App.init 绑定：后端未连接时 init 会提前 return，菜单也必须可用
-  try{ if(typeof DemoMenu!=='undefined') DemoMenu.init(); }catch(e){ console.error('[DemoMenu.init]', e); }
-  App.init();
-});
-</script>
-</body>
-</html>

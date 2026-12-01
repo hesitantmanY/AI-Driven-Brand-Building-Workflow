@@ -5,6 +5,15 @@
 (function(){
  'use strict';
 
+function setSaveStatus(text){
+  if(typeof window!=='undefined' && window.App && typeof window.App.setSaveStatus==='function'){
+    window.App.setSaveStatus(text);
+    return;
+  }
+  const node=$('#saveStatus');
+  if(node) node.textContent=text;
+}
+
 const History = {
   async open(){
     $('#historyModal').classList.add('open');
@@ -242,7 +251,10 @@ const History = {
       next.meta.isDemo=false; next.meta.demoCase=null; next.meta.demoSnapshot=null;
       next.meta.loadedFrom=restored.snapshot.name; next.meta.loadedFromId=restored.snapshot.id;
       actualName=restored.snapshot.name;
-      state=next; replaced=true;
+      // M1b：整份替换统一走 replaceState（hydrate Pinia stores）。
+      if(typeof window!=='undefined' && window.__gbw && typeof window.__gbw.replaceState==='function')window.__gbw.replaceState(next);
+      else state=next;
+      replaced=true;
       // BIZ03：基准 = 恢复刚落盘的 meta.savedAt（restore 原样写入服务器）。
       // 置 null 会让本次 saveNow 跳过写前对账；播种后既能放行自己这次保存，
       // 又能拦住恢复与保存之间另一页签的插入写。
@@ -250,9 +262,12 @@ const History = {
       dirty=false;
       Interaction.invalidateUndo();
       this._draftMap().clear();
-      $('#demoBanner').classList.remove('show');
-      $('#demoBtn').textContent='载入案例 ▼';
-      document.body.classList.remove('is-demo');
+      if(typeof App!=='undefined' && App.setDemoState)App.setDemoState({active:false});
+      else{
+        $('#demoBanner').classList.remove('show');
+        $('#demoBtn').textContent='载入案例 ▼';
+        document.body.classList.remove('is-demo');
+      }
       this.close();
       App.renderAll(); App.updateSummary(); App.updateArchiveLabel();
       // Restore already replaced the server workspace. Persist merged defaults,
@@ -261,7 +276,7 @@ const History = {
       try{saved=await saveNow();}catch(_){/* 已覆盖后失败，不能再归为加载前失败。 */}
       if(saved!==true){
         dirty=true;
-        if($('#saveStatus'))$('#saveStatus').textContent='未保存 · 保存失败';
+        setSaveStatus('未保存 · 保存失败');
         const message='已加载版本：'+actualName+'；内容已更新但未保存。';
         Interaction.notice({key:'history-load',message,actionLabel:'重试保存',onAction:()=>{
           if(state!==next){Interaction.clearNotice('history-load');return false;}
@@ -270,7 +285,7 @@ const History = {
         showToast(message);
       }else{
         Interaction.clearNotice('history-load');
-        if($('#saveStatus')) $('#saveStatus').textContent='已保存';
+        setSaveStatus('已保存');
         showToast('已加载版本：'+actualName);
       }
       return true;

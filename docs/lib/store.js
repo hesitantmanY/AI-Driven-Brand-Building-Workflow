@@ -6,6 +6,15 @@
 (function(){
  'use strict';
 
+function setSaveStatus(text){
+  if(typeof window!=='undefined' && window.App && typeof window.App.setSaveStatus==='function'){
+    window.App.setSaveStatus(text);
+    return;
+  }
+  const ss=$('#saveStatus');
+  if(ss) ss.textContent=text;
+}
+
 const Store = {
   projectId: 'default',
   _chain: Promise.resolve(),
@@ -30,13 +39,13 @@ const Store = {
         stateObj.meta.savedAt=stamp;
         // BIZ03：基准跟随每次落盘（含迁移直写路径），saveNow 的写前对账不误报。
         if(typeof lastServerStamp!=='undefined') lastServerStamp=stamp;
-        const ss=$('#saveStatus'); if(ss) ss.textContent='已保存 · '+new Date().toLocaleTimeString();
+        setSaveStatus('已保存 · '+new Date().toLocaleTimeString());
         return true;
       }
       showToast('保存失败: HTTP '+res.status);
-      const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';
+      setSaveStatus('未保存 · 保存失败');
       return false;
-    }catch(e){ showToast('保存失败: '+e.message);const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';return false; }
+    }catch(e){ showToast('保存失败: '+e.message);setSaveStatus('未保存 · 保存失败');return false; }
   },
 
   async load(){

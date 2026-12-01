@@ -63,15 +63,15 @@
       }
     },
     personas: [
-      { id:'p1', name:'林小满', gender:'女', age:'28', occupation:'互联网产品经理', income:'一线 30 万/年', region:'北京',
+      { id:'p1', name:'', gender:'女', age:'28', occupation:'互联网产品经理', income:'一线 30 万/年', region:'北京',
         values:['成分透明','敏感肌友好','颜值设计'], painPoints:'宝宝红 PP 反复、担心成分刺激、不知道选哪个',
         channels:['小红书','抖音','淘宝'], quote:'我愿意为成分透明付钱，但不要被收"成分焦虑税"。',
         traits:{lifestyle:'互联网产品经理，成分党',cert:'INTJ'} },
-      { id:'p2', name:'周晓燕', gender:'女', age:'34', occupation:'全职妈妈', income:'二线 15 万/年（家庭）', region:'成都',
+      { id:'p2', name:'', gender:'女', age:'34', occupation:'全职妈妈', income:'二线 15 万/年（家庭）', region:'成都',
         values:['性价比','安全','复购习惯'], painPoints:'价格敏感、囤货焦虑、孩子皮肤换季问题',
         channels:['淘宝','微信群','拼多多'], quote:'我买豆芽 5 年了，换品牌太麻烦。',
         traits:{lifestyle:'二线全职妈妈，老客复购型',cert:'ISFJ'} },
-      { id:'p3', name:'苏雅', gender:'女', age:'32', occupation:'中学教师', income:'二线 12 万/年', region:'武汉',
+      { id:'p3', name:'', gender:'女', age:'32', occupation:'中学教师', income:'二线 12 万/年', region:'武汉',
         values:['医生推荐','成分研究','品牌历史'], painPoints:'信任门槛高、被网红种草怕踩雷、需要医生背书',
         channels:['小红书','知乎','微博'], quote:'我要看到成分表和检测报告才敢买。',
         traits:{lifestyle:'研究型妈妈，重口碑',cert:'ISTJ'} }

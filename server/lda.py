@@ -18,6 +18,7 @@ from collections import Counter
 from typing import Any
 
 import jieba
+import jieba.posseg as pseg
 from gensim import corpora
 from gensim.models import CoherenceModel, LdaModel
 
@@ -58,36 +59,71 @@ _STOPWORDS_SET = _load_stopwords()
 # 1–2 character tokens that are pure noise for marketing research.
 _NOISE_RE = re.compile(r"^[\W\d_a-zA-Z]{1,2}$")
 
+# LDA training keeps content words (nouns / verbs / adjectives / time words):
+# 「供暖」「出差」这类领域动词仍参与主题建模。
+_MODEL_POS_PREFIXES = ("n", "v", "a")
+# Displayed word-frequency list + topic keyword chips are stricter: nouns and
+# time words only. Generic verbs/adjectives (怕 / 希望 / 舒服) are noise there.
+_DISPLAY_POS_PREFIXES = ("n",)
+# jieba tags 「半夜」 as m (numeral), but it is a meaningful scene/time word.
+_DISPLAY_ALLOW = {"半夜"}
+
+
+def _is_cjk_char(ch: str) -> bool:
+    return bool(re.match(r"[一-鿿]", ch))
+
+
+def _iter_tokens(text: str):
+    text = re.sub(r"\s+", " ", str(text)).strip()
+    for word, flag in pseg.cut(text):
+        word = word.strip()
+        flag = (flag or "").lower()
+        if not word or word in _STOPWORDS_SET:
+            continue
+        if _NOISE_RE.match(word):
+            continue
+        # Drop every single-character CJK token (又 / 调 / 跟 / 好 / 怕 …).
+        if len(word) == 1 and _is_cjk_char(word):
+            continue
+        yield word, flag
+
+
+def _is_model_pos(flag: str) -> bool:
+    return flag.startswith(_MODEL_POS_PREFIXES) or flag == "t"
+
+
+def _is_display_pos(word: str, flag: str) -> bool:
+    return word in _DISPLAY_ALLOW or flag.startswith(_DISPLAY_POS_PREFIXES) or flag == "t"
+
 
 def _tokenize(text: str) -> list[str]:
-    text = re.sub(r"\s+", " ", str(text)).strip()
-    tokens = jieba.lcut(text)
-    out = []
-    for t in tokens:
-        t = t.strip()
-        if not t or t in _STOPWORDS_SET:
-            continue
-        if _NOISE_RE.match(t):
-            continue
-        if len(t) == 1 and not re.match(r"[一-鿿]", t):
-            continue
-        out.append(t)
-    return out
+    return [word for word, flag in _iter_tokens(text) if _is_model_pos(flag)]
 
 
-def _clean_documents(documents: list[str], min_tokens: int = 3) -> tuple[list[str], list[list[str]]]:
+def _tokenize_display(text: str) -> list[str]:
+    return [word for word, flag in _iter_tokens(text) if _is_display_pos(word, flag)]
+
+
+def _clean_documents(
+    documents: list[str], min_tokens: int = 3
+) -> tuple[list[str], list[list[str]], list[list[str]]]:
     cleaned_texts: list[str] = []
     tokenized: list[list[str]] = []
+    display_tokenized: list[list[str]] = []
     for doc in documents:
         text = str(doc or "").strip()
         if not text:
             continue
-        tokens = _tokenize(text)
+        tagged = list(_iter_tokens(text))
+        tokens = [word for word, flag in tagged if _is_model_pos(flag)]
         if len(tokens) < min_tokens:
             continue
         cleaned_texts.append(text)
         tokenized.append(tokens)
-    return cleaned_texts, tokenized
+        display_tokenized.append([
+            word for word, flag in tagged if _is_display_pos(word, flag)
+        ])
+    return cleaned_texts, tokenized, display_tokenized
 
 
 def run_lda(
@@ -102,10 +138,11 @@ def run_lda(
 ) -> dict[str, Any]:
     """Run LDA on raw documents and return a JSON-serializable result dict."""
     raw_count = len([d for d in documents if str(d or "").strip()])
-    cleaned_texts, tokenized = _clean_documents(documents)
+    cleaned_texts, tokenized, display_tokenized = _clean_documents(documents)
 
     if not tokenized:
         return {
+            "engine": "pos-v1",
             "error": "no_valid_documents",
             "stats": {"raw_count": raw_count, "valid_count": 0},
             "topics": [],
@@ -116,6 +153,7 @@ def run_lda(
     dictionary.filter_extremes(no_below=no_below, no_above=no_above)
     if len(dictionary) == 0:
         return {
+            "engine": "pos-v1",
             "error": "empty_dictionary",
             "stats": {"raw_count": raw_count, "valid_count": len(cleaned_texts)},
             "topics": [],
@@ -135,7 +173,9 @@ def run_lda(
         random_state=random_state,
     )
 
-    # Topic keywords with weights.
+    # Topic keywords with weights. Only display-allowed nouns/time words are
+    # returned; an all-filtered topic keeps an empty list (no fallback).
+    display_words = {word for doc in display_tokenized for word in doc}
     raw_topics = lda.show_topics(num_topics=k, num_words=12, formatted=False)
     topics_out = []
     for tid, keywords in raw_topics:
@@ -145,7 +185,9 @@ def run_lda(
             "label_generated": False,
             "share": 0.0,
             "keywords": [
-                {"word": w, "weight": round(float(p), 4)} for w, p in keywords
+                {"word": w, "weight": round(float(p), 4)}
+                for w, p in keywords
+                if w in display_words
             ],
             "representative_docs": [],
         })
@@ -182,9 +224,9 @@ def run_lda(
     except Exception:
         coherence = None
 
-    # Word frequency top-25.
+    # Word frequency top-25 (display vocabulary: nouns / time words only).
     counter: Counter[str] = Counter()
-    for doc in tokenized:
+    for doc in display_tokenized:
         counter.update(doc)
     word_freq_top = [
         {"word": w, "count": int(c)} for w, c in counter.most_common(25)
@@ -195,6 +237,7 @@ def run_lda(
     total_words = sum(len(doc) for doc in tokenized)
 
     return {
+        "engine": "pos-v1",
         "error": None,
         "stats": {
             "raw_count": raw_count,

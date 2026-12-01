@@ -12,7 +12,8 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const bundlePath = path.join(root, 'docs', 'cases', 'bundle.js');
-const htmlSrc = fs.readFileSync(path.join(root, 'docs', 'global-brand-building.html'), 'utf8');
+// 2026-11-29：旧版单页退役，加载清单在 Vue 外壳 web/index.html。
+const htmlSrc = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
 const loaderSrc = fs.readFileSync(path.join(root, 'docs', 'cases', 'loader.js'), 'utf8');
 
 let pass = 0, fail = 0;
@@ -45,11 +46,42 @@ global.window = savedWindow;
 const globals = Object.keys(fakeWindow).filter(k => k.startsWith('__case_'));
 ok('bundle defines 30 case globals', globals.length === 30, String(globals.length));
 
-// HTML 只挂 bundle + loader，无 per-case 标签、无 demo-data
-ok('HTML loads cases/bundle.js', /cases\/bundle\.js/.test(htmlSrc));
-ok('HTML loads cases/loader.js', /<script src="cases\/loader\.js/.test(htmlSrc));
-ok('no per-case script tags remain', !/<script src="cases\/[a-z0-9-]+\/work[0-9]\.js/.test(htmlSrc));
-ok('no demo-data.js tag remains', !/<script src="demo-data\.js/.test(htmlSrc));
+// 2026-11-29: demo personas are intentionally unnamed — P1/P2… is derived at
+// render time; do not add names back to the case sources.
+const namedPersonas = [];
+for(const key of globals){
+  if(key.endsWith('_work1')){
+    (fakeWindow[key].personas || []).forEach(p => {
+      if(String(p.name || '').trim()) namedPersonas.push(key + ':' + p.name);
+    });
+  }
+  if(key.endsWith('_work3')){
+    ((fakeWindow[key].context || {}).personas || []).forEach(p => {
+      if(String(p.name || '').trim()) namedPersonas.push(key + ':' + p.name);
+    });
+  }
+}
+ok('demo personas carry no names', namedPersonas.length === 0, namedPersonas.join(', '));
+
+// 2026-11-29: demo work3 LDA results are regenerated with the POS-filtered
+// engine (no old hand-written frequency lists / keywords).
+const staleCaseLda = [];
+const shortCaseFreq = [];
+for(const key of globals.filter(k => k.endsWith('_work3'))){
+  const mining = (fakeWindow[key].mining || {});
+  if(mining.stats && mining.ldaEngine !== 'pos-v1') staleCaseLda.push(key);
+  (mining.wordFreqTop || []).forEach(row => {
+    if(String(row.word || '').length < 2) shortCaseFreq.push(key + ':' + row.word);
+  });
+}
+ok('demo case LDA results use engine pos-v1', staleCaseLda.length === 0, staleCaseLda.join(', '));
+ok('demo case frequency lists contain no single-char tokens', shortCaseFreq.length === 0, shortCaseFreq.join(', '));
+
+// 外壳只挂 bundle + loader，无 per-case 标签、无 demo-data
+ok('shell loads cases/bundle.js', /cases\/bundle\.js/.test(htmlSrc));
+ok('shell loads cases/loader.js', /<script src="\/cases\/loader\.js/.test(htmlSrc));
+ok('no per-case script tags remain', !/<script src="\/cases\/[a-z0-9-]+\/work[0-9]\.js/.test(htmlSrc));
+ok('no demo-data.js tag remains', !/<script src="\/demo-data\.js/.test(htmlSrc));
 ok('demo-data.js deleted from repo', !fs.existsSync(path.join(root, 'docs', 'demo-data.js')));
 
 console.log(`\n${pass} pass / ${fail} fail`);

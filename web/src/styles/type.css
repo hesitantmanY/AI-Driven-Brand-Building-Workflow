@@ -1,0 +1,83 @@
+/* Muted type — one step larger (2026-11-28).
+   Secondary/light text was reading too small after the card + input pass.
+   Bump labels, hints, card meta, stepper copy and nav labels by ~1px; keep
+   headings and field values unchanged. Loaded last. */
+
+.sbu-label {
+  font-size: 13px;
+}
+
+.sbu-value-echo {
+  font-size: 12px;
+}
+
+.sbu-countries-hint {
+  font-size: 12px;
+}
+
+.sbu-count-hint {
+  font-size: 13px;
+}
+
+.sbu-card-meta {
+  font-size: 11px;
+}
+
+.sbu-card .sbu-sub-lead {
+  font-size: 16px;
+}
+
+.sbu-card .hallmark-num {
+  font-size: 14px;
+}
+
+.sbu-card .hallmark-hint {
+  font-size: 15px;
+}
+
+.sbu-card .sbu-seg-status {
+  font-size: 12px;
+}
+
+.sbu-card .sbu-verdict .v-label {
+  font-size: 12px;
+}
+
+.sbu-card .c-hint {
+  font-size: 15px;
+}
+
+/* Business-type option descriptions use an inline 11px; bump them too. */
+.sbu-card .sbu-biz-type .muted {
+  font-size: 12px !important;
+}
+
+/* Left progress rail — scoped inside StepperRail.vue (16px title / 14px status) */
+
+/* Top summary strip / API mode switch */
+.summary-bar {
+  font-size: 12px;
+}
+
+.mode-switch button {
+  font-size: 12px;
+}
+
+/* Top tabs / step subtabs */
+.tabs .tab {
+  font-size: 13px;
+}
+
+#subtabsBar .subtab {
+  font-size: 13px;
+}
+
+#subtabsBar .subtab-badge {
+  font-size: 11px;
+}
+
+@media (max-width: 1200px) {
+  #subtabsBar .subtab {
+    font-size: 12px;
+  }
+}

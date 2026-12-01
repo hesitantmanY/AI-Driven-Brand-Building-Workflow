@@ -25,17 +25,17 @@
     "personas": [
       {
         "id": "p1",
-        "name": "小敏",
+        "name": "",
         "painPoints": "猫应激反应、洗护师不专业"
       },
       {
         "id": "p2",
-        "name": "赵姐",
+        "name": "",
         "painPoints": "寄养不放心、价格不透明"
       },
       {
         "id": "p3",
-        "name": "Andy",
+        "name": "",
         "painPoints": "出差寄养、找不到靠谱店"
       }
     ],
@@ -112,154 +112,197 @@
       "k": 3,
       "passes": 15,
       "iterations": 100,
-      "no_below": 2,
-      "no_above": 0.5
+      "no_below": 1,
+      "no_above": 1.0
     },
     "ldaResult": null,
     "ldaError": null,
     "topics": [
       {
         "id": 0,
-        "label": "专业洗护与无应激",
-        "share": 40,
+        "label": "团购信任与实时可视",
+        "share": 20.3,
         "keywords": [
           {
-            "word": "洗护师",
-            "weight": 0.1
+            "word": "折券",
+            "weight": 0.0548
           },
           {
-            "word": "CKU",
-            "weight": 0.08
+            "word": "美团",
+            "weight": 0.0548
           },
           {
-            "word": "无应激",
-            "weight": 0.07
+            "word": "大众",
+            "weight": 0.0548
           },
           {
-            "word": "专业",
-            "weight": 0.06
-          },
-          {
-            "word": "温柔",
-            "weight": 0.05
+            "word": "护师",
+            "weight": 0.0137
           }
         ],
         "representative_docs": [
-          "洗护师很温柔",
-          "CKU 认证的更专业"
+          "实时直播看着放心，铲屎官出门心里踏实。",
+          "美团/大众点评的 5 折券用着划算。",
+          "会员月卡能不能跨店通用？"
         ]
       },
       {
         "id": 1,
-        "label": "实时直播与寄养",
-        "share": 35,
+        "label": "洗护师认证与专业度",
+        "share": 39.4,
         "keywords": [
           {
-            "word": "直播",
-            "weight": 0.1
+            "word": "护师",
+            "weight": 0.0769
           },
           {
-            "word": "寄养",
-            "weight": 0.08
+            "word": "专业",
+            "weight": 0.044
           },
           {
-            "word": "放心",
-            "weight": 0.07
+            "word": "上岗",
+            "weight": 0.044
           },
           {
-            "word": "出差",
-            "weight": 0.06
+            "word": "毛孩子",
+            "weight": 0.044
           },
           {
-            "word": "接送",
-            "weight": 0.05
+            "word": "跨店",
+            "weight": 0.044
           }
         ],
         "representative_docs": [
-          "实时直播看着放心",
-          "出差寄养能不能接送"
+          "希望洗护师都持证上岗，CKU 认证的更专业。",
+          "毛孩子之家的洗护师很温柔，我家猫不害怕。",
+          "会员月卡能不能跨店通用？"
         ]
       },
       {
         "id": 2,
-        "label": "会员与异业",
-        "share": 25,
+        "label": "宠物摄影与内容会员",
+        "share": 40.3,
         "keywords": [
           {
-            "word": "会员",
-            "weight": 0.09
-          },
-          {
-            "word": "月卡",
-            "weight": 0.07
-          },
-          {
-            "word": "联名",
-            "weight": 0.06
+            "word": "科学",
+            "weight": 0.0367
           },
           {
             "word": "摄影",
-            "weight": 0.05
+            "weight": 0.0367
           },
           {
-            "word": "跨店",
-            "weight": 0.04
+            "word": "专业",
+            "weight": 0.0367
+          },
+          {
+            "word": "内容",
+            "weight": 0.0367
+          },
+          {
+            "word": "公众",
+            "weight": 0.0367
+          },
+          {
+            "word": "主子",
+            "weight": 0.0367
+          },
+          {
+            "word": "养宠",
+            "weight": 0.0367
           }
         ],
         "representative_docs": [
-          "会员月卡能不能跨店通用",
-          "联名宠物摄影不错"
+          "联名宠物摄影不错，可以和洗护打包。",
+          "希望有\"科学养宠\"内容更新，公众号不错。",
+          "无应激环境做到了，猫主子不再炸毛。"
         ]
       }
     ],
     "wordFreqTop": [
       {
-        "word": "洗护师",
-        "count": 4
-      },
-      {
-        "word": "直播",
-        "count": 4
-      },
-      {
-        "word": "无应激",
+        "word": "护师",
         "count": 3
-      },
-      {
-        "word": "会员",
-        "count": 3
-      },
-      {
-        "word": "CKU",
-        "count": 2
-      },
-      {
-        "word": "寄养",
-        "count": 2
-      },
-      {
-        "word": "月卡",
-        "count": 2
-      },
-      {
-        "word": "联名",
-        "count": 2
       },
       {
         "word": "专业",
         "count": 2
       },
       {
-        "word": "接送",
-        "count": 2
+        "word": "毛孩子",
+        "count": 1
+      },
+      {
+        "word": "上岗",
+        "count": 1
+      },
+      {
+        "word": "环境",
+        "count": 1
+      },
+      {
+        "word": "主子",
+        "count": 1
+      },
+      {
+        "word": "炸毛",
+        "count": 1
+      },
+      {
+        "word": "宠物",
+        "count": 1
+      },
+      {
+        "word": "摄影",
+        "count": 1
+      },
+      {
+        "word": "会员",
+        "count": 1
+      },
+      {
+        "word": "跨店",
+        "count": 1
+      },
+      {
+        "word": "美团",
+        "count": 1
+      },
+      {
+        "word": "大众",
+        "count": 1
+      },
+      {
+        "word": "折券",
+        "count": 1
+      },
+      {
+        "word": "科学",
+        "count": 1
+      },
+      {
+        "word": "养宠",
+        "count": 1
+      },
+      {
+        "word": "内容",
+        "count": 1
+      },
+      {
+        "word": "公众",
+        "count": 1
       }
     ],
     "stats": {
       "raw_count": 10,
       "valid_count": 10,
-      "total_words": 150,
+      "total_words": 48,
+      "unique_words": 43,
       "vocab_size": 43,
-      "coherence": 0.45
+      "coherence": 0.5449,
+      "k": 3,
+      "passes": 15,
+      "iterations": 100
     },
     "painMap": [
       {
@@ -271,7 +314,7 @@
           "CKU 认证",
           "统一培训"
         ],
-        "linkedTopicId": 0,
+        "linkedTopicId": 1,
         "type": "痛点",
         "scenarioId": "s1"
       },
@@ -284,7 +327,7 @@
           "24h 直播",
           "每日反馈"
         ],
-        "linkedTopicId": 1,
+        "linkedTopicId": 0,
         "type": "痛点",
         "scenarioId": "s2"
       },
@@ -297,7 +340,7 @@
           "接送服务",
           "一站式"
         ],
-        "linkedTopicId": 1,
+        "linkedTopicId": 0,
         "type": "痛点",
         "scenarioId": "s2"
       },
@@ -310,7 +353,7 @@
           "跨店通用",
           "会员体系"
         ],
-        "linkedTopicId": 2,
+        "linkedTopicId": 1,
         "type": "痛点",
         "scenarioId": "s3"
       },
@@ -327,7 +370,15 @@
         "type": "痒点",
         "scenarioId": "s3"
       }
-    ]
+    ],
+    "corpusComposition": {
+      "real": 10,
+      "simulated": 0,
+      "total": 10
+    },
+    "_simulated": false,
+    "ldaEngine": "pos-v1",
+    "ldaStale": false
   },
   "candidates": [
     {

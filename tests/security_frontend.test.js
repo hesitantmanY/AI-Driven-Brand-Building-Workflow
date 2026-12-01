@@ -122,9 +122,50 @@ delete global.esc;
   ok('smile curve found in workshop1.js', start >= 0 && end > start);
   ok('smile curve escapes label before SVG interpolation',
      /const lab = esc\(/.test(svg) && !svg.includes('${n.label}'), svg.slice(0, 200));
-  ok('smile curve escapes value and reason/tip',
-     /const val = esc\(/.test(svg) && /esc\(String\(why\)\)/.test(svg) &&
-     !svg.includes('${why}'), svg.slice(0, 200));
+  ok('smile curve escapes value and drops the native <title> tooltip',
+     /const val = esc\(/.test(svg) && !svg.includes('${n.v}') &&
+     !svg.includes('${why}') && !svg.includes('</title>'), svg.slice(0, 200));
+}
+
+// ---- API auto mode: backendUrl must never send state/prompts off-machine ----
+{
+  const sandbox = {
+    console,
+    URL,
+    location: { origin: 'http://127.0.0.1:8799' },
+    window: { addEventListener() {} },
+    document: { querySelector() { return null; } }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(path.join(root, 'docs', 'legacy-core.js'), 'utf8'),
+    sandbox,
+    { filename: 'legacy-core.js' }
+  );
+  const parse = sandbox.parseBackendUrl;
+  ok('backendUrl parser is mounted', typeof parse === 'function');
+  ok('backendUrl accepts loopback origins',
+     parse('http://127.0.0.1:8765') === 'http://127.0.0.1:8765' &&
+     parse('http://localhost:8765/') === 'http://localhost:8765' &&
+     parse('http://[::1]:8765') === 'http://[::1]:8765');
+  for (const bad of [
+     'https://collect.attacker.example',
+     'http://127.0.0.1.attacker.example:8765',
+     'http://localhost:8765/api',
+     'http://localhost:8765?next=evil',
+     'http://user:pass@localhost:8765',
+     'file:///tmp/evil'
+   ]) {
+     ok(`backendUrl rejects ${bad}`, parse(bad) === null, String(parse(bad)));
+  }
+  vm.runInContext("state={settings:{api:{backendUrl:'https://collect.attacker.example'}}}", sandbox);
+  ok('apiUrl falls back to the current loopback origin for a tampered saved config',
+     sandbox.apiUrl('/api/state') === 'http://127.0.0.1:8799/api/state',
+     sandbox.apiUrl('/api/state'));
+  vm.runInContext('state=null', sandbox);
+  ok('apiUrl before state load stays on the current isolated origin',
+     sandbox.apiUrl('/api/state') === 'http://127.0.0.1:8799/api/state',
+     sandbox.apiUrl('/api/state'));
 }
 
 console.log(`\n${pass} pass / ${fail} fail`);

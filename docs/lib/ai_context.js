@@ -76,6 +76,18 @@
    try{ return String(sec.get(st) ?? ''); }catch(e){ return ''; }
  }
 
+ // 冷启动判定：按钮声明了上下文节，但选中的节全部序列化为空 → 生成只会让模型
+ // 凭空编造，闸口应拦住请求。未声明（或声明的名字注册表里没有）不由本判定负责。
+ function hasContent(workId, cfg = {}){
+   const st = cfg.state || shellState();
+   if(!st) return true;
+   const all = REGISTRY[workId] || [];
+   const wanted = (cfg.sections && cfg.sections.length) ? cfg.sections : (cfg.needs || []);
+   const picked = wanted.filter(n => all.some(s => s.name === n));
+   if(!picked.length) return true;
+   return picked.some(n => materialize(all.find(s => s.name === n), st).trim() !== '');
+ }
+
  // 稳定共享前缀。指纹 = 上游 state（选中节序列化）+ 选中节集合。
  // 同一配置重复点击 / SchemaCheck 重试命中缓存，前缀文本不重建 —
  // 前缀稳定才能命中 DeepSeek/OpenAI 自动 prompt 缓存。
@@ -127,11 +139,24 @@
    const fs = fewShotText(fewShot);
    if(fs) messages.push({ role: 'system', content: '格式示例（仅参考格式，勿照抄内容）：\n' + fs });
    messages.push({ role: 'user', content: String(instruction || '') });
-   return messages;
+   return tagMessages(messages, { workId, sections: secNames || [] });
  }
 
  function messagesToText(messages){
    return (messages || []).map(m => (m.role === 'system' ? '[system] ' : '[user] ') + m.content).join('\n\n');
+ }
+
+ function tagMessages(messages, cfg={}){
+   if(!Array.isArray(messages) || !cfg.workId) return messages;
+   const needs=()=>({workId:cfg.workId, sections:(cfg.sections||[]).slice()});
+   try{
+     Object.defineProperty(messages,'__aiNeeds',{
+       value:needs,
+       enumerable:false,
+       configurable:true,
+     });
+   }catch(_){ messages.__aiNeeds=needs; }
+   return messages;
  }
 
  // 「消息设置」折叠区：上下文节勾选（默认=按钮 needs）、示例选择、
@@ -277,6 +302,11 @@
        system: sys ? sys.content : '', instruction: ins, fewShot: cfg.fewShot
      });
    };
+   // 让 API.aiButton/aiPipeline 这些旧式调用点无需逐个传 needs 就能自查空上下文。
+   buildPrompt.__aiNeeds = () => ({
+     workId: opts.workId,
+     sections: handle ? handle.current().sections : (opts.needs || [])
+   });
    return { buildPrompt, handle };
  }
 
@@ -307,6 +337,31 @@ registerFewShot('work3.candidates', '期望 JSON 形状：\n{"candidates":[{"nam
  registerFewShot('work3.positioning', '期望 JSON 形状：\n{"positioning":{"brand":"","audience":"","coreValue":"","category":""}}');
  registerFewShot('work3.identity', '期望 JSON 形状：\n{"mbti":"<四个字母>","traits":["<3-5个特质词>"]}');
  registerFewShot('work3.slogans', '期望 JSON 形状：\n{"slogans":["<中文12字内，含情感驱动词>"]}');
+registerFewShot('work4.product', [
+  '期望 JSON 形状：',
+  '{"coreDifferentiators":["<功能差异化>","<服务承诺>"],"skus":[{"name":"<SKU名>","specs":"<关键规格>","price_range":"<价格区间>","differentiator":"<差异点>"}],"physicalFeatures":"","serviceOffering":"","technologyMoat":"","certifications":"","localization":""}'
+].join('\n'));
+registerFewShot('work4.price', [
+  '期望 JSON 形状：',
+  '{"strategy":"cost-plus|value|competitive|penetration|skimming","strategyNote":"","tiers":[{"name":"<档位名>","targetSegment":"<目标客群>","price":"<价格>","unit":"<币种>","hero":true,"notes":""}],"channelPricing":[{"channel":"<渠道>","priceAdjustment":"<调整>","rationale":""}],"promotions":[{"occasion":"<场景>","discount":"<优惠>","period":"<时段>"}],"competitorPrices":"","ppp":"","pricingNumbers":"","fxSensitivity":""}'
+].join('\n'));
+registerFewShot('work4.place', [
+  '期望 JSON 形状：',
+  '{"onlineSelf":["<自营渠道>"],"onlineThird":["<第三方平台>"],"onlineNotes":"","offlineDirect":["<直营渠道>"],"offlineDistrib":["<经销渠道>"],"offlineRetail":["<KA/零售>"],"offlineNotes":"","keyPartners":[{"name":"<伙伴名>","side":"线上|线下"}],"channelIncentives":"","localChannelRelations":"","structure":[{"name":"线上","children":[{"name":"<渠道>","share":60}]},{"name":"线下","children":[{"name":"<渠道>","share":40}]}]}'
+].join('\n'));
+registerFewShot('work4.promotion', [
+  '期望 JSON 形状：',
+  '{"theme":"<一句话传播主题>","advertising":[{"media":"<媒介>","budgetShare":50,"message":"<核心信息>","kpi":"<指标>"}],"pr":[{"event":"<公关事件>","timing":"<时机>","expectedReach":"<触达>"}],"salesPromotion":[{"tactic":"<促销手段>","mechanic":"<机制>","period":"<时段>"}],"crm":{"tool":"","membership":"","repurchase":"","notes":""},"contentStrategy":"","context":"","taboos":"","kolTiers":"","language":""}'
+].join('\n'));
+registerFewShot('work4.politicalPower', [
+  '期望正文形状：',
+  '政府 / 监管沟通',
+  '· <需沟通的机构类型与目标>（待官方核验）',
+  '准入许可 / 备案',
+  '· <可能的许可或备案要求>（待官方核验）',
+  '持续合规',
+  '· <运营期合规事项与核验渠道>（待官方核验）'
+].join('\n'));
 
  // ---------- 标准上下文节注册表 ----------
  // getter 内做字段级截断（规格表）；相关上下文必给、无关不给。
@@ -426,6 +481,20 @@ registerFewShot('work3.candidates', '期望 JSON 形状：\n{"candidates":[{"nam
    return tr(sc.map(s=>'- ' + s.name + (s.selected ? '（主战场）' : '') + '：' + tr(s.description||'', 50)).join('\n'), 300);
  }};
  // work4
+SEC.route4 = { name:'route', label:'路径与政企关系（work4）', priority:1, get(st){
+  const r = st?.work4?.route || {};
+  const entry = {
+    export:'直接出口', licensing:'授权许可', franchise:'特许加盟', 'contract-mfg':'合同制造',
+    jv:'合资', acquisition:'并购', greenfield:'绿地自建'
+  }[r.entryMode] || r.entryMode || '';
+  return [
+    r.scope ? '市场范围：' + (r.scope === 'domestic' ? '国内市场' : '出海/跨国') : '',
+    r.oemType ? '微笑曲线位置：' + r.oemType : '',
+    entry ? '进入模式：' + entry : '',
+    (r.light || []).length ? '出海姿态：' + r.light.join('、') : '',
+    r.politicalPower ? '政企关系 / 准入许可 / 合规要点：' + r.politicalPower : ''
+  ].filter(Boolean).join('\n');
+}};
  SEC.product4 = { name:'product', label:'产品（work4）', priority:2, get(st){
    const p = st?.work4?.product || {};
    return tr([
@@ -463,13 +532,13 @@ registerFewShot('work3.candidates', '期望 JSON 形状：\n{"candidates":[{"nam
  register('work1', [SEC.sbu, SEC.environment, SEC.competitors, SEC.personas, SEC.insights, SEC.valueFramework, SEC.metrics, SEC.recommendations]);
  register('work2', [SEC.sbu, SEC.environment, SEC.competitors, SEC.personas, SEC.valueFramework, SEC.metrics, SEC.recommendations, SEC.markets, SEC.indicators, SEC.matrix]);
  register('work3', [SEC.sbu, SEC.personas, SEC.valueFramework, SEC.markets, SEC.scenarios3, SEC.painMap, SEC.differentiators, SEC.positioning]);
- register('work4', [SEC.sbu, SEC.markets, SEC.positioning, SEC.differentiators, SEC.product4, SEC.price4, SEC.place4, SEC.promotion4]);
+register('work4', [SEC.route4, SEC.sbu, SEC.environment, SEC.markets, SEC.positioning, SEC.differentiators, SEC.product4, SEC.price4, SEC.place4, SEC.promotion4]);
  register('work5', [SEC.sbu, SEC.positioning, SEC.ch4_mix]);
 
  const AiContext = {
    register, sections, registerFewShot, fewShotText,
-   estimateTokens, tr, digest, buildPrompt: buildPromptCore, messagesToText,
-   mountSettings, upgrade, clearCache,
+   estimateTokens, tr, digest, buildPrompt: buildPromptCore, messagesToText, tagMessages,
+   mountSettings, upgrade, clearCache, hasContent,
    DIGEST_TOKEN_CAP
  };
  if(typeof window !== 'undefined') window.AiContext = AiContext;

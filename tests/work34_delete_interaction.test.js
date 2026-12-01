@@ -99,12 +99,11 @@ function seedLda(m){m.stats={raw_count:6,valid_count:6};m.topics=[{id:1,label:'�
   {
     const st=fresh(),m=st.work3.mining;m.documents=['真实一'];m.simulatedDocuments=['模拟一','模拟二','模拟三'];m.includeSimulated=false;
     st.work1.analysis.openThemes=[{texts:['上游一','上游二'],themes:[{label:'上游主题'}]}];m.includeWork1Themes=false;
-    const sec=render('mining');assert.match(text(sec),/本地真实 1 条 \+ 模拟 3 条/);assert.match(text(sec),/实际纳入真实 3 条 \+ 模拟 0 条/);assert.ok(!text(sec).includes('不足 3 条'));
-    assert.ok(findButton(sec,'清空本地真实语料'));assert.ok(findButton(sec,'清空模拟语料'));assert.ok(!buttons(sec).some(n=>text(n)==='清空'));
-    seedLda(m);approved=false;const before=JSON.stringify(st);await click(findButton(sec,'删除真实语料：第 1 条'));assert.equal(JSON.stringify(st),before);
-    approved=true;await click(findButton(sec,'删除真实语料：第 1 条'));assert.equal(m.documents.length,0);assert.equal(m.topics.length,0);assert.equal(undoButtons().length,0);
-    assert.match(confirmations.at(-1).message,/旧 LDA 结果将失效.*主题关联将清除/);
-    console.log('PASS inventory versus used corpus, Work1 count and confirmed single-document deletion');
+    const sec=render('mining');
+    assert.match(text(sec),/语料构成 · 本地真实 1 条 \+ 模拟 3 条/);assert.match(text(sec),/实际纳入真实 3 条 \+ 模拟 0 条/);assert.ok(!text(sec).includes('不足 3 条'));
+    assert.ok(!findButton(sec,'清空本地真实语料'));assert.ok(!findButton(sec,'添加到语料'));assert.ok(!findButton(sec,'导入 Excel/CSV'));
+    assert.ok(!findButton(sec,'删除真实语料：第 1 条'));assert.ok(findButton(sec,'清空模拟语料'));
+    console.log('PASS mining keeps the read-only corpus composition and drops the local-input controls');
   }
   {
     const st=fresh(),w=st.work3;w.scenarios=[{id:'s',name:'华东场景',personaIds:['person']}];w.mining.painMap=[{id:'p',pain:'高成本',scenarioId:'s',linkedNeeds:[]}];
@@ -189,7 +188,8 @@ function seedLda(m){m.stats={raw_count:6,valid_count:6};m.topics=[{id:1,label:'�
   {
     const labeled=[{text:'真实原文',source:'真实'},{text:'模拟原文',source:'模拟'}];
     const marked=W3.markEvidenceSources([{representative_docs:['真实原文','模拟原文','模型改写']}],labeled);
-    assert.deepEqual(plain(marked[0].representative_docs),['[真实] 真实原文','[模拟] 模拟原文','[来源待核对] 模型改写']);
+    // 真实是默认来源，不挂 tag；模拟必须标注，无法匹配的才标来源待核对。
+    assert.deepEqual(plain(marked[0].representative_docs),['真实原文','[模拟] 模拟原文','[来源待核对] 模型改写']);
     assert.match(W3.compositionText({real:1,simulated:3}),/真实 1 条（25\.0%）\+ 模拟 3 条（75\.0%）/);
     console.log('PASS evidence provenance and actual corpus percentages');
   }

@@ -133,6 +133,7 @@ function miningState(){
   m.wordFreqTop = [];
   m.topics = [{ id:0, label:'主题A', share:100, keywords:[{ word:'x', weight:0.1 }], representative_docs:[] }];
   m._simulated = true;
+  m.ldaEngine = 'llm-v1';
   m.corpusComposition = { real:3, simulated:3, total:6 };
   m.painMap = [{ id:'pa1', pain:'新牌子不敢试', evidence:'老客评论', frequency:'高', linkedNeeds:['安静', '省心'], type:'痛点', scenarioId:'' }];
   return st;
@@ -146,9 +147,9 @@ function miningState(){
   ok('D0 初始 LDA 结果区声称含模拟语料 3 条', textOf(plate).includes('含模拟语料 3 条'));
   const btns = xButtons(plate);
   const m = st.work3.mining;
-  // × 按钮顺序：真实语料 3 条 → 模拟语料 3 条，第 4 个 = 模拟 #1
-  ok('D0b 找到模拟语料删除按钮', btns.length >= 6, 'got ' + btns.length);
-  await btns[3]._listeners.click[0]({currentTarget:btns[3]});
+  // 本地真实语料列表已移除（2026-11-29），前 3 个 × 是模拟语料 #1..#3。
+  ok('D0b 找到模拟语料删除按钮', btns.length >= 3, 'got ' + btns.length);
+  await btns[0]._listeners.click[0]({currentTarget:btns[0]});
   ok('D1 模拟语料确实少了一条', m.simulatedDocuments.length === 2, JSON.stringify(m.simulatedDocuments));
   plate = renderMining(st);
   const txt = textOf(plate);
@@ -157,22 +158,15 @@ function miningState(){
      '仍显示「含模拟语料 3 条」而实际只剩 2 条；raw_count 仍是 ' + m.stats?.raw_count);
 }
 
-/* ---- D3. 删真实语料 → 原始文档数仍是旧值 ---- */
+/* ---- D3. 本地真实语料输入模块已移除，只留只读构成摘要 ---- */
 {
   const st = miningState();
-  let plate = renderMining(st);
-  for(let n=0;n<3;n++){
-    const button=xButtons(plate)[0];
-    await button._listeners.click[0]({currentTarget:button});
-    plate=renderMining(st);
-  }
-  const m = st.work3.mining;
-  ok('D3a 真实语料被清空', m.documents.length === 0, JSON.stringify(m.documents));
-  plate = renderMining(st);
-  const txt = textOf(plate);
-  ok('D3b 语料清空后 LDA 结果区不把旧 6 条文档当现状（应更新或标过期）',
-     !txt.includes('6') || /过期|重新运行|已失效/.test(txt),
-     'stats.raw_count=' + m.stats?.raw_count + '，topics=' + m.topics.length + ' 个仍在');
+  const txt = textOf(renderMining(st));
+  ok('D3a 不再渲染本地语料输入入口',
+     !txt.includes('添加到语料') && !txt.includes('导入 Excel/CSV') &&
+     !txt.includes('清空本地真实语料') && !txt.includes('语料输入'));
+  ok('D3b 保留只读语料构成摘要', txt.includes('语料构成 · 本地真实 3 条'),
+     txt.slice(0, 200));
 }
 
 /* ---- F. 痛点标签：点 × 删除后重渲染又回来 ---- */

@@ -141,8 +141,8 @@ ok('render.personas 不抛异常', !threw, threw && threw.stack);
 
 const delBtns = buttons(plate, '删除');
 ok('每个画像一张删除按钮', delBtns.length === 2, 'got ' + delBtns.length);
-const addBtn = buttons(plate, '+ 添加画像')[0];
-ok('有「+ 添加画像」按钮', !!addBtn);
+const addBtn = walk(plate).filter(n => n.tag === 'button' && String(n.textContent).startsWith('添加画像'))[0];
+ok('有「添加画像+」按钮', !!addBtn);
 
 /* ---- 取消删除：什么都不动 ---- */
 confirmAnswer = false; confirmMsgs.length = 0; rerenderCalls.length = 0; renderStepCalls.length = 0;
@@ -168,7 +168,7 @@ ok('删除标脏（autosave 被调）', dirtyCount > 0);
 rerenderCalls.length = 0; renderStepCalls.length = 0;
 const plate1b = makeNode('div', { class: 'plate' });
 W1.render.personas({ querySelector: s => (s === '.plate' ? plate1b : null) });
-buttons(plate1b, '+ 添加画像')[0].handlers.click();
+walk(plate1b).filter(n => n.tag === 'button' && String(n.textContent).startsWith('添加画像'))[0].handlers.click();
 ok('添加 → state 多一个画像', sandbox.state.work1.personas.length === 2, 'got ' + sandbox.state.work1.personas.length);
 ok('添加 → 走 rerender 而不是 renderStep', rerenderCalls.join() === 'personas' && renderStepCalls.length === 0,
   'rerender=' + JSON.stringify(rerenderCalls) + ' renderStep=' + JSON.stringify(renderStepCalls));

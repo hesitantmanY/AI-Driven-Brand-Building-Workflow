@@ -6,7 +6,7 @@ const vm = require('vm');
 
 let pass=0, fail=0;
 const ok=(name,cond,detail)=>{if(cond){pass++;console.log('PASS '+name)}else{fail++;console.log('FAIL '+name+(detail?' — '+detail:''))}};
-const html=fs.readFileSync(path.join(__dirname,'..','docs','global-brand-building.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'..','docs','legacy-core.js'),'utf8');
 const start=html.indexOf('const API = {');
 const end=html.indexOf('\n};', start);
 if(start<0||end<0) throw new Error('API block not found');
@@ -26,7 +26,7 @@ const sandbox={
 };
 sandbox.window=sandbox;
 vm.createContext(sandbox);
-vm.runInContext(apiSrc,sandbox,{filename:'global-brand-building.html#API'});
+vm.runInContext(apiSrc,sandbox,{filename:'legacy-core.js#API'});
 const schema={type:'object',required:['answers'],fields:{answers:{type:'array'}}};
 (async()=>{
   await sandbox.__API.callJson([{role:'user',content:'x'}],{schema});

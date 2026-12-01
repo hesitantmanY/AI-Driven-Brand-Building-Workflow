@@ -63,15 +63,15 @@
       }
     },
     personas: [
-      { id:'p1', name:'林晓棠', gender:'女', age:'28', occupation:'互联网产品经理', income:'一线 32 万/年', region:'广州珠江新城',
+      { id:'p1', name:'', gender:'女', age:'28', occupation:'互联网产品经理', income:'一线 32 万/年', region:'广州珠江新城',
         values:['出片颜值','体验独特','探店打卡'], painPoints:'传统粤菜环境老气、菜品单一、缺社交分享点',
         channels:['小红书','抖音','大众点评'], quote:'我愿意为"好看+独特"多付 30%，但不要被收"颜值税"。',
         traits:{lifestyle:'互联网产品经理，颜值党',cert:'ENFP'} },
-      { id:'p2', name:'陈家明', gender:'男', age:'38', occupation:'国企中层', income:'一线 35 万/年（家庭）', region:'广州天河',
+      { id:'p2', name:'', gender:'男', age:'38', occupation:'国企中层', income:'一线 35 万/年（家庭）', region:'广州天河',
         values:['真材实料','性价比','家庭聚餐'], painPoints:'餐厅食材不透明、孩子挑食、节假日排队久',
         channels:['大众点评','美团','微信群'], quote:'一家人吃饭，食材来源比我点哪个菜重要。',
         traits:{lifestyle:'家庭客，重食材溯源',cert:'ESTJ'} },
-      { id:'p3', name:'周小溪', gender:'女', age:'27', occupation:'小红书探店博主', income:'广告+流量 20 万/年', region:'深圳/广州',
+      { id:'p3', name:'', gender:'女', age:'27', occupation:'小红书探店博主', income:'广告+流量 20 万/年', region:'深圳/广州',
         values:['话题性','独特体验','可传播'], painPoints:'探店同质化、商家配合度低、缺独家菜品',
         channels:['小红书','抖音','微博'], quote:'给我一个"非来不可"的理由，我就能带火一家店。',
         traits:{lifestyle:'探店博主，传播导向',cert:'ENTP'} }

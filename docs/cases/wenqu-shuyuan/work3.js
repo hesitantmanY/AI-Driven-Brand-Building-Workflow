@@ -25,17 +25,17 @@
     "personas": [
       {
         "id": "p1",
-        "name": "李姐",
+        "name": "",
         "painPoints": "孩子学习兴趣低、效果难量化"
       },
       {
         "id": "p2",
-        "name": "小王",
+        "name": "",
         "painPoints": "简历没亮点、面试总被拒"
       },
       {
         "id": "p3",
-        "name": "张姐",
+        "name": "",
         "painPoints": "30+ 转行难、培训机构套路多"
       }
     ],
@@ -110,154 +110,197 @@
       "k": 3,
       "passes": 15,
       "iterations": 100,
-      "no_below": 2,
-      "no_above": 0.5
+      "no_below": 1,
+      "no_above": 1.0
     },
     "ldaResult": null,
     "ldaError": null,
     "topics": [
       {
         "id": 0,
-        "label": "老师稳定与教学效果",
-        "share": 42,
+        "label": "老师稳定与教学口碑",
+        "share": 40.4,
         "keywords": [
           {
             "word": "老师",
-            "weight": 0.1
+            "weight": 0.0707
           },
           {
-            "word": "负责",
-            "weight": 0.07
+            "word": "问渠",
+            "weight": 0.0707
           },
           {
-            "word": "进步",
-            "weight": 0.06
+            "word": "孩子",
+            "weight": 0.0707
           },
           {
-            "word": "学完",
-            "weight": 0.05
-          },
-          {
-            "word": "喜欢",
-            "weight": 0.04
+            "word": "书院",
+            "weight": 0.0404
           }
         ],
         "representative_docs": [
-          "问渠书院的老师很负责",
-          "口才课老师换了三次"
+          "问渠书院的老师很负责，孩子学了一年进步很大。",
+          "问渠的美术课不错，孩子喜欢。",
+          "希望有试听课，先看看老师讲得怎么样。"
         ]
       },
       {
         "id": 1,
-        "label": "就业与作品集",
-        "share": 33,
+        "label": "编程课程与校区体验",
+        "share": 29.7,
         "keywords": [
           {
-            "word": "就业",
-            "weight": 0.09
+            "word": "娃学",
+            "weight": 0.0556
           },
           {
-            "word": "作品集",
-            "weight": 0.07
+            "word": "学校",
+            "weight": 0.0556
           },
           {
-            "word": "面试",
-            "weight": 0.06
+            "word": "编程",
+            "weight": 0.0556
           },
           {
-            "word": "简历",
-            "weight": 0.05
+            "word": "学员",
+            "weight": 0.0556
           },
           {
-            "word": "找不到",
-            "weight": 0.04
+            "word": "线下",
+            "weight": 0.0556
+          },
+          {
+            "word": "上学",
+            "weight": 0.0555
+          },
+          {
+            "word": "校区",
+            "weight": 0.0555
+          },
+          {
+            "word": "老师",
+            "weight": 0.0139
           }
         ],
         "representative_docs": [
-          "职业课能不能给个作品集",
-          "我同学学完没找到工作"
+          "我家娃学了编程后，学校选拔被选上了。",
+          "线上学不会，能去线下校区吗？",
+          "老学员推荐有优惠吗？"
         ]
       },
       {
         "id": 2,
-        "label": "转行焦虑与试听",
-        "share": 25,
+        "label": "机构信任与口才课程",
+        "share": 29.9,
         "keywords": [
           {
-            "word": "转行",
-            "weight": 0.08
+            "word": "机构",
+            "weight": 0.0533
           },
           {
-            "word": "30+",
-            "weight": 0.06
+            "word": "同学",
+            "weight": 0.0533
           },
           {
-            "word": "焦虑",
-            "weight": 0.06
+            "word": "口才",
+            "weight": 0.0533
           },
           {
-            "word": "试听",
-            "weight": 0.05
-          },
-          {
-            "word": "推荐",
-            "weight": 0.04
+            "word": "老师",
+            "weight": 0.0533
           }
         ],
         "representative_docs": [
-          "30+ 转行很难",
-          "希望有试听课"
+          "30+ 转行很难，培训机构都收割焦虑。",
+          "我同学在开课吧学完没找到工作，不敢去。",
+          "口才课老师换了三次，娃都不想学了。"
         ]
       }
     ],
     "wordFreqTop": [
       {
         "word": "老师",
-        "count": 5
-      },
-      {
-        "word": "就业",
         "count": 3
       },
       {
-        "word": "作品",
-        "count": 3
-      },
-      {
-        "word": "转行",
-        "count": 2
-      },
-      {
-        "word": "进步",
-        "count": 2
-      },
-      {
-        "word": "试听",
-        "count": 2
-      },
-      {
-        "word": "推荐",
-        "count": 2
-      },
-      {
-        "word": "面试",
-        "count": 2
-      },
-      {
-        "word": "简历",
+        "word": "问渠",
         "count": 2
       },
       {
         "word": "孩子",
         "count": 2
+      },
+      {
+        "word": "书院",
+        "count": 1
+      },
+      {
+        "word": "娃学",
+        "count": 1
+      },
+      {
+        "word": "编程",
+        "count": 1
+      },
+      {
+        "word": "学校",
+        "count": 1
+      },
+      {
+        "word": "职业",
+        "count": 1
+      },
+      {
+        "word": "课能",
+        "count": 1
+      },
+      {
+        "word": "作品集",
+        "count": 1
+      },
+      {
+        "word": "同学",
+        "count": 1
+      },
+      {
+        "word": "机构",
+        "count": 1
+      },
+      {
+        "word": "上学",
+        "count": 1
+      },
+      {
+        "word": "线下",
+        "count": 1
+      },
+      {
+        "word": "校区",
+        "count": 1
+      },
+      {
+        "word": "学员",
+        "count": 1
+      },
+      {
+        "word": "美术课",
+        "count": 1
+      },
+      {
+        "word": "口才",
+        "count": 1
       }
     ],
     "stats": {
       "raw_count": 10,
       "valid_count": 10,
-      "total_words": 145,
-      "vocab_size": 40,
-      "coherence": 0.43
+      "total_words": 43,
+      "unique_words": 39,
+      "vocab_size": 39,
+      "coherence": 0.5884,
+      "k": 3,
+      "passes": 15,
+      "iterations": 100
     },
     "painMap": [
       {
@@ -295,7 +338,7 @@
           "就业案例",
           "合作企业"
         ],
-        "linkedTopicId": 1,
+        "linkedTopicId": 2,
         "type": "痛点",
         "scenarioId": "s1"
       },
@@ -325,7 +368,15 @@
         "type": "痒点",
         "scenarioId": "s2"
       }
-    ]
+    ],
+    "corpusComposition": {
+      "real": 10,
+      "simulated": 0,
+      "total": 10
+    },
+    "_simulated": false,
+    "ldaEngine": "pos-v1",
+    "ldaStale": false
   },
   "candidates": [
     {

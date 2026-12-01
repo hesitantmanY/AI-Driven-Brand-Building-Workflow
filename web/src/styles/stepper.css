@@ -1,0 +1,48 @@
+/* M2a — 「本步流程」left rail.
+   W1 keeps the legacy form; the rail is Vue. The wide shell applies only when
+   the active step actually has a rail, so W2–W5 legacy layouts stay at 1180. */
+
+.step-main {
+  min-width: 0;
+}
+
+.stepper-rail {
+  align-self: start;
+}
+
+@media (max-width: 1499px) {
+  .step-with-rail {
+    display: block;
+  }
+
+  .stepper-rail {
+    width: min(400px, 100%);
+    margin: 0 0 28px;
+  }
+}
+
+@media (min-width: 1500px) {
+  #workArea:has(.step.active .step-with-rail) {
+    max-width: 1680px;
+  }
+
+  #workArea:has(.step.active .step-with-rail) .workshop.active {
+    max-width: 1600px;
+  }
+
+  #workArea:has(.step.active .step-with-rail) #subtabsBar {
+    max-width: 1600px;
+  }
+
+  .step-with-rail {
+    display: grid;
+    grid-template-columns: minmax(0, clamp(280px, 24vw, 400px)) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .stepper-rail {
+    position: sticky;
+    top: var(--stepper-top, 320px);
+  }
+}

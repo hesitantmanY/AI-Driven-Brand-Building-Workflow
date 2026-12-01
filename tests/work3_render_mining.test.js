@@ -108,13 +108,16 @@ function freshState(){
     work3: W3.defaultData()
   };
 }
-function renderMining(st){
+function renderMiningPlate(st){
   sandbox.state = st;
   const sec = sandbox.el('section');
   const plate = sandbox.el('div',{class:'plate'});
   sec.querySelector = () => plate;
   W3.render.mining(sec);
-  return collectText(plate);
+  return plate;
+}
+function renderMining(st){
+  return collectText(renderMiningPlate(st));
 }
 function findNode(n, pred){
   if(pred(n)) return n;
@@ -128,11 +131,53 @@ function findNode(n, pred){
 // ---- 零/低真实语料：提示 + 生成按钮 ----
 {
   const st = freshState();
-  const txt = renderMining(st);
+  const plate = renderMiningPlate(st);
+  const txt = collectText(plate);
   ok('render: 实际纳入 <3 时显示补足提示', txt.includes('共 0 条，不足 3 条'));
   ok('render: 显示生成模拟语料按钮', txt.includes('生成模拟语料（基于画像）'));
   ok('render: 负面反馈勾选框默认显示', txt.includes('语料包含负面反馈/抱怨'));
   ok('render: 无语料时不显示模拟语料卡', !txt.includes('模拟语料（画像生成'));
+  ok('render: 保留只读语料构成摘要', txt.includes('语料构成 · 本地真实 0 条'));
+  ok('render: 不再渲染本地语料输入模块',
+    !txt.includes('添加到语料') && !txt.includes('导入 Excel/CSV') && !txt.includes('清空本地真实语料') && !txt.includes('语料输入'));
+  const simBtn = findNode(plate, n => n.tagName === 'BUTTON' && collectText(n).includes('生成模拟语料'));
+  ok('render: 模拟语料按钮 opt-in 三球 loader',
+    !!simBtn && simBtn.attrs['data-bounce-loader'] === 'true' && simBtn.className.includes('w3-sim-btn'));
+
+  // 新建痛点：表格内的空输入要有占位与软输入表格类，避免无边框透明格子。
+  st.work3.mining.painMap = [{ id:'tmp', pain:'', evidence:'', frequency:'中', linkedNeeds:[], type:'痛点', scenarioId:'' }];
+  const painPlate = renderMiningPlate(st);
+  const painInput = findNode(painPlate, n => n.tagName === 'INPUT' && n.attrs.placeholder && n.attrs.placeholder.includes('痛点 / 痒点'));
+  const evidenceInput = findNode(painPlate, n => n.tagName === 'TEXTAREA' && n.attrs.placeholder && n.attrs.placeholder.includes('证据'));
+  const painTable = findNode(painPlate, n => n.tagName === 'TABLE' && String(n.className).includes('w3-pain-table'));
+  ok('render: 新建痛点的输入有占位与软输入表格类', !!painInput && !!evidenceInput && !!painTable);
+
+  // 旧分词结果（无 engine 标记）在非 demo 下清空并提示重新建模。
+  {
+    const oldState = freshState();
+    oldState.meta = { isDemo:false, demoCase:null };
+    const mining = oldState.work3.mining;
+    mining.stats = { raw_count:3, valid_count:3, total_words:10, vocab_size:5, coherence:0.2 };
+    mining.topics = [{ id:0, label:'旧主题', share:100, keywords:[], representative_docs:[] }];
+    mining.wordFreqTop = [{ word:'又', count:3 }];
+    const oldTxt = renderMining(oldState);
+    ok('render: 旧引擎结果被清空并提示重新建模',
+      oldTxt.includes('旧建模结果已按新分词口径清空') && !mining.stats && mining.topics.length === 0);
+  }
+
+  // 离线模拟 LDA 不展示词频（LLM 编的计数不可信）。
+  {
+    const simState = freshState();
+    const mining = simState.work3.mining;
+    mining._simulated = true;
+    mining.ldaEngine = 'llm-v1';
+    mining.stats = { raw_count:3, valid_count:3, total_words:10, vocab_size:5, coherence:0.2 };
+    mining.topics = [{ id:0, label:'模拟主题', share:100, keywords:[], representative_docs:[] }];
+    mining.wordFreqTop = [{ word:'温控器', count:3 }];
+    const simTxt = renderMining(simState);
+    ok('render: 离线模拟隐藏高频词榜并给出说明',
+      !simTxt.includes('Top 25 高频名词') && simTxt.includes('离线模拟建模不提供词频统计'));
+  }
 }
 
 // ---- 有模拟语料：构成显示 + 卡片 + 勾选框 + 清空 ----
@@ -148,6 +193,27 @@ function findNode(n, pred){
   ok('render: 包含清空按钮', txt.includes('清空'));
 }
 
+// ---- 代表性文档：supplied chevron toggle ----
+{
+  const st = freshState();
+  const mining = st.work3.mining;
+  mining._simulated = true;
+  mining.ldaEngine = 'llm-v1';
+  mining.stats = { raw_count:1, valid_count:1, total_words:6, vocab_size:3, coherence:0.2 };
+  mining.topics = [{ id:0, label:'主题A', share:100, keywords:[], representative_docs:['原文A','原文B'] }];
+  const plate = renderMiningPlate(st);
+  const toggle = findNode(plate, n => n.className && String(n.className).includes('w3-docs-toggle'));
+  const checkbox = toggle ? findNode(toggle, n => n.tagName === 'INPUT' && n.attrs.type === 'checkbox') : null;
+  const right = findNode(plate, n => n.className && String(n.className).includes('chevron-right'));
+  const down = findNode(plate, n => n.className && String(n.className).includes('chevron-down'));
+  const body = findNode(plate, n => n.className && String(n.className).includes('w3-docs-body'));
+  ok('render: 代表性文档使用 chevron toggle 模板',
+    !!toggle && !!checkbox && !!right && !!down && !!body);
+  checkbox.checked = true;
+  (checkbox._listeners.change || []).forEach(fn => fn({}));
+  ok('render: 勾选后代表性文档展开', body.hidden === false);
+}
+
 // ---- LDA 结果区 badge（模拟建模 + 含模拟语料） ----
 {
   const st = freshState();
@@ -157,6 +223,7 @@ function findNode(n, pred){
   st.work3.mining.wordFreqTop = [];
   st.work3.mining.topics = [{ id:0, label:'主题A', share:100, keywords:[{word:'x',weight:0.1}], representative_docs:[] }];
   st.work3.mining._simulated = true;
+  st.work3.mining.ldaEngine = 'llm-v1';
   st.work3.mining.corpusComposition = { real:3, simulated:3, total:6 };
   const txt = renderMining(st);
   ok('render: LDA 结果区显示「模拟建模（LLM）」', txt.includes('模拟建模（LLM）'));
@@ -310,6 +377,9 @@ function findNode(n, pred){
   const sec=sandbox.el('section');const plate=sandbox.el('div',{class:'plate'});sec.querySelector=()=>plate;
   W3.render.mining(sec);
   ok('pain: 已生成 → 按钮为「重新生成痛点地图」', collectText(plate).includes('重新生成痛点地图'));
+  const painBtn = findNode(plate, n => n.tagName === 'BUTTON' && collectText(n).includes('重新生成痛点地图'));
+  ok('pain: 按钮 opt-in 纸色 domino loader',
+    !!painBtn && painBtn.attrs['data-domino-loader'] === 'true' && painBtn.className.includes('w3-pain-btn'));
   // candidates
   st.work3.candidates=[{id:'c1',name:'卖点',pain:'',painId:'',description:'',evidence:'',source:'user',scenarioId:'',selected:false,desirabilityScores:{},extraDims:{}}];
   const sec2=sandbox.el('section');const plate2=sandbox.el('div',{class:'plate'});sec2.querySelector=()=>plate2;

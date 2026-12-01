@@ -54,6 +54,7 @@ W1.rerender=()=>{};W2.rerender=()=>{};W1.renderSmileCurve=()=>{};
 function fresh(){I.invalidateUndo();document.body.children.slice().forEach(n=>n.remove());document.body.innerHTML='';W1.personaDraft.mountPoint=null;answer=true;dirty=0;confirmations.length=0;sandbox.state={meta:{},work1:W1.defaultData(),work2:W2.defaultData(),work3:{scenarios:[]}};return sandbox.state;}
 function render(work,step){const plate=el('div',{class:'plate'});const sec={querySelector:()=>plate,querySelectorAll:()=>[],appendChild(){}};work.render[step](sec);return plate;}
 const buttons=(p,text)=>walk(p).filter(n=>n.tag==='button'&&n.textContent===text);
+const scenDel=(p)=>walk(p).filter(n=>n.tag==='button'&&String(n.attrs['aria-label']||'').startsWith('删除场景'))[0];
 const byType=(p,type)=>walk(p).filter(n=>n.tag==='button'&&String(n.attrs['aria-label']||'').startsWith('删除'+type));
 const click=async b=>{if(!b)throw new Error('Missing expected button');return b.handlers.click({currentTarget:b,target:b});};
 const undoIds=()=>walk(document.body).filter(n=>n.attrs['data-undo-id']!=null).map(n=>Number(n.attrs['data-undo-id']));
@@ -72,10 +73,10 @@ async function test(name,fn){try{await fn();}catch(e){ok(name,false,e.stack);}}
   });
   await test('W1 scene dependency confirmation',async()=>{
     const s=fresh();s.work1.personas=[{id:'p',name:'P1',values:[],channels:[]}];s.work1.scenarios=[{id:'sc',name:'送礼',personaIds:['p'],benefits:{},costs:{}}];s.work1.survey.responses=[{personaId:'p',answers:[]}];
-    let plate=render(W1,'personas');answer=false;const before=JSON.stringify(s);await click(buttons(plate,'删除场景')[0]);
+    let plate=render(W1,'personas');answer=false;const before=JSON.stringify(s);await click(scenDel(plate));
     ok('有关联场景取消不改数据',JSON.stringify(s)===before);
     ok('场景确认只说明真实关联且保留画像/答卷',/1.*画像/.test(confirmations[0]?.message||'')&&/保留/.test(confirmations[0]?.message||''),confirmations[0]?.message);
-    answer=true;await click(buttons(plate,'删除场景')[0]);
+    answer=true;await click(scenDel(plate));
     ok('场景确认后删除场景，保留画像和历史答卷',s.work1.scenarios.length===0&&s.work1.personas.length===1&&s.work1.survey.responses.length===1);
   });
   await test('W1 persona reference cleanup',async()=>{
@@ -121,12 +122,12 @@ async function test(name,fn){try{await fn();}catch(e){ok(name,false,e.stack);}}
   });
   await test('W1 rebuild and clear answers',async()=>{
     const s=fresh();s.work1.personas=[{id:'p',values:[],channels:[]}];s.work1.metrics.dimensions=[{id:'d',name:'维度',secondaries:[{id:'i',name:'测评',selfScore:8,actual:9}]}];
-    s.work1.survey.questions=[{id:'old',type:'likert',text:'旧指标题',sourceIndicatorId:'i',anchors:[]},{id:'manual',type:'likert',text:'保留手动题',sourceIndicatorId:null,anchors:[]}];
-    s.work1.survey.responses=[{personaId:'p',answers:[{questionId:'old',value:5},{questionId:'manual',value:2}]}];s.work1.survey._doneKeys=['p:0'];s.work1.survey.progress={done:1,total:1};s.work1.survey.status='done';s.work1.survey.error='旧错误';
-    s.work1.analysis.likertStats={old:{mean:5,n:1},manual:{mean:2,n:1}};s.work1.analysis.insights='旧洞察';
+    s.work1.survey.questions=[{id:'old',type:'likert',text:'旧指标题',sourceIndicatorId:'i',anchors:[]},{id:'manual',type:'likert',text:'保留手动题',sourceIndicatorId:null,anchors:[]},{id:'blank',type:'likert',text:'',sourceIndicatorId:null,anchors:[]}];
+    s.work1.survey.responses=[{personaId:'p',answers:[{questionId:'old',value:5},{questionId:'manual',value:2},{questionId:'blank',value:3}]}];s.work1.survey._doneKeys=['p:0'];s.work1.survey.progress={done:1,total:1};s.work1.survey.status='done';s.work1.survey.error='旧错误';
+    s.work1.analysis.likertStats={old:{mean:5,n:1},manual:{mean:2,n:1},blank:{mean:3,n:1}};s.work1.analysis.insights='旧洞察';
     await W1.rebuildQuestionsFromMetrics();
-    ok('重建确认说明旧/新/保留题数与答案影响',/1 道/.test(confirmations[0]?.message||'')&&/手动/.test(confirmations[0]?.message||'')&&/回答|答案/.test(confirmations[0]?.message||''),confirmations[0]?.message);
-    ok('重建清旧指标题答案/统计且保留手动题及答案',s.work1.survey.questions.some(q=>q.id==='manual')&&!s.work1.survey.questions.some(q=>q.id==='old')&&s.work1.survey.responses[0].answers.map(a=>a.questionId).join()==='manual'&&!s.work1.analysis.likertStats.old);
+    ok('重建确认说明旧/新/空白/保留题数与答案影响',/1 道/.test(confirmations[0]?.message||'')&&/手动/.test(confirmations[0]?.message||'')&&/空白/.test(confirmations[0]?.message||'')&&/回答|答案/.test(confirmations[0]?.message||''),confirmations[0]?.message);
+    ok('重建清旧指标题/空白手动题及其答案统计，保留有文本手动题',s.work1.survey.questions.some(q=>q.id==='manual')&&!s.work1.survey.questions.some(q=>q.id==='old')&&!s.work1.survey.questions.some(q=>q.id==='blank')&&s.work1.survey.responses[0].answers.map(a=>a.questionId).join()==='manual'&&!s.work1.analysis.likertStats.old&&!s.work1.analysis.likertStats.blank);
     ok('重建清完成断点、回填失效值',s.work1.survey._doneKeys.length===0&&s.work1.metrics.dimensions[0].secondaries[0].actual==null);
     s.work1.survey.error='旧错误';s.work1.survey.progress={done:1,total:1};const plate=render(W1,'survey');await click(buttons(plate,'清空回答')[0]);
     ok('清空回答确认报准确数量及派生范围',/1 份/.test(confirmations.at(-1)?.message||'')&&/统计/.test(confirmations.at(-1)?.message||'')&&/实测/.test(confirmations.at(-1)?.message||''));

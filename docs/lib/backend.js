@@ -14,11 +14,13 @@
     // state may be null during early init (health check runs before state load).
     base(){
       const st = (typeof window!=='undefined' && window.state) || (typeof state!=='undefined' ? state : null);
-      if(st && st.settings && st.settings.api && st.settings.api.backendUrl){
-        return st.settings.api.backendUrl;
-      }
-      if(typeof DEFAULT_SETTINGS!=='undefined' && DEFAULT_SETTINGS.backendUrl) return DEFAULT_SETTINGS.backendUrl;
-      return 'http://localhost:8765';
+      const fallback = typeof runtimeBackendFallback==='function'
+        ? runtimeBackendFallback()
+        : ((typeof location!=='undefined' && location.origin) ||
+          (typeof DEFAULT_SETTINGS!=='undefined' && DEFAULT_SETTINGS.backendUrl) || 'http://localhost:8765');
+      const configured = st && st.settings && st.settings.api && st.settings.api.backendUrl;
+      if(typeof parseBackendUrl==='function') return normalizeBackendUrl(configured || fallback);
+      return configured || fallback;
     },
     async health(){
       try{

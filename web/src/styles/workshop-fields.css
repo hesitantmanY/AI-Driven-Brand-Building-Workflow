@@ -1,0 +1,22 @@
+/* Workshops 2–4 — apply the soft input template to form fields.
+   Table cells keep their dense table inputs; only .field controls are boxed.
+   Checkboxes/radios/ranges keep their native shape. */
+
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:is(#steps2, #steps3, #steps4) .field textarea {
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 9px 12px;
+  background: var(--color-paper-2);
+  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover,
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+:is(#steps2, #steps3, #steps4) .field textarea:hover,
+:is(#steps2, #steps3, #steps4) .field textarea:focus {
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background: var(--color-paper);
+  outline: none;
+}

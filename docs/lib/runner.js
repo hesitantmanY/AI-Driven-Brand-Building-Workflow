@@ -22,6 +22,27 @@
     if(text!=null) button.textContent=text;
   }
 
+  function w5HamsterMarkup(){
+    return el('span',{class:'wheel-and-hamster',role:'img','aria-label':'Orange and tan hamster running in a metal wheel'},
+      el('span',{class:'wheel'}),
+      el('span',{class:'hamster'},
+        el('span',{class:'hamster__body'},
+          el('span',{class:'hamster__head'},
+            el('span',{class:'hamster__ear'}),
+            el('span',{class:'hamster__eye'}),
+            el('span',{class:'hamster__nose'})
+          ),
+          el('span',{class:'hamster__limb hamster__limb--fr'}),
+          el('span',{class:'hamster__limb hamster__limb--fl'}),
+          el('span',{class:'hamster__limb hamster__limb--br'}),
+          el('span',{class:'hamster__limb hamster__limb--bl'}),
+          el('span',{class:'hamster__tail'})
+        )
+      ),
+      el('span',{class:'spoke'})
+    );
+  }
+
   const Runner = {
     current: null,
     // Returns a task handle, or null if another task is running.
@@ -51,27 +72,7 @@
           onclick:()=>this.abort()},'×');
         const inlineProgress = button.classList.contains('ai-draft-btn') || button.classList.contains('primary');
         if(inlineProgress){
-          button.classList.add('running');
-          button.innerHTML='';
-          const time=el('span',{class:'ai-draft-state-time'},'已用 0s');
-          task._timeEl=time;
-          const abSpan=el('span',{class:'abort-inline',role:'button',tabindex:0,title:'中止 AI 任务：'+label,'aria-label':'中止 AI 任务：'+label,
-            onclick:e=>{ e.stopPropagation(); this.abort(); },
-            onkeydown:e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); this.abort(); } }},'中止');
-          task._inlineAbort=abSpan;
-          const title=el('span',{class:'ai-draft-title'},'生成中 · '+label+'…');
-          task._titleEl=title;
-          button.appendChild(el('span',{class:'ai-draft-row'},
-            title,
-            el('span',{class:'ai-draft-right'}, time, abSpan)
-          ));
-          button.appendChild(el('span',{class:'ai-draft-progress'},
-            el('span',{class:'ai-draft-progress-fill indeterminate'})));
-          task._elapsed=0;
-          task._tick=setInterval(()=>{
-            task._elapsed++;
-            if(task._timeEl) task._timeEl.textContent='已用 '+task._elapsed+'s';
-          },1000);
+          this._paintInlineProgress(task);
         }else{
           button.insertAdjacentElement('afterend', ab);
           task._abortBtn=ab;
@@ -82,22 +83,7 @@
           ab.insertAdjacentElement('afterend', bar);
           task._bar=bar;
           if(!pausable) button.disabled=true;
-        }
-        // 任务期间独占按钮：调用方的启动监听器（el 的 on* 也走
-        // addEventListener）注册得更早，同元素拦截器排序在它之后、无法阻止，
-        // 所以挂在父节点的捕获阶段——拦住业务启动器，点内嵌「中止」放行。
-        const host=button.parentNode;
-        if(host){
-          const guard=(e)=>{
-            if(!button.contains(e.target)) return;
-            if(task._inlineAbort && task._inlineAbort.contains(e.target)) return;
-            e.preventDefault(); e.stopPropagation();
-            if(typeof e.stopImmediatePropagation==='function') e.stopImmediatePropagation();
-            if(task.pausable && !task.aborted) this.togglePause();
-            else if(!task.aborted) this.abort();
-          };
-          host.addEventListener('click', guard, true);
-          task._guardHost=host; task._guard=guard;
+          this._installGuard(task);
         }
       }
       this.current=task;
@@ -105,10 +91,186 @@
       this.observeTaskDOM();
       return task;
     },
+    /* Paint the running UI onto the task's button (inline-progress buttons).
+       Extracted so attachButton() can repaint after a step remount. */
+    _paintInlineProgress(t){
+      const button=t.button; if(!button) return;
+      if(t._tick){ clearInterval(t._tick); t._tick=null; }
+      button.classList.add('running');
+      button.classList.remove('w5-polish-complete','w5-polish-aborted','w5-polish-failed');
+      button.classList.toggle('paused', !!t.paused);
+      if(button.dataset?.hamsterLoader === 'true'){
+        this._paintW5PolishProgress(t);
+        return;
+      }
+      button.innerHTML='';
+      t._elapsed=t._elapsed||0;
+      const time=el('span',{class:'ai-draft-state-time'},'已用 '+t._elapsed+'s');
+      t._timeEl=time;
+      const abSpan=el('span',{class:'abort-inline',role:'button',tabindex:0,title:'中止 AI 任务：'+t.label,'aria-label':'中止 AI 任务：'+t.label,
+        onclick:e=>{ e.stopPropagation(); this.abort(); },
+        onkeydown:e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); this.abort(); } }},'中止');
+      t._inlineAbort=abSpan;
+      const title=el('span',{class:'ai-draft-title'},'生成中 · '+t.label+'…');
+      t._titleEl=title;
+      // Opt-in loaders: data-cup-loader="true" (W1 environment AI draft),
+      // data-cradle-loader="true" (W1 survey run), data-domino-loader="true"
+      // (W1 analysis insights), data-square-loader="true" (W1 values),
+      // data-bounce-loader="true" (W1 recommendations) and
+      // data-w2-loader="true" (W2 2.1 framework pipeline) swap the thin bar.
+      const useCup = button.dataset?.cupLoader === 'true';
+      const useCradle = button.dataset?.cradleLoader === 'true';
+      const useDomino = button.dataset?.dominoLoader === 'true';
+      const useSquare = button.dataset?.squareLoader === 'true';
+      const useBounce = button.dataset?.bounceLoader === 'true';
+      const useW2 = button.dataset?.w2Loader === 'true';
+      const cup = useCup ? el('span',{class:'ai-cup-slot','aria-hidden':'true'},
+        el('span',{class:'ai-cup-stage'},
+          el('span',{class:'ai-cup'},
+            el('span',{class:'ai-cup-handle'}),
+            el('span',{class:'ai-cup-smoke one'}),
+            el('span',{class:'ai-cup-smoke two'}),
+            el('span',{class:'ai-cup-smoke three'})
+          )
+        )
+      ) : null;
+      const cradle = useCradle ? el('span',{class:'newtons-cradle','aria-hidden':'true'},
+        el('span',{class:'newtons-cradle__dot'}),
+        el('span',{class:'newtons-cradle__dot'}),
+        el('span',{class:'newtons-cradle__dot'}),
+        el('span',{class:'newtons-cradle__dot'})
+      ) : null;
+      const domino = useDomino ? el('span',{class:'dominos-spinner','aria-hidden':'true'},
+        el('span'), el('span'), el('span'), el('span'),
+        el('span'), el('span'), el('span'), el('span')
+      ) : null;
+      const square = useSquare ? el('span',{class:'loadingspinner','aria-hidden':'true'},
+        el('span',{class:'sq1'}), el('span',{class:'sq2'}), el('span',{class:'sq3'}),
+        el('span',{class:'sq4'}), el('span',{class:'sq5'})
+      ) : null;
+      const bounce = useBounce ? el('span',{class:'bounce-loader','aria-hidden':'true'},
+        el('span',{class:'bounce-circle'}), el('span',{class:'bounce-circle'}), el('span',{class:'bounce-circle'}),
+        el('span',{class:'bounce-shadow'}), el('span',{class:'bounce-shadow'}), el('span',{class:'bounce-shadow'})
+      ) : null;
+      const w2loader = useW2 ? el('span',{class:'w2-loader','aria-hidden':'true'}) : null;
+      // Keep the legacy row shape for every other AI button; only the loader
+      // variants wrap the title in .ai-draft-left.
+      button.appendChild(el('span',{class:'ai-draft-row'},
+        ...(useCup
+          ? [el('span',{class:'ai-draft-left'}, cup, title)]
+          : useCradle
+            ? [el('span',{class:'ai-draft-left ai-draft-left--loader'}, cradle, title)]
+            : useDomino
+              ? [el('span',{class:'ai-draft-left ai-draft-left--loader'}, domino, title)]
+              : useSquare
+                ? [el('span',{class:'ai-draft-left ai-draft-left--loader'}, square, title)]
+                : useBounce
+                  ? [el('span',{class:'ai-draft-left ai-draft-left--loader'}, bounce, title)]
+                : useW2
+                  ? [el('span',{class:'ai-draft-left ai-draft-left--loader'}, w2loader, title)]
+                  : [title]),
+        el('span',{class:'ai-draft-right'}, time, abSpan)
+      ));
+      if(!useCup && !useCradle && !useDomino && !useSquare && !useBounce && !useW2){
+        button.appendChild(el('span',{class:'ai-draft-progress'},
+          el('span',{class:'ai-draft-progress-fill indeterminate'})));
+      }
+      t._tick=setInterval(()=>{
+        t._elapsed++;
+        if(t._timeEl) t._timeEl.textContent='已用 '+t._elapsed+'s';
+      },1000);
+      this._installGuard(t);
+    },
+    _paintW5PolishProgress(t){
+      const button=t.button; if(!button)return;
+      button.classList.add('w5-polish-running');
+      button.setAttribute('aria-busy','true');
+      button.innerHTML='';
+      t._elapsed=t._elapsed||0;
+      const title=el('span',{class:'ai-draft-title'},t.paused?'已暂停 · '+t.label:'正在润色 · '+t.label);
+      const unit=el('span',{class:'w5-polish-chapter'},t.unit||(t.total?t.done+'/'+t.total:'处理中'));
+      const time=el('span',{class:'ai-draft-state-time'},'已用 '+t._elapsed+'s');
+      const pause=t.pausable?el('span',{class:'w5-polish-pause',role:'button',tabindex:'0',
+        'aria-label':t.paused?'继续 AI 润色：'+t.label:'暂停 AI 润色：'+t.label,
+        onclick:e=>{e.preventDefault();e.stopPropagation();if(!t.aborted)this.togglePause();},
+        onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!t.aborted)this.togglePause();}}
+      },t.paused?'继续':'暂停'):null;
+      const abortSpan=el('span',{class:'abort-inline',role:'button',tabindex:'0',title:'中止 AI 任务：'+t.label,'aria-label':'中止 AI 任务：'+t.label,
+        onclick:e=>{e.stopPropagation();this.abort();},
+        onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();this.abort();}}
+      },'中止');
+      const progress=t.total>0?el('span',{class:'w5-polish-progress','aria-hidden':'true'},
+        el('span',{class:'w5-polish-progress-fill',style:{width:Math.round(100*Math.min(1,t.done/t.total))+'%'}})
+      ):null;
+      const right=el('span',{class:'w5-polish-right'},time,pause,abortSpan);
+      button.appendChild(el('span',{class:'w5-polish-task'},
+        el('span',{class:'w5-polish-main'},
+          el('span',{class:'w5-hamster-slot'},w5HamsterMarkup()),
+          el('span',{class:'w5-polish-copy'},title,unit)
+        ),
+        right,
+        progress
+      ));
+      t._titleEl=title;t._unitEl=unit;t._timeEl=time;t._inlinePause=pause;t._inlineAbort=abortSpan;
+      t._progressFill=progress?.querySelector?.('.w5-polish-progress-fill')||null;
+      t._tick=setInterval(()=>{t._elapsed++;if(t._timeEl)t._timeEl.textContent='已用 '+t._elapsed+'s';},1000);
+      this._installGuard(t);
+    },
+    /* 任务期间独占按钮：调用方的启动监听器注册得更早，挂在父节点捕获阶段
+       拦住业务启动器，点内嵌「中止」放行。 */
+    _installGuard(t){
+      const button=t.button; if(!button) return;
+      if(t._guard){ t._guardHost.removeEventListener('click', t._guard, true); t._guardHost=t._guard=null; }
+      const host=button.parentNode;
+      if(!host) return;
+      const guard=(e)=>{
+        if(!button.contains(e.target)) return;
+        if(t._inlineAbort && t._inlineAbort.contains(e.target)) return;
+        if(button.dataset?.hamsterLoader==='true'){
+          if(t._inlinePause && t._inlinePause.contains(e.target)) return;
+          e.preventDefault(); e.stopPropagation();
+          if(typeof e.stopImmediatePropagation==='function') e.stopImmediatePropagation();
+          return;
+        }
+        e.preventDefault(); e.stopPropagation();
+        if(typeof e.stopImmediatePropagation==='function') e.stopImmediatePropagation();
+        if(t.pausable && !t.aborted) this.togglePause();
+        else if(!t.aborted) this.abort();
+      };
+      host.addEventListener('click', guard, true);
+      t._guardHost=host; t._guard=guard;
+    },
+    /* A step remount during a task leaves task.button detached; rebind the live
+       task to the freshly rendered button and repaint the running UI. */
+    attachButton(button){
+      const t=this.current;
+      if(!t || t._finished || !button) return false;
+      const inline = button.classList.contains('ai-draft-btn') || button.classList.contains('primary');
+      if(!inline) return false;
+      if(t.button===button){
+        this._paintInlineProgress(t);
+        this.renderUI();
+        return true;
+      }
+      t.button=button;
+      button.setAttribute?.('data-ai-task','true');
+      t._origText=button.textContent;
+      t._origHTML=button.innerHTML;
+      this._paintInlineProgress(t);
+      this.renderUI();
+      this.observeTaskDOM();
+      return true;
+    },
     togglePause(){
       const t=this.current; if(!t||!t.pausable||t.aborted) return;
       // 暂停后唯一出口是中止；后续普通生成通过已完成单元补缺。
       if(t.paused){
+        if(t.button?.dataset?.hamsterLoader==='true'){
+          t.paused=false;t.status='running';
+          if(t.onResume){try{t.onResume();}catch{}}
+          this.renderUI();
+          return;
+        }
         this.abort();return;
       }else{
         t.paused=true; t.status='paused';
@@ -134,15 +296,47 @@
     },
     tick(n=1){ const t=this.current; if(t){ t.done+=n; this.renderUI(); } },
     setTotal(n){ const t=this.current; if(t){ t.total=n; this.renderUI(); } },
+    setUnit(text){ const t=this.current; if(t){ t.unit=text||''; this.renderUI(); } },
     signal(){ return this.current ? this.current.controller.signal : undefined; },
-    finish(){
+    finish(options={}){
       const t=this.current; if(!t) return;
+      if(t._finishing)return t._finishPromise;
+      if(t._tick){clearInterval(t._tick);t._tick=null;}
+      const outcome=t.aborted?'aborted':(options.outcome||'success');
+      const delay=Math.max(0,Number(options.delay)||0);
+      if(delay>0 && t.button?.dataset?.hamsterLoader==='true'){
+        t._finishing=true;
+        if(this._domObserver){this._domObserver.disconnect();this._domObserver=null;}
+        this._paintW5Terminal(t,outcome);
+        t._finishPromise=new Promise(resolve=>{
+          setTimeout(()=>{this._finalizeFinish(t);resolve();},delay);
+        });
+        return t._finishPromise;
+      }
+      this._finalizeFinish(t);
+      return Promise.resolve();
+    },
+    _paintW5Terminal(t,outcome){
+      const button=t.button;if(!button)return;
+      button.classList.remove('running','paused','w5-polish-running','w5-polish-complete','w5-polish-aborted','w5-polish-failed');
+      button.classList.add(
+        outcome==='aborted'?'w5-polish-aborted':
+        outcome==='failed'?'w5-polish-failed':'w5-polish-complete'
+      );
+      button.innerHTML='';
+      const copy=outcome==='aborted'?'已中止 · '+t.label:
+        outcome==='failed'?'润色失败 · '+t.label:'已完成 · '+t.label;
+      button.appendChild(el('span',{class:'w5-polish-terminal',role:'status','aria-live':'polite'},copy));
+    },
+    _finalizeFinish(t){
       if(this._domObserver){this._domObserver.disconnect();this._domObserver=null;}
       t._finished=true;
       if(t._tick){ clearInterval(t._tick); t._tick=null; }
       if(t.button){
         restoreButton(t.button, t._origText);
-        if(t._origHTML!=null){ t.button.innerHTML=t._origHTML; t.button.classList.remove('running','paused'); }
+        if(t._origHTML!=null){ t.button.innerHTML=t._origHTML; }
+        t.button.classList.remove('running','paused','w5-polish-running','w5-polish-complete','w5-polish-aborted','w5-polish-failed');
+        t.button.removeAttribute?.('aria-busy');
         if(t._guard){ t._guardHost.removeEventListener('click', t._guard, true); t._guard=t._guardHost=null; }
       }
       if(t._abortBtn){ t._abortBtn.remove(); t._abortBtn=null; }
@@ -153,7 +347,7 @@
     isAiButton(button){
       if(button.getAttribute?.('data-ai-task')==='true' || button.classList?.contains('ai-draft-btn'))return true;
       const label=String(button.textContent||'').trim();
-      return /^(?:AI(?:\s|[\u4e00-\u9fff]|$)|重新(?:生成|推导)|用\s*AI|让\s*AI|一键生成|生成模拟语料|运行 LDA|(?:运行|补全|继续).*合成调研|(?:运行|补全|继续).*persona.*赋权)/.test(label);
+      return /^(?:AI(?:\s|[\u4e00-\u9fff]|$)|从\s*work1\s*推导|重新(?:生成|推导)|用\s*AI|让\s*AI|一键生成|生成模拟语料|运行 LDA|(?:运行|补全|继续).*合成调研|(?:运行|补全|继续).*persona.*赋权)/i.test(label);
     },
     buttonVisible(button){
       if(!button || button.isConnected===false)return false;
@@ -245,6 +439,23 @@
         }
       }
       if(!t || !t.button) return;
+      const hamster=t.button.dataset?.hamsterLoader==='true';
+      if(hamster){
+        if(t._titleEl){
+          t._titleEl.textContent=t.paused?'已暂停 · '+t.label:'正在润色 · '+t.label;
+        }
+        if(t._unitEl)t._unitEl.textContent=t.unit||(t.total?`${t.done}/${t.total}`:'处理中');
+        if(t._inlinePause){
+          t._inlinePause.textContent=t.paused?'继续':'暂停';
+          t._inlinePause.setAttribute('aria-label',(t.paused?'继续 AI 润色：':'暂停 AI 润色：')+t.label);
+        }
+        if(t._inlineAbort)t._inlineAbort.style.display=t.aborted?'none':'';
+        if(t._progressFill && t.total>0){
+          t._progressFill.style.width=Math.round(100*Math.min(1,t.done/t.total))+'%';
+        }
+        t.button.classList.toggle('paused',!!t.paused);
+        return;
+      }
       if(t._abortBtn)t._abortBtn.style.display=t.paused||t.aborted?'none':'';
       if(t._inlineAbort)t._inlineAbort.style.display=t.paused||t.aborted?'none':'';
       if(t.pausable){

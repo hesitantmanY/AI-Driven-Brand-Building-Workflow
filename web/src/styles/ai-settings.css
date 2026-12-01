@@ -1,0 +1,342 @@
+/* 消息设置（ai_context.js mountSettings）— soft / rounded refactor, 2026-11-29.
+   CSS-only override of the square legacy rules in
+   web/src/styles/legacy.css:1399-1407 (legacy.css is the hand-maintained
+   cascade source since the old single page was retired on 2026-11-29).
+   Markup, copy and behaviour stay in docs/lib/ai_context.js:
+     details.ai-settings > summary.ai-settings-summary + div.ai-settings-body
+   The custom blue checkbox lives in web/src/styles/ai-draft.css and is NOT
+   touched here (its flex basis keeps the 18px size despite the JS inline
+   width:auto). This file loads right after ai-draft.css in web/src/main.js.
+
+   Geometry note: the outer card deliberately has NO overflow:hidden — the
+   SelectMenu few-shot dropdown is absolutely positioned inside the card and
+   would be clipped. Rounded corners are applied per element instead
+   (summary top/closed, card border-radius itself). */
+
+/* ---------------------------------------------------------------- card --- */
+.ai-settings {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--space-xs) 0 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Panels mounted directly in .ai-box (a display:flex row) are flex items and
+   do not stretch on their own; let the card take the remaining width. */
+.ai-box > .ai-settings {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------- summary --- */
+.ai-settings > .ai-settings-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  /* Kill the native disclosure triangle (Chrome/Firefox + Safari). */
+  list-style: none;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.ai-settings > .ai-settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-settings > .ai-settings-summary::marker {
+  content: "";
+}
+
+/* Chevron: same border-drawn language as SelectMenu, no icon font. */
+.ai-settings > .ai-settings-summary::after {
+  content: "";
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-bottom: 2px;
+  border: solid var(--color-ink-2);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.ai-settings > .ai-settings-summary:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.ai-settings > .ai-settings-summary:hover::after {
+  border-color: var(--color-ink);
+}
+
+.ai-settings[open] > .ai-settings-summary {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-paper-2);
+}
+
+.ai-settings[open] > .ai-settings-summary::after {
+  border-color: var(--color-ink);
+  transform: rotate(225deg);
+}
+
+.ai-settings > .ai-settings-summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px; /* stays inside the card, no clipping needed */
+}
+
+/* ---------------------------------------------------------------- body --- */
+.ai-settings > .ai-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--color-paper);
+}
+
+/* Groups are separated by the 20px body gap + caption; never boxed again. */
+.ai-settings .ai-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Group captions: the only mono eyebrows in the panel (sentence case, not
+   uppercase — the legacy treatment is what read as "方正"). */
+.ai-settings .ai-settings-group > div.hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  color: var(--color-ink-2);
+  line-height: 1.4;
+}
+
+/* Degenerate "no sections registered" paragraph keeps body text styling. */
+.ai-settings .ai-settings-group > p.hint {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------- check rows --- */
+/* Keep display:flex — the native checkbox carries `style="width:auto"` from
+   JS, and only the flex basis (set in ai-draft.css) holds its 18px size.
+   No ::before/::after text: reset() matches on label.textContent. */
+.ai-settings .ai-settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 6px var(--space-2xs);
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+
+.ai-settings .ai-settings-check:hover {
+  background: var(--color-paper-2);
+}
+
+/* ------------------------------------------------------------- select --- */
+/* Native fallback (legacy page / click-time panels). When select-bridge.js
+   has swapped it, the select is display:none and only .select-menu-host is
+   visible; that component keeps its own scoped styles. */
+.ai-settings .ai-settings-group > select {
+  width: 100%;
+  margin: 0;
+  padding: 9px 34px 9px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: var(--color-paper-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%236b6b6b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+.ai-settings .ai-settings-group > select:hover,
+.ai-settings .ai-settings-group > select:focus {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft);
+  background-color: var(--color-paper);
+}
+
+.ai-settings .ai-settings-group > select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* SelectMenu host inserted by select-bridge.js next to the hidden select. */
+.ai-settings .select-menu-host {
+  width: 100%;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ preview --- */
+.ai-settings .ai-settings-preview {
+  margin: 0;
+  padding: var(--space-xs);
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  tab-size: 2;
+}
+
+/* The preview is built lazily on the first details open, so it is empty while
+   the panel is collapsed — but a collapsed <details> hides the body anyway,
+   and opening fills it synchronously, so no empty frame is ever visible.
+   (No :empty rule: el() appends an empty text node, which engines disagree
+   on matching, and a legitimately empty preview must stay visible.) */
+.ai-settings .ai-settings-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+
+/* -------------------------------------------------------- reset button --- */
+.ai-settings .ai-settings-body > button.ghost.small {
+  align-self: flex-start;
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+/* Drop the legacy 2px accent underline (button::after from the global sheet). */
+.ai-settings .ai-settings-body > button.ghost.small::after {
+  content: none;
+}
+
+.ai-settings .ai-settings-body > button.ghost.small:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.ai-settings .ai-settings-body > button.ghost.small:active {
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.ai-settings .ai-settings-body > button.ghost.small:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------- responsive --- */
+@media (max-width: 760px) {
+  .ai-settings > .ai-settings-summary {
+    padding: 12px 14px;
+  }
+
+  .ai-settings > .ai-settings-body {
+    padding: 12px 14px 16px;
+  }
+
+  .ai-settings .ai-settings-preview {
+    max-height: 200px;
+  }
+}
+
+/* Touch: enlarge the row hit target; the 18px box itself stays 18px. */
+@media (pointer: coarse) {
+  .ai-settings .ai-settings-check {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-settings > .ai-settings-summary,
+  .ai-settings > .ai-settings-summary::after,
+  .ai-settings .ai-settings-check,
+  .ai-settings .ai-settings-group > select,
+  .ai-settings .ai-settings-body > button.ghost.small {
+    transition: none;
+  }
+}

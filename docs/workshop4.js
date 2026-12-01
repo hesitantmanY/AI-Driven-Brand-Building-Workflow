@@ -30,6 +30,26 @@ Work4.isSeedStructure = function(s){
   try{ return JSON.stringify(s||[]) === JSON.stringify(Work4.SEED_STRUCTURE()); }catch(_){ return false; }
 };
 
+Work4.isScaffoldText = function(key, value){
+  const text=String(value==null?'':value).trim();
+  if(!text) return false;
+  if(key==='competitorPrices'){
+    if(!text.startsWith('【自动从 Work 1 竞品表预填，可编辑覆盖】\n')) return false;
+    const lines=text.split('\n').slice(1).filter(Boolean);
+    return lines.length>0 && lines.every(line=>/^-\s+.+：.+/.test(line));
+  }
+  if(key==='ppp'){
+    return /^【自动从 Work 2 · .+ 预填】\n请结合该市场可支配收入（PPP\/IMF 数据）、与母国市场的价差建议 1-2 句话谈。可点步首「AI 起草」生成。$/.test(text);
+  }
+  if(key==='pricingNumbers'){
+    return /^【自动从 Work 2 · .+ 预填】\n请结合该市场的吉庆数字、\.99\/\.95 习惯、是否含税、增值税惯例填 1-2 句话。可点步首「AI 起草」生成。$/.test(text);
+  }
+  if(key==='fxSensitivity'){
+    return /^【自动从 Work 2 · .+ 预填】\n请结合该市场本币稳定性、汇损风险、对冲策略填 1-2 句话。可点步首「AI 起草」生成。$/.test(text);
+  }
+  return false;
+};
+
 Work4.defaultData = () => ({
   _meta: {},
   route: {
@@ -37,7 +57,8 @@ Work4.defaultData = () => ({
     oemType:'',
     entryMode:'',
     light:[],
-    politicalPower:''
+    politicalPower:'',
+    politicalPowerAi:false
   },
   product: {
     name:'', description:'', coreDifferentiators:[],
@@ -221,6 +242,12 @@ Work4.parseStructured = function(rawText, schemaKey){
    ============================================================ */
 Work4.isGlobal  = () => !!state.work4 && state.work4.route.scope !== 'domestic';
 Work4.isService = () => !!state.work4 && ['service','hybrid'].includes(state.work4.product.businessType);
+Work4.AI_PROMPT_NEEDS = {
+  product: ['route', 'sbu', 'markets', 'positioning', 'differentiators'],
+  price: ['route', 'sbu', 'markets', 'positioning', 'differentiators', 'product', 'competitors'],
+  place: ['route', 'sbu', 'markets', 'positioning', 'differentiators', 'product', 'price'],
+  promotion: ['route', 'sbu', 'markets', 'positioning', 'differentiators', 'product', 'price', 'place']
+};
 
 // 每步字段规格（prompt 构建 + 解析清洗共用，一处维护）。
 // kind: tags=字符串数组 / text=字符串 / table=数组对象（复用 parseStructured schema）
@@ -282,40 +309,71 @@ Work4.fieldCurrent = function(pKey, spec){
   return String(v).trim() || '无';
 };
 
-// 每步上下文引用（上游决策 + 关键相邻字段；place 沿用旧 placeCtx 内容）
-Work4.stepContext = function(pKey){
+// 每步上下文引用（上游决策 + 路径/政企关系 + 关键相邻字段）
+Work4.stepContext = function(pKey, opts={}){
   const tiers = (typeof Work2!=='undefined'&&Work2.selectedTiers)?Work2.selectedTiers():{tier1:null};
   const vp = state.work3.proposition;
   const wid = state.work3.identity || {};
   const base = `业务"${state.work1.sbu.name||''}"，目标市场"${tiers.tier1?.name||'未选'}"，价值主张"${vp.chosenValueText||''}"，定位"${vp.positioningStatement||''}"，品牌人格 ${wid.mbti||vp.mbti||''}，Slogan"${wid.chosenSlogan||vp.chosenSlogan||''}"`;
+  const routeText = opts.includeRoute === false ? '' : Work4.summaryText('route');
+  const routeContext = routeText ? `。当前路径与政企关系：${routeText.replace(/\n/g,'；')}` : '';
   if(pKey === 'product'){
-    return base + `。产品：${state.work4.product.name} ${state.work4.product.description}，已有差异化：${(state.work4.product.coreDifferentiators||[]).join('、')||'无'}`;
+    return base + routeContext + `。产品：${state.work4.product.name} ${state.work4.product.description}，已有差异化：${(state.work4.product.coreDifferentiators||[]).join('、')||'无'}`;
   }
   if(pKey === 'price'){
-    return base + `。定价策略：${state.work4.price.strategy||'未选'}，已有档位：${JSON.stringify(state.work4.price.tiers||[])}，竞品：${state.work4.price.competitorPrices||'未提供'}`;
+    return base + routeContext + `。定价策略：${state.work4.price.strategy||'未选'}，已有档位：${JSON.stringify(state.work4.price.tiers||[])}，竞品：${state.work4.price.competitorPrices||'未提供'}`;
   }
   if(pKey === 'place'){
-    return `业务"${state.work1.sbu.name||''}"进入"${tiers.tier1?.name||''}"，产品 ${state.work4.product.name||''}（${state.work4.product.description||''}），价格档位：${JSON.stringify(state.work4.price.tiers||[])}，价值主张："${vp.chosenValueText||''}"，当前渠道结构：${JSON.stringify(state.work4.place.structure||[])}`;
+    return `业务"${state.work1.sbu.name||''}"进入"${tiers.tier1?.name||''}"，产品 ${state.work4.product.name||''}（${state.work4.product.description||''}），价格档位：${JSON.stringify(state.work4.price.tiers||[])}，价值主张："${vp.chosenValueText||''}"${routeContext}，当前渠道结构：${JSON.stringify(state.work4.place.structure||[])}`;
   }
   if(pKey === 'promotion'){
-    return base + `。渠道结构：${JSON.stringify(state.work4.place.structure||[])}，当前主题：${state.work4.promotion.theme||'未填'}`;
+    return base + routeContext + `。渠道结构：${JSON.stringify(state.work4.place.structure||[])}，当前主题：${state.work4.promotion.theme||'未填'}`;
   }
-  return base;
+  return base + routeContext;
 };
 
 // 组合提示词：正文（## 标题 + 散文）+ 末尾一个 JSON 对象（全部字段）
-Work4.buildStepPrompt = function(pKey){
+Work4.buildStepPrompt = function(pKey, opts={}){
   const expert = {product:'产品营销专家', price:'定价策略顾问', place:'渠道策略专家', promotion:'整合营销传播专家'}[pKey] || '营销顾问';
   const title = {product:'产品卖点', price:'定价建议', place:'渠道策略', promotion:'传播方案'}[pKey];
   const lines = Work4.stepSpecs(pKey)
     .map(s => `- ${s.name}（${s.key}）：${s.guide}。已有：${Work4.fieldCurrent(pKey, s)}`)
     .join('\n');
-  return `你是${expert}。${Work4.stepContext(pKey)}。
+  return `你是${expert}。${Work4.stepContext(pKey, opts)}。
 请给出${title}：先写叙事正文（每段 \`##\` 开头，散文/列表/Markdown 表格均可，供用户阅读），最后附一个 JSON 对象汇总全部字段建议（键名固定为下方括号内的小写 key；已有内容仅供参考，可被更优方案整体替换）：
 
 ${lines}
 
 只输出：正文若干段 + 末尾一个 \`\`\`json\`\`\` 块。JSON 键名严格用上述 key；tags 类为字符串数组、partners 类为 [{name, side}] 对象数组（side 只能填 线上 或 线下，无法判断就省略 side）、table 类为对象数组、text 类为字符串、crm 为对象、structure 为渠道结构数组。除末尾 JSON 块外不要输出其他代码块。`;
+};
+
+Work4.buildPoliticalPowerPrompt = function(opts={}){
+  const route = state.work4.route || {};
+  const env = state.work1.environment || {};
+  const entry = {
+    jv:'合资', acquisition:'并购', greenfield:'绿地自建'
+  }[route.entryMode] || route.entryMode || '未选择';
+  const directContext = opts.includeContext === false ? '' : [
+    Work4.stepContext('route'),
+    env.political ? `政治环境：${env.political}` : '',
+    env.industry ? `行业环境：${env.industry}` : ''
+  ].filter(Boolean).join('。');
+  return `${directContext ? directContext + '。' : ''}
+你是海外市场准入与政企关系顾问。当前进入模式是“${entry}”。请起草一份供用户继续核验和修改的“政企关系 / 准入许可 / 合规要点”，只输出纯文本，不使用 Markdown 标题或代码块。
+
+固定输出三段，每段 2-4 条，每条以“· ”开头：
+政府 / 监管沟通
+· 需要沟通的监管机构类型、行业协会或本地合作方，以及沟通目标
+准入许可 / 备案
+· 可能涉及的许可、认证、备案、资质或本地实体要求
+持续合规
+· 运营期需要持续关注的牌照续期、数据隐私、税务、用工、环保或广告合规事项
+
+硬性要求：
+1. 不得把未经确认的具体法规名称、机构名称、时限或费用写成事实。
+2. 没有可靠依据的具体信息必须标注“待官方核验”，并给出应向哪类官方渠道核验。
+3. 不要编造链接、法规条款或审批结论。
+4. 语言简洁、可执行，说明这是草案，不代替律师或当地专业机构意见。`;
 };
 
 // 提取末尾字段 JSON 对象（prompt 契约：最后一个能解析的对象块；无 fence 时整段裸 JSON 兜底）
@@ -477,6 +535,7 @@ Work4.renderStep = function(id){
   UI.mountMvo(sec, Work4, id);
 
   const fn=Work4.render[id]; if(fn) fn(sec);
+  const prv=typeof UI.stepPrevCta==='function'?UI.stepPrevCta(4,id):null; if(prv) sec.querySelector('.plate').appendChild(prv);
   const nxt=UI.stepNextCta(4,id); if(nxt) sec.querySelector('.plate').appendChild(nxt);
   const nw=UI.nextWorkCta(4,id); if(nw) sec.querySelector('.plate').appendChild(nw);
   UI.mountMark(sec, Work4);
@@ -577,6 +636,8 @@ Work4.contextSummary = function(){
     ['Slogan', wid.chosenSlogan||vp.chosenSlogan],
     ['品牌人格', wid.mbti||vp.mbti],
   ];
+  const route = Work4.summaryText('route');
+  if(route) items.push(['路径', route.replace(/\n/g,'；')]);
   return items.map(([k,v])=> `${k}=${v||'—'}`).join(' · ');
 };
 
@@ -641,6 +702,18 @@ Work4.runAiDraft = function(pKey, opts, btn){
     return false;
   }
   const container = document.createElement('div');
+  const needs={workId:'work4',sections:(Work4.AI_PROMPT_NEEDS[pKey]||['sbu']).slice()};
+  const autoConfigured=!!(typeof API.config==='function' && API.config().apiKey);
+  const useManual=!!(state.settings?.manualMode || !autoConfigured);
+  if(!useManual && typeof API._blockIfNoContext==='function'
+      && API._blockIfNoContext(btn?.parentElement||container, needs)) return false;
+  const buildPrompt=()=>{
+    const messages=[{role:'user', content:prompt}];
+    if(typeof AiContext!=='undefined' && typeof AiContext.tagMessages==='function'){
+      AiContext.tagMessages(messages, needs);
+    }
+    return messages;
+  };
   btn.disabled = true;
   btn.textContent = '生成中…';
   try{
@@ -649,7 +722,7 @@ Work4.runAiDraft = function(pKey, opts, btn){
       container,
       jsonMode: false,
       label: origLabel,
-      buildPrompt: () => [{role:'user', content: prompt}],
+      buildPrompt,
       onResult: (r, raw, source) => {
         const text = typeof r === 'string' ? r : (raw || (r && typeof r==='object' ? JSON.stringify(r,null,2) : ''));
         if(!text){
@@ -998,40 +1071,16 @@ Work4.render.price = function(sec){
     {key:'period',label:'时段',type:'text'}
   ], 'promotions');
 
-  // 修复 2026-08-30：竞品价格从 work1 environment.competitors 预填（用户可覆盖）
-  // 仅在首次进入且字段为空时预填 + 显示一次告知；用户编辑后不再覆盖
-  if(!p.competitorPrices){
-    const comps = (state.work1.environment && state.work1.environment.competitors) || [];
-    if(comps.length){
-      const lines = comps.slice(0,7).map(c => `- ${c.name||'匿名'}：${c.price||'（未填）'} ${c.position?'（'+c.position+'）':''}`.trim());
-      p.competitorPrices = '【自动从 Work 1 竞品表预填，可编辑覆盖】\n' + lines.join('\n');
-    }
-  }
   plate.appendChild(UI.field('竞品价格信息（粘贴）',
     el('textarea',{rows:4,placeholder:'目标竞品的价格 / 定价档位 / 促销价（自动从 Work 1 预填）',oninput:e=>{p.competitorPrices=e.target.value;autosave()}},p.competitorPrices||'')));
 
-  // 跨文化定价 3 块（修复 2026-08-30：每块加 AI 起草按钮 + 从 work2 tier1 预填）
+  // 跨文化定价 3 块。字段保持空白，避免脚手架进入 W5 正文。
   const xc=el('div',{class:'x-culture'});
   xc.appendChild(el('h4',{},'跨文化定价'));
-  // 从 work2 tier1 预填（首次进入且字段为空时）
-  const w2tiers = (typeof Work2!=='undefined'&&Work2.selectedTiers)?Work2.selectedTiers():{tier1:null};
-  const w2t1 = w2tiers.tier1;
-  // PPP 校准
-  if(!p.ppp && w2t1){
-    p.ppp = `【自动从 Work 2 · ${w2t1.name} 预填】\n请结合该市场可支配收入（PPP/IMF 数据）、与母国市场的价差建议 1-2 句话谈。可点步首「AI 起草」生成。`;
-  }
   xc.appendChild(UI.field('购买力 / PPP 校准',
     el('textarea',{rows:2,placeholder:'目标市场可支配收入、价格敏感度、与母国市场的价差',oninput:e=>{p.ppp=e.target.value;autosave()}},p.ppp||'')));
-  // 数字与尾数
-  if(!p.pricingNumbers && w2t1){
-    p.pricingNumbers = `【自动从 Work 2 · ${w2t1.name} 预填】\n请结合该市场的吉庆数字、.99/.95 习惯、是否含税、增值税惯例填 1-2 句话。可点步首「AI 起草」生成。`;
-  }
   xc.appendChild(UI.field('数字 / 尾数 / 税（吉庆数字、.99 习惯、关税增值税）',
     el('textarea',{rows:2,oninput:e=>{p.pricingNumbers=e.target.value;autosave()}},p.pricingNumbers||'')));
-  // 汇率敏感度
-  if(!p.fxSensitivity && w2t1){
-    p.fxSensitivity = `【自动从 Work 2 · ${w2t1.name} 预填】\n请结合该市场本币稳定性、汇损风险、对冲策略填 1-2 句话。可点步首「AI 起草」生成。`;
-  }
   xc.appendChild(UI.field('汇率敏感度 / 本币结算',
     el('textarea',{rows:2,oninput:e=>{p.fxSensitivity=e.target.value;autosave()}},p.fxSensitivity||'')));
   plate.appendChild(xc);
@@ -1299,10 +1348,10 @@ Work4.summaryText = function(key){
     p.tiers.length?`档位：\n${p.tiers.map(t=>`- ${t.name} ${t.price}${t.unit||''}${t.hero?' ★':''}（${[t.targetSegment||'',t.notes||''].filter(Boolean).join(' · ')}）`).join('\n')}`:'',
     p.channelPricing.length?`渠道差异化：\n${p.channelPricing.map(c=>`- ${c.channel}：${c.priceAdjustment}（${c.rationale||''}）`).join('\n')}`:'',
     p.promotions.length?`促销节奏：\n${p.promotions.map(x=>`- ${x.occasion}：${x.discount}（${x.period||''}）`).join('\n')}`:'',
-    p.ppp?`PPP 校准：${p.ppp}`:'',
-    p.pricingNumbers?`数字与尾数：${p.pricingNumbers}`:'',
-    p.fxSensitivity?`汇率敏感度：${p.fxSensitivity}`:'',
-    p.competitorPrices?`竞品价格信息：${p.competitorPrices}`:''
+    p.ppp && !Work4.isScaffoldText('ppp',p.ppp)?`PPP 校准：${p.ppp}`:'',
+    p.pricingNumbers && !Work4.isScaffoldText('pricingNumbers',p.pricingNumbers)?`数字与尾数：${p.pricingNumbers}`:'',
+    p.fxSensitivity && !Work4.isScaffoldText('fxSensitivity',p.fxSensitivity)?`汇率敏感度：${p.fxSensitivity}`:'',
+    p.competitorPrices && !Work4.isScaffoldText('competitorPrices',p.competitorPrices)?`竞品价格信息：${p.competitorPrices}`:''
   ].filter(Boolean).join('\n');
   if(key==='place') return [
     p.onlineSelf.length?`线上自营：${p.onlineSelf.join('、')}`:'',
@@ -1315,7 +1364,7 @@ Work4.summaryText = function(key){
     p.keyPartners.length?`关键伙伴：${p.keyPartners.map(x=>(x&&typeof x==='object'&&!Array.isArray(x)?x.name:x)).join('、')}`:'',
     p.localChannelRelations?`本地渠道关系：${p.localChannelRelations}`:'',
     p.channelIncentives?`渠道激励：${p.channelIncentives}`:'',
-    p.structure.length?`渠道结构：\n${p.structure.map(g=>`- ${g.name}: ${g.children.map(c=>c.name+' '+c.share+'%').join('、')}`).join('\n')}`:''
+    p.structure.length && !Work4.isSeedStructure(p.structure)?`渠道结构：\n${p.structure.map(g=>`- ${g.name}: ${g.children.map(c=>c.name+' '+c.share+'%').join('、')}`).join('\n')}`:''
   ].filter(Boolean).join('\n');
   if(key==='promotion') return [
     p.theme?`传播主题：${p.theme}`:'',
@@ -1557,6 +1606,7 @@ Work4.renderChannelTree=function(container, structure, partners){
     .map(p => (p && typeof p === 'object' && !Array.isArray(p)) ? p : { name: String(p || '').trim(), side: '' })
     .filter(p => p.name && p.side === side)
     .map(p => p.name);
+  const CHANNEL_COLORS = ['#2f6b6d','#3f6fa8','#8c5a3c','#5c7a4a','#8b4f6a','#59658f'];
   const ROW_H = 34, GROUP_X = 20, GROUP_W = 180, INNER_PAD = 12;
   const CONN_X = GROUP_X + GROUP_W + 18, ROW_X = CONN_X + 32, BAR_W = 230, TEXT_X = ROW_X + BAR_W + 8;
   const PARTNER_LINE_H = 17;
@@ -1586,6 +1636,7 @@ Work4.renderChannelTree=function(container, structure, partners){
   const W = 640, H = totalH;
   let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
   let y = 20;
+  let colorIndex = 0;
   meta.forEach(m => {
     const { grp, kids, pns, partnerBlocks, gh } = m;
     const gy = y + gh / 2;
@@ -1614,7 +1665,7 @@ Work4.renderChannelTree=function(container, structure, partners){
       const safeShare = Number.isFinite(share) ? Math.max(0, share) : 0;
       const barW = (safeShare / 100) * BAR_W;
       svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${BAR_W}" height="20" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>`;
-      svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${barW}" height="20" fill="var(--color-ink)"/>`;
+      svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${barW}" height="20" fill="${CHANNEL_COLORS[colorIndex++ % CHANNEL_COLORS.length]}"/>`;
       svg += `<text x="${TEXT_X}" y="${cy + 4}" font-family="JetBrains Mono" font-size="11" fill="var(--color-ink)">${esc(ch.name)} ${safeShare}%</text>`;
     });
     y += gh + 8;
@@ -1626,11 +1677,12 @@ Work4.renderChannelTree=function(container, structure, partners){
 
 Work4.renderTreemap=function(container, structure){
   const W=640,H=220,PAD=3;
-  const COLORS=['#1a1a1a','#5a5a5a','#9a9a9a','#c8c8c8'];
+  const COLORS=['#2f6b6d','#3f6fa8','#8c5a3c','#5c7a4a','#8b4f6a','#59658f'];
   const total=(structure||[]).reduce((a,g)=>a+(g.children||[]).reduce((x,c)=>x+(Number(c.share)||0),0),0);
   if(!total) return;
   let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" style="margin-top:12px">`;
   let x=0;
+  let colorIndex=0;
   (structure||[]).forEach((grp,gi)=>{
     const gShare=(grp.children||[]).reduce((a,c)=>a+(Number(c.share)||0),0);
     const gw=gShare/total*W;
@@ -1642,10 +1694,10 @@ Work4.renderTreemap=function(container, structure){
       const sh=Number(ch.share)||0;
       const chH=gShare? sh/gShare*innerH : 0;
       if(chH>1){
-        svg+=`<rect x="${x+PAD}" y="${y+PAD}" width="${Math.max(0,gw-2*PAD)}" height="${chH-2*PAD}" fill="${COLORS[gi%COLORS.length]}" opacity="0.85"/>`;
+        const color=COLORS[colorIndex++ % COLORS.length];
+        svg+=`<rect x="${x+PAD}" y="${y+PAD}" width="${Math.max(0,gw-2*PAD)}" height="${chH-2*PAD}" fill="${color}"/>`;
         if(chH>22 && gw>90){
-          const dark = gi%2===0;
-          svg+=`<text x="${x+PAD+6}" y="${y+chH/2+4}" font-family="JetBrains Mono" font-size="10" fill="${dark?'var(--color-paper)':'var(--color-ink)'}">${esc(ch.name)} ${sh}%</text>`;
+          svg+=`<text x="${x+PAD+6}" y="${y+chH/2+4}" font-family="JetBrains Mono" font-size="10" fill="var(--color-paper)">${esc(ch.name)} ${sh}%</text>`;
         }
       }
       y+=chH;
@@ -1679,7 +1731,11 @@ Work4.migrateKeyPartners=function(w4){
       if(p && typeof p==='object' && !Array.isArray(p)){
         const name=String(p.name==null?'':p.name).trim();
         if(!name) return null;
-        return {name, side:(p.side==='线上'||p.side==='线下') ? p.side : ''};
+        return {
+          ...p,
+          name,
+          side:(p.side==='线上'||p.side==='线下') ? p.side : '',
+        };
       }
       const name=String(p==null?'':p).trim();
       return name ? {name, side:Work4.guessPartnerSide(name)} : null;
@@ -1708,5 +1764,19 @@ Work4.migrateSeedStructure = function(w4){
   }
   return false;
 };
+
+Work4.migrateClearScaffolds = function(w4){
+  const price = w4 && w4.price;
+  if(!price) return false;
+  let changed = false;
+  ['competitorPrices','ppp','pricingNumbers','fxSensitivity'].forEach(key=>{
+    if(Work4.isScaffoldText(key, price[key])){
+      price[key] = '';
+      changed = true;
+    }
+  });
+  return changed;
+};
+
 Work4.workKey = 'work4';
-Work4.migrations = [Work4.migrateSeedStructure, Work4.migrateKeyPartners];
+Work4.migrations = [Work4.migrateSeedStructure, Work4.migrateKeyPartners, Work4.migrateClearScaffolds];

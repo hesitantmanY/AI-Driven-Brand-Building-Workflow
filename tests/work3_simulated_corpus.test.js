@@ -175,6 +175,40 @@ function freshState(){
     ok('exportMd: 模拟建模时标注 LLM 模拟', W3.exportMd().includes('建模方式：LLM 模拟'));
   }
 
+  // ---- 模拟语料空上下文闸口：只拦自动模式，且不启动 Runner ----
+  {
+    const st = freshState();
+    st.settings = { manualMode:false, api:{ apiKey:'synthetic' } };
+    sandbox.state = st;
+    let blocked = null, starts = 0, calls = 0;
+    sandbox.API = {
+      config(){ return { apiKey:'synthetic' }; },
+      _blockIfNoContext(_container, needs){ blocked = needs; return true; },
+      async callJson(){ calls++; return { documents:['不应调用'] }; }
+    };
+    sandbox.Runner = { start(){ starts++; return null; }, finish(){} };
+    const result = await W3.generateSimulatedDocs(null, null, null);
+    ok('模拟语料：空上下文在 Runner/API 前拦截', result === false && starts === 0 && calls === 0);
+    ok('模拟语料：默认 needs 精确为四节',
+      blocked && blocked.workId === 'work3'
+      && blocked.sections.join(',') === 'sbu,personas,scenarios,valueFramework',
+      JSON.stringify(blocked));
+  }
+
+  {
+    const st = freshState();
+    st.settings = { manualMode:true, api:{ apiKey:'' } };
+    sandbox.state = st;
+    let manual = 0;
+    sandbox.API = {
+      config(){ return { apiKey:'' }; },
+      _blockIfNoContext(){ throw new Error('manual mode must not gate'); },
+      manualBox(){ manual++; }
+    };
+    await W3.generateSimulatedDocs(null, {}, null);
+    ok('模拟语料：手动模式不被空上下文拦截', manual === 1);
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

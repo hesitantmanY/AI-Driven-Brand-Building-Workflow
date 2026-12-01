@@ -166,13 +166,26 @@ function freshState(){
     sandbox.Work2.selectedTiers = () => st.work2.selectedTiers;
     st.work4.product.coreDifferentiators = ['安全'];
     st.work4.price.tiers = [{name:'标准版', price:149, unit:'GBP'}];
+    st.work4.route.politicalPower = '需记录准入许可与当地监管沟通渠道';
     const prompt = W4.buildStepPrompt('promotion');
     ok('prompt 含 专家角色', prompt.includes('整合营销传播专家'));
     ok('prompt 含 上下文（市场/主张）', prompt.includes('东南亚') && prompt.includes('让烹饪更轻松'));
+    ok('prompt 含政企关系 / 准入许可 / 合规要点', prompt.includes('需记录准入许可与当地监管沟通渠道'));
+    ok('外部上下文接管时可关闭内联路径', !W4.buildStepPrompt('promotion', { includeRoute:false }).includes('需记录准入许可与当地监管沟通渠道'));
     ok('prompt 含全部有效 key', ['theme','advertising','pr','salesPromotion','crm','contentStrategy','context','taboos','kolTiers','language'].every(k => prompt.includes('（' + k + '）')));
     ok('prompt 含字段 guide', prompt.includes('传播主题') && prompt.includes('键名 media/budgetShare/message/kpi'));
     ok('prompt 约定末尾一个 JSON 块', prompt.includes('末尾一个') && prompt.includes('json'));
     ok('prompt 无 emoji', !/[\u{1F300}-\u{1FAFF}☀-➿✦⚡✓↻▶★]/u.test(prompt));
+
+    const policyPrompt = W4.buildPoliticalPowerPrompt();
+    ok('政企关系 prompt 含固定三段',
+      policyPrompt.includes('政府 / 监管沟通')
+      && policyPrompt.includes('准入许可 / 备案')
+      && policyPrompt.includes('持续合规'));
+    ok('政企关系 prompt 要求法规信息待官方核验', policyPrompt.includes('待官方核验'));
+    ok('政企关系 prompt 禁止编造法规与链接',
+      policyPrompt.includes('不得把未经确认的具体法规名称')
+      && policyPrompt.includes('不要编造链接'));
   }
 
   // ---- 6. extractStepJsonObject：末尾对象优先 ----

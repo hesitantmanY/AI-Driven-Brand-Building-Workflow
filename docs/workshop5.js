@@ -7,8 +7,9 @@
    - SWOT/4C 进入即 AI 预生成（仅空时）；4P 摘要表（IEEE 风格）+ 预算横条图
    - 第 4 章：4.1 渠道路径 / 4.2 4P（4.2.1 摘要表、4.2.2 树图、4.2.3 媒介预算）
      / 4.3 4C / 4.4 反应机制（W1 指标 Δ 同步 + 块内 AI 起草，2026-09-07）
-   - CSS 由 global-brand-building.html <link> 引入，不再 JS 注入
-     （重复注入曾致无版本号缓存压住新样式，2026-09-01 根因修复）
+   - CSS 由 web/src/styles/workshop5-editorial.css 提供（Vue 外壳 import /
+     旧页 <link> 同源），不再 JS 注入（重复注入曾致无版本号缓存压住新样式，
+     2026-09-01 根因修复）
    ============================================================ */
 
 Work5.steps = [
@@ -31,6 +32,47 @@ Work5.defaultData = () => ({
   lastAggregated:null,
   syncedValues:{}
 });
+
+Work5.isSeedStructure = function(structure){
+  if(typeof Work4!=='undefined' && typeof Work4.isSeedStructure==='function'){
+    try{ return Work4.isSeedStructure(structure); }catch(_){}
+  }
+  return false;
+};
+
+Work5.effectivePlaceStructure = function(structure){
+  const list=Array.isArray(structure)?structure:[];
+  return Work5.isSeedStructure(list) ? [] : list;
+};
+
+/* Strip only the exact auto-generated scaffolds that older W4 versions wrote.
+   Any edited or extended block fails the anchored pattern and is preserved. */
+Work5._stripImportedScaffolds = function(text,key){
+  let out=String(text==null?'':text);
+  const pricePatterns=[
+    /(?:^|\n)PPP 校准：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场可支配收入（PPP\/IMF 数据）、与母国市场的价差建议 1-2 句话谈。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)数字与尾数：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场的吉庆数字、\.99\/\.95 习惯、是否含税、增值税惯例填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)汇率敏感度：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场本币稳定性、汇损风险、对冲策略填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)竞品价格信息：【自动从 Work 1 竞品表预填，可编辑覆盖】\n(?:- [^\n]+\n?)+(?=\n|$)/g,
+  ];
+  const placePatterns=[
+    /(?:^|\n)渠道结构：\n- 线上: 自营 20%、第三方平台 80%\n- 线下: 直营 30%、经销商 50%、KA 20%(?=\n|$)/g,
+  ];
+  (key==='price'?pricePatterns:key==='place'?placePatterns:[]).forEach(re=>{ out=out.replace(re,''); });
+  return out.replace(/\n{3,}/g,'\n\n').trim();
+};
+
+Work5.migrateClearImportedScaffolds = function(w5){
+  const mix=w5&&w5.ch4_mix;
+  if(!mix) return false;
+  let changed=false;
+  if(/^市场范围：(?:出海\/跨国|国内市场)$/.test(String(mix.route||'').trim())){ mix.route=''; changed=true; }
+  ['price','place'].forEach(key=>{
+    const next=Work5._stripImportedScaffolds(mix[key],key);
+    if(next!==String(mix[key]||'')){ mix[key]=next; changed=true; }
+  });
+  return changed;
+};
 
 /* contenteditable 读取：innerText 保留 <br>/块级换行，归一化 CRLF，去尾部空行。
    写入侧用 textContent + CSS white-space:pre-wrap 保留 \n（不注入 HTML）。 */
@@ -287,6 +329,14 @@ Work5.syncedBadge = function(work){
     '引用 Work '+work+' · 只读');
 };
 Work5.caseLocked = function(){ return !!(state && state.meta && (state.meta.isDemo || state.meta.demoCase)); };
+// 无内容时不只弹 toast：走全站同一闸口，提示「无法生成」并引导去第一个未完成的上游步骤。
+Work5._noContext = function(button, message){
+  if(typeof API!=='undefined' && API.noContextNotice){
+    API.noContextNotice(button && button.parentElement, { button, message });
+    return;
+  }
+  showToast(message);
+};
 Work5.ensureOverwrite = async function(hasContent, label){
   if(!hasContent) return true;
   return Interaction.confirm({title:'覆盖'+label+'？',message:'「'+label+'」已有内容，本次导入/汇总只覆盖这些章节字段，其他策划书内容会保留。覆盖后不能通过临时撤销恢复。',confirmLabel:'导入并覆盖',trigger:document.activeElement});
@@ -464,9 +514,10 @@ Work5.channelTreeSvg = function(structure, partners){
       unclassified.push(name);
     }
   });
-  const ROW_H = 34, GROUP_X = 20, GROUP_W = 180;
+  const CHANNEL_COLORS = ['#2f6b6d','#3f6fa8','#8c5a3c','#5c7a4a','#8b4f6a','#59658f'];
+  const ROW_H = 34, GROUP_X = 20, GROUP_W = 232;
   const CONN_X = GROUP_X + GROUP_W + 18, ROW_X = CONN_X + 32;
-  const BAR_W = 220, TEXT_X = ROW_X + BAR_W + 8;
+  const BAR_W = 210, TEXT_X = ROW_X + BAR_W + 8;
   // 2026-09-07（用户标注）：伙伴不再画成右侧虚线行，改为列在左侧 group 框内
   // 标题下方（「线上下面加伙伴 / 线下下面加伙伴」）；右侧只保留渠道 bar。
   // 伙伴名按宽度换行，框高 = max(渠道行数, 标题+伙伴行)，保证两侧都不挤。
@@ -481,7 +532,7 @@ Work5.channelTreeSvg = function(structure, partners){
     if(cur) out.push(cur);
     return out;
   };
-  const MAX_UNITS = 26, PARTNER_LINE_H = 17, INNER_PAD = 12;
+  const MAX_UNITS = 34, PARTNER_LINE_H = 17, INNER_PAD = 14;
   const meta = groups.map((g, gi)=>{
     const kids = g.children || [];
     const pns = byGroup[gi] || [];
@@ -489,27 +540,30 @@ Work5.channelTreeSvg = function(structure, partners){
     const partnerBlocks = pns.map(pn => wrapLines(pn, MAX_UNITS));
     const partnerLines = partnerBlocks.reduce((a, ls) => a + ls.length, 0);
     const barsH = Math.max(1, kids.length) * ROW_H;
-    // 标题 y+22；有伙伴：标签 y+42 + 行 y+60 起；底部留 10
+    // 标题 y+22；伙伴标签 y+42；逐项列表从 y+62 起；底部留 12。
+    // 不在图内重复画“◇ 伙伴：全部名称”摘要，长名称只以逐项列表换行展示。
     const boxH = pns.length
-      ? (50 + PARTNER_LINE_H * partnerLines + 10)
+      ? (57 + PARTNER_LINE_H * partnerLines)
       : 34;
     return { g, kids, pns, partnerBlocks, groupTotal: Work5.groupTotal(g), gh: Math.max(barsH, boxH) };
   });
   const height = meta.reduce((acc, m) => acc + m.gh, 20) + meta.length * 8;
   let svg = `<svg class="chart channel-tree-svg" viewBox="0 0 ${TEXT_X + 260} ${height}" role="img" aria-label="渠道结构树">`;
   let y = 20;
+  let colorIndex = 0;
   meta.forEach(m=>{
     const { g, kids, pns, partnerBlocks, groupTotal, gh } = m;
     const gy = y + gh / 2;
     svg += `<rect x="${GROUP_X}" y="${y}" width="${GROUP_W}" height="${gh}" fill="var(--color-paper-2)" stroke="var(--color-ink)" data-partners="${esc(pns.join('、'))}"/>`;
     if(pns.length){
-      // 有伙伴：标题靠上，伙伴列在下方（框内）；首行 ·、续行缩进
+      // 有伙伴：标题靠上，伙伴列在下方（框内）；首行 ·、续行缩进。
+      // data-partners 保留完整名单，供导出/测试和辅助技术读取。
       svg += `<text x="${GROUP_X + INNER_PAD}" y="${y + 22}" font-family="Playfair Display" font-style="normal" font-size="14" fill="var(--color-ink)">${esc(g.name||'')} ${groupTotal}%</text>`;
-      svg += `<text x="${GROUP_X + INNER_PAD}" y="${y + 42}" font-family="JetBrains Mono" font-size="9" letter-spacing="1" fill="var(--color-ink-2)">◇ 伙伴：${esc(pns.join('、'))}</text>`;
+      svg += `<text x="${GROUP_X + INNER_PAD}" y="${y + 42}" font-family="JetBrains Mono" font-size="9" letter-spacing="1" fill="var(--color-ink-2)">◇ 关键伙伴</text>`;
       let li = 0;
       partnerBlocks.forEach(lines => lines.forEach((ln, j)=>{
         const prefix = j === 0 ? '· ' : '   ';
-        svg += `<text x="${GROUP_X + INNER_PAD}" y="${y + 60 + li * PARTNER_LINE_H}" font-family="Playfair Display" font-style="normal" font-size="11" fill="var(--color-ink)">${prefix}${esc(ln)}</text>`;
+        svg += `<text x="${GROUP_X + INNER_PAD}" y="${y + 62 + li * PARTNER_LINE_H}" font-family="Playfair Display" font-style="normal" font-size="11" fill="var(--color-ink)">${prefix}${esc(ln)}</text>`;
         li++;
       }));
     } else {
@@ -525,7 +579,7 @@ Work5.channelTreeSvg = function(structure, partners){
       svg += `<line x1="${CONN_X}" y1="${gy}" x2="${ROW_X}" y2="${cy}" stroke="var(--color-rule)"/>`;
       const barW = Math.max(0, Math.min(1, (Number(ch.share)||0) / 100)) * BAR_W;
       svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${BAR_W}" height="20" fill="var(--color-paper-2)" stroke="var(--color-rule)"/>`;
-      svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${barW}" height="20" fill="var(--color-ink)"/>`;
+      svg += `<rect x="${ROW_X}" y="${cy - 10}" width="${barW}" height="20" fill="${CHANNEL_COLORS[colorIndex++ % CHANNEL_COLORS.length]}"/>`;
       svg += `<text x="${TEXT_X}" y="${cy + 4}" font-family="JetBrains Mono" font-size="11" fill="var(--color-ink)">${esc(ch.name||'')} ${Number(ch.share)||0}%</text>`;
     });
     y += gh + 8;
@@ -535,7 +589,7 @@ Work5.channelTreeSvg = function(structure, partners){
 };
 Work5.channelBlock = function(container){
   const p=((state&&state.work4)||{}).place||{};
-  const struct=p.structure||[], partners=p.keyPartners||[];
+  const struct=Work5.effectivePlaceStructure(p.structure), partners=p.keyPartners||[];
   if(!struct.length&&!partners.length){
     container.appendChild(el('div',{class:'warning'},'Work 4 尚未完成渠道结构。',
       Work5.upstreamLink(4,'place','去渠道结构与伙伴修改')));
@@ -790,7 +844,7 @@ Work5.painMapMd = function(){
 };
 Work5.channelMd = function(){
   const p=((state&&state.work4)||{}).place||{};
-  const struct=p.structure||[], partners=p.keyPartners||[];
+  const struct=Work5.effectivePlaceStructure(p.structure), partners=p.keyPartners||[];
   if(!struct.length&&!partners.length) return '';
   const lines=[];
   if(!struct.length){
@@ -898,17 +952,24 @@ Work5.UPSTREAM_WORKS=[
 Work5.upstreamStatus=function(){
   const mods={1:Work1,2:Work2,3:Work3,4:Work4};
   return Work5.UPSTREAM_WORKS.map(({n,key})=>{
-    let done=false, passed=0, total=0;
+    let done=false, passed=0, total=0, firstStep='', firstFail='', missing=[];
     try{
       const mod=mods[n]; if(mod && mod.mvo && mod.steps){
         total=mod.steps.length;
+        firstStep=mod.steps[0].id;
         mod.steps.forEach(s=>{
           const cfg=typeof mod.mvo==='function' ? mod.mvo() : (mod.mvo[s.id]?mod.mvo[s.id]():null);
-          if(cfg && cfg.checks.every(c=>{try{return !!c.test();}catch(_){return false;}})) passed++;
+          if(!cfg) return;
+          const fails=(cfg.checks||[]).filter(c=>{try{return !c.test();}catch(_){return true;}});
+          if(fails.length){
+            if(!firstFail) firstFail=s.id;
+            fails.forEach(c=>missing.push({step:s.id,label:c.label||''}));
+          } else passed++;
         });
+        if(firstFail) firstStep=firstFail;
       }
     }catch(_){}
-    return {n,key,passed,total,done:total>0&&passed===total};
+    return {n,key,passed,total,done:total>0&&passed===total,firstStep,missing};
   });
 };
 Work5.upstreamLine=function(){
@@ -921,7 +982,11 @@ Work5.readinessPanel=function(){
     el('span',{class:'readiness-name'},it.key),
     it.done
       ? el('span',{class:'muted'},'已完成')
-      : el('button',{class:'ghost small','aria-label':'去完成 '+it.key,title:'去完成 '+it.key,onclick:()=>{ if(typeof App!=='undefined'&&App.goWork) App.goWork(it.n); }},'去完成 '+it.key+' →')
+      : el('button',{class:'ghost small','aria-label':'去完成 '+it.key,title:'去完成 '+it.key+(it.missing.length?'：'+it.missing.map(m=>m.label).join('；'):''),
+          onclick:()=>{ if(typeof App==='undefined') return; if(App.goWork) App.goWork(it.n); if(it.firstStep && App.goStep) App.goStep(it.firstStep); }},'去完成 '+it.key+' →'),
+    !it.done && it.missing.length
+      ? el('span',{class:'muted readiness-why'},'缺少：'+it.missing[0].label+(it.missing.length>1?' 等 '+it.missing.length+' 项':''))
+      : null
   ));
   return el('div',{class:'plate readiness no-print'},
     el('span',{class:'plate-label'},'成稿检查 · 上游工作坊（未完成不卡完成，仅提示）'),
@@ -1046,6 +1111,10 @@ Work5.structureP=function(key){
     const m=(state&&state.work5&&state.work5.ch4_mix)||{};
     base=m[key]||'';
   }
+  if(key==='route' && /^市场范围：(?:出海\/跨国|国内市场)$/.test(String(base||'').trim())){
+    base='';
+  }
+  base=Work5._stripImportedScaffolds(base,key);
   if(key==='place'){
     // 00 号票 (b)：渠道激励 + 本地渠道关系升入 4.2.2 树图下方执行机制，
     // 不再留在 4P 折叠详述里（summaryText 仍保留，Work4 自身导出不受影响）。
@@ -1121,10 +1190,20 @@ Work5._run=async function(button, label, fn){
   if(Work5.caseLocked()){ showToast('案例浏览中，不可用 AI'); return; }
   const task=Runner.start({id:'work5-'+label, label, button, pausable:false});
   if(!task) return;
+  const workspace=state;
+  let failed=false;
   try{ await fn(task.controller.signal); }
   catch(e){
+    failed=true;
     if(!(e && e.name==='AbortError')){ showToast('AI 失败: '+e.message); }
-  }finally{ if(Runner.current===task)Runner.finish(); }
+  }finally{
+    if(Runner.current===task){
+      const outcome=task.aborted?'aborted':(failed?'failed':'success');
+      const terminal=button?.dataset?.hamsterLoader==='true'?{outcome,delay:480}:undefined;
+      await Runner.finish(terminal);
+    }
+    if(state===workspace && !Work5.caseLocked()) Work5.rerender('plan');
+  }
 };
 // ai_context（2026-08-27 全局机制）：稳定前缀在前，共享 digest。
 Work5._msgs=function(sys, user, needs){
@@ -1189,7 +1268,7 @@ Work5._genSwot=async function(signal){
 Work5.aiSwot=async function(button){
   return Work5._run(button,'SWOT', async signal=>{
     const r=await Work5._genSwot(signal);
-    if(r){ autosave(); Work5.rerender('plan'); }
+    if(r){ autosave(); }
   });
 };
 
@@ -1262,6 +1341,7 @@ Work5._entryHeal=function(){
     if(!state||!state.work5) return;
     Work5.healSwotItems();
     const w=state.work5;
+    Work5.migrateClearImportedScaffolds(w);
     ['ch1_business','ch5_outlook'].forEach(f=>{ if(w[f]) w[f]=Work5._stripBold(w[f]); });
     if(w.ch4_mix&&w.ch4_mix.route) w.ch4_mix.route=Work5._stripBold(w.ch4_mix.route);
     const s3=w.ch3_strategy;
@@ -1335,7 +1415,7 @@ Work5._gen4C=async function(signal,onlyEmpty=false){
 Work5.convert4C=async function(button){
   return Work5._run(button,'4C转换', async signal=>{
     const r=await Work5._gen4C(signal);
-    if(r){ autosave(); Work5.rerender('plan'); }
+    if(r){ autosave(); }
   });
 };
 
@@ -1413,7 +1493,7 @@ Work5._genReaction=async function(signal){
 Work5.aiReaction=async function(button){
   return Work5._run(button,'反应机制', async signal=>{
     const r=await Work5._genReaction(signal);
-    if(r){ autosave(); Work5.rerender('plan'); showToast('已起草反应机制'); }
+    if(r){ autosave(); showToast('已起草反应机制'); }
   });
 };
 // 4.4 导出与视图同构：Δ 同步读数 + 块内成稿正文。
@@ -1465,11 +1545,12 @@ Work5.fourPTableBlock=function(container){
     t));
 };
 Work5.aiSummary4P=async function(button){
+  const m=state.work5.ch4_mix || {};
+  const keys=['product','price','place','promotion'].filter(k=>(m[k]||'').trim());
+  // 空 4P 直接不进 Runner：否则任务条已经起来又立刻什么也没生成。
+  if(!keys.length){ Work5._noContext(button, '策划书里还没有 4P 正文，AI 无法生成摘要表。'); return; }
   return Work5._run(button,'4P摘要', async signal=>{
     const workspace=state;
-    const m=state.work5.ch4_mix;
-    const keys=['product','price','place','promotion'].filter(k=>(m[k]||'').trim());
-    if(!keys.length){ showToast('请先导入或填写 4P'); return; }
     const sys='你是策划书编辑。把营销组合 4P 各要素总结为表格行，输出 JSON: {"product":{"core":"核心策略一句话（不超过 30 字）","actions":"关键举措，最多 3 行，每行以 · 开头","nums":"关键数字或依据，没有则写 —"},"price":{...},"place":{...},"promotion":{...}} 四个键同构。不得改变事实与数字。'+Work5._humanRule;
     const user=keys.map(k=>k+': '+m[k]).join('\n\n');
     const r=await API.callJson(Work5._msgs(sys, user, ['ch4_mix']),{signal,
@@ -1547,22 +1628,28 @@ Work5.aiPolish4P=async function(button){
   if(Work5.caseLocked())return false;
   const workspace=state, mix=state.work5.ch4_mix;
   const keys=['product','price','place','promotion'].filter(k=>(state.work5.ch4_mix[k]||'').trim());
-  if(!keys.length){ showToast('请先导入或填写 4P'); return; }
+  if(!keys.length){ Work5._noContext(button, '策划书里还没有 4P 正文，AI 无法润色。'); return; }
   const task=Runner.start({id:'work5-polish-4p',label:'润色 4P',button,total:keys.length,pausable:true,
     onPause:()=>autosave(), onResume:()=>{}});
   if(!task) return;
+  const unitNames={product:'产品',price:'价格',place:'渠道',promotion:'推广'};
   const sys='你是策划书编辑。把给定的营销组合要点润色得专业通顺，保持结构不变：每节第一行是主题句，其后每行一个要点（以 · 开头）。不要输出标题、不要 markdown 装饰、不要合并或删除要点、不得改变事实与数字。直接输出润色后的纯文本要点。'+Work5._humanRule;
+  let failed=false;
   for(const k of keys){
     if(task.aborted || state!==workspace || Work5.caseLocked()) break;
+    Runner.setUnit?.('4P · '+(unitNames[k]||k));
     try{
       const text=await API.call([{role:'system',content:sys},{role:'user',content:mix[k]}],{signal:task.controller.signal});
       if(task.aborted || task.controller.signal.aborted || state!==workspace || Work5.caseLocked())break;
       if(text){ mix[k]=Work5.retainStructured(mix[k], text); autosave(); }
-    }catch(e){ if(task.aborted || (e&&e.name==='AbortError')) break; console.warn(e); }
+    }catch(e){ if(task.aborted || (e&&e.name==='AbortError')) break; failed=true; console.warn(e); }
     task.done++; Runner.renderUI();
     try{ await Runner.checkpoint(); }catch{ break; }
   }
-  if(Runner.current===task)Runner.finish();
+  if(Runner.current===task){
+    const outcome=task.aborted?'aborted':(failed?'failed':'success');
+    await Runner.finish(button?.dataset?.hamsterLoader==='true'?{outcome,delay:480}:undefined);
+  }
   if(state===workspace)Work5.rerender('plan');
 };
 
@@ -1578,7 +1665,7 @@ Work5.aiOutlook=async function(button){
       +(reEval?'\n再评估触发:'+reEval:'');
     const text=await API.call(Work5._msgs(sys, user, ['sbu','positioning','ch4_mix']),{signal});
     if(signal?.aborted || state!==workspace || Work5.caseLocked())return false;
-    if(text){ state.work5.ch5_outlook=text; autosave(); Work5.rerender('plan'); }
+    if(text){ state.work5.ch5_outlook=text; autosave(); }
     else showToast('AI 未返回总结展望，已保留原值');
   });
 };
@@ -1586,13 +1673,29 @@ Work5.aiOutlook=async function(button){
 Work5.aiPolish=async function(field,label,button){
   const workspace=state;
   const cur=state.work5[field];
-  if(!cur){ showToast('请先填写内容'); return; }
+  if(!String(cur||'').trim()){ Work5._noContext(button, '「'+label+'」还没有内容，AI 无法润色。'); return; }
   return Work5._run(button,'润色-'+label, async signal=>{
     const text=await API.call([{role:'system',content:`你是策划书编辑。润色给定的${label}章节，保持事实不变，仅让表达更通顺专业。直接输出润色后的文本。`+Work5._humanRule},
       {role:'user',content:cur}],{signal});
     if(signal?.aborted || state!==workspace || Work5.caseLocked())return false;
-    if(text){ state.work5[field]=Work5.retainStructured(cur, text); autosave(); Work5.rerender('plan'); showToast('已润色 '+label); }
+    if(text){ state.work5[field]=Work5.retainStructured(cur, text); autosave(); showToast('已润色 '+label); }
   });
+};
+
+// 全文润色的候选单元（嵌套字段走点路径）。空列表 = 没有可润色的正文。
+Work5.POLISH_UNITS=[
+  ['ch1_business','业务概况'],
+  ['ch2_environment.political','环境·政治'],['ch2_environment.economic','环境·经济'],
+  ['ch2_environment.social','环境·社会'],['ch2_environment.technological','环境·技术'],
+  ['ch3_strategy.segmentation','STP·市场细分'],['ch3_strategy.targeting','STP·目标市场'],
+  ['ch3_strategy.positioning','STP·定位'],
+  ['ch4_mix.product','4P·产品'],['ch4_mix.price','4P·价格'],
+  ['ch4_mix.place','4P·渠道'],['ch4_mix.promotion','4P·推广'],
+  ['ch5_outlook','总结展望']
+];
+Work5.polishTargets=function(){
+  const get=(p)=>p.split('.').reduce((a,k)=>a==null?null:a[k], state?.work5);
+  return Work5.POLISH_UNITS.filter(([p])=>String(get(p)||'').trim());
 };
 
 // Multi-chapter polish: pausable Runner, one unit per chapter.
@@ -1602,32 +1705,28 @@ Work5.aiPolishAll=async function(button){
   const workspace=state;
   const get=(p)=>p.split('.').reduce((a,k)=>a==null?null:a[k], state.work5);
   const set=(p,v)=>{ const ks=p.split('.'); const o=ks.slice(0,-1).reduce((a,k)=>a&&a[k], state.work5); if(o) o[ks[ks.length-1]]=v; };
-  const units=[
-    ['ch1_business','业务概况'],
-    ['ch2_environment.political','环境·政治'],['ch2_environment.economic','环境·经济'],
-    ['ch2_environment.social','环境·社会'],['ch2_environment.technological','环境·技术'],
-    ['ch3_strategy.segmentation','STP·市场细分'],['ch3_strategy.targeting','STP·目标市场'],
-    ['ch3_strategy.positioning','STP·定位'],
-    ['ch4_mix.product','4P·产品'],['ch4_mix.price','4P·价格'],
-    ['ch4_mix.place','4P·渠道'],['ch4_mix.promotion','4P·推广'],
-    ['ch5_outlook','总结展望']
-  ].filter(([p])=>String(get(p)||'').trim());
-  if(!units.length){ showToast('没有可润色的章节'); return; }
+  const units=Work5.polishTargets();
+  if(!units.length){ Work5._noContext(button, '策划书里还没有任何章节正文，AI 无法润色。'); return; }
   const task=Runner.start({id:'work5-polish-all', label:'润色全文', button, total:units.length, pausable:true,
     onPause:()=>autosave(), onResume:()=>{}});
   if(!task) return;
+  let failed=false;
   for(const [f,l] of units){
     if(task.aborted || state!==workspace || Work5.caseLocked()) break;
+    Runner.setUnit?.(l);
     try{
       const text=await API.call([{role:'system',content:`你是策划书编辑。润色给定的${l}章节，保持事实不变，仅让表达更通顺专业。直接输出润色后的文本。`+Work5._humanRule},
         {role:'user',content:get(f)}],{signal:task.controller.signal});
       if(task.aborted || task.controller.signal.aborted || state!==workspace || Work5.caseLocked())break;
       if(text){ set(f,Work5.retainStructured(get(f), text)); autosave(); }
-    }catch(e){ if(task.aborted || (e&&e.name==='AbortError')) break; console.warn(e); }
+    }catch(e){ if(task.aborted || (e&&e.name==='AbortError')) break; failed=true; console.warn(e); }
     task.done++; Runner.renderUI();
     try{ await Runner.checkpoint(); }catch{ break; }
   }
-  if(Runner.current===task)Runner.finish();
+  if(Runner.current===task){
+    const outcome=task.aborted?'aborted':(failed?'failed':'success');
+    await Runner.finish(button?.dataset?.hamsterLoader==='true'?{outcome,delay:480}:undefined);
+  }
   if(state===workspace)Work5.rerender('plan');
 };
 
@@ -1705,5 +1804,5 @@ Work5.exportMd = function(){
   );
 };
 
-// 2026-09-01 候选 4：迁移注册契约（无迁移，仅声明 workKey）
 Work5.workKey = 'work5';
+Work5.migrations = [Work5.migrateClearImportedScaffolds];

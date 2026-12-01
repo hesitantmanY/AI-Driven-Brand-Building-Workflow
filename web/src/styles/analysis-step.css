@@ -1,0 +1,205 @@
+/* 1.6 数据分析与回填 — complete Vue slice (2026-11-29).
+   Reuses the editorial plate/label chrome; adds the soft section nav, the
+   Vue hundred-field / tick-row charts and the soft AI insight card. */
+
+.w1-analysis-vue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analysis-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.analysis-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.analysis-jump:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+.analysis-jump:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.analysis-insights-card {
+  margin-bottom: 8px;
+}
+
+.analysis-note {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-ink-2);
+}
+
+.analysis-insights {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* ---------- Likert hundred field ---------- */
+.analysis-q-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.analysis-q-meta p {
+  margin: 0 0 6px;
+}
+
+.analysis-q-text {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-ink-2);
+}
+
+.w1-hundred-svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+}
+
+.w1-hundred-legend {
+  margin-top: 8px;
+}
+
+.w1-hundred-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+
+/* ---------- tick-row bars ---------- */
+.w1-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.w1-bar-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+
+.w1-bar-track {
+  height: 14px;
+  border-radius: 6px;
+  background: var(--color-paper-2);
+  overflow: hidden;
+}
+
+.w1-bar-fill {
+  height: 100%;
+  transform-origin: left center;
+  transition: transform 500ms var(--ease-out);
+}
+
+/* ---------- backfill delta ---------- */
+.analysis-delta {
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.analysis-delta.is-warn {
+  color: var(--color-warn);
+}
+
+.analysis-delta.is-focus {
+  color: var(--color-focus);
+}
+
+/* Legacy table.data rules are `table.data th` (0,1,2); match that specificity
+   so the bump actually wins (plain .analysis-table th loses). */
+table.analysis-table {
+  font-size: 14px;
+}
+
+table.analysis-table th {
+  font-size: 12px;
+}
+
+table.analysis-table td {
+  font-size: 14px;
+}
+
+/* ---------- open-theme AI button ---------- */
+.analysis-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.analysis-btn:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+.analysis-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.analysis-btn:active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.analysis-btn--small {
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 10px;
+}
+
+@media (max-width: 1100px) {
+  .analysis-q-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Operational chrome — not part of the printed deliverable. */
+@media print {
+  .analysis-nav,
+  .analysis-ai,
+  .analysis-btn {
+    display: none !important;
+  }
+}

@@ -40,7 +40,7 @@ const tests=[];
 function test(name,fn){tests.push([name,fn]);}
 test('all existing AI entry labels are disabled by the global task',async()=>{
   const {s,buttons}=harness();
-  for(const text of ['AI 从 work1 推导评估体系','重新推导评估体系','AI 招聘：该听哪 5 个视角','AI 收敛（取均值归一化）','AI 总结 4P 表','生成模拟语料（基于画像）','运行合成调研','补全合成调研','运行 5 persona 并行赋权','补全 persona 赋权'])s.button(text);
+  for(const text of ['从 work1 推导评估体系','重新推导评估体系','AI 招聘：该听哪 5 个视角','AI 收敛（取均值归一化）','AI 总结 4P 表','生成模拟语料（基于画像）','运行合成调研','补全合成调研','运行 5 persona 并行赋权','补全 persona 赋权'])s.button(text);
   const add=s.button('添加候选市场');
   s.Runner.start({id:'lock',label:'合成锁',button:null});
   try{for(const b of buttons.slice(0,-1)){assert.equal(b.disabled,true,b.textContent);assert.equal(b.getAttribute('title'),'已有 AI 任务进行中');}assert.equal(add.disabled,false);}

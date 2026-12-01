@@ -1,0 +1,320 @@
+/* Soft shape layer — 2026-11-28.
+   The user asked for a less square front end: controls 10px, cards/plates 16px,
+   floating layers 16px with an 0 8px 24px shadow. Loaded last so it wins over
+   the legacy square rules without touching the generated legacy.css. */
+
+/* Controls */
+button,
+label.ghost {
+  border-radius: var(--radius-control);
+}
+
+.tab,
+.subtab {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+
+.mode-switch,
+.sbu-segmented,
+.yn-pill:has(button) {
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.mode-switch button,
+.sbu-seg,
+.yn-pill button {
+  border-radius: 0;
+}
+
+.yn-pill:not(:has(button)) {
+  border-radius: 4px;
+}
+
+/* Cards, plates, panels */
+.step.active,
+.plate,
+.mvo-card,
+.card,
+.callout,
+.warning,
+.ai-box,
+.demo-note,
+.insight-block,
+.chart-slot,
+.cap-acc-item,
+.scenario-card,
+.q-card,
+.metric-dim,
+.persona-block,
+.chapter,
+.tier-grid {
+  border-radius: var(--radius-card);
+}
+
+.step.active {
+  box-shadow: var(--shadow-card);
+}
+
+.tier-grid {
+  overflow: hidden;
+}
+
+/* Floating layers */
+.modal,
+.demo-menu-popup,
+.save-popup,
+.export-menu-popup {
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+}
+
+.toast,
+.tooltip {
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-float);
+}
+
+/* Migrated W1 form fields: the supplied soft input template.
+   Transparent 2px border at rest; blue border + 7px glow on hover/focus. */
+.sbu-input,
+.sbu-select,
+.sbu-textarea {
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 9px 12px;
+  background: var(--color-paper-2);
+  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+.sbu-input:hover,
+.sbu-input:focus,
+.sbu-select:hover,
+.sbu-select:focus,
+.sbu-textarea:hover,
+.sbu-textarea:focus {
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background: var(--color-paper);
+}
+
+/* Boxed fields make per-field divider lines redundant; the grid gap carries
+   the rhythm instead of a stack of horizontal rules. */
+.sbu-field {
+  border-top: none;
+  padding-top: 0;
+}
+
+.sbu-chips {
+  border-bottom: none;
+}
+
+/* W1 SBU semantic cards (grouped by web/src/legacy/sbu-bridge.js) */
+.sbu-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sbu-card {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  padding: 18px 20px;
+}
+
+.sbu-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sbu-card-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+}
+
+.sbu-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.sbu-card-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* 业务三问 card contents */
+.sbu-card .sbu-sub-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+
+.sbu-card .hallmark-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.sbu-card .hallmark-item {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-top: none;
+  border-bottom: none;
+  border-radius: 10px;
+  background: var(--color-paper-2);
+}
+
+.sbu-card .hallmark-item:last-child {
+  border-bottom: none;
+}
+
+.sbu-card .hallmark-num {
+  padding-top: 0;
+  font-size: 11px;
+}
+
+.sbu-card .hallmark-headline {
+  margin: 0 0 2px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.sbu-card .hallmark-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sbu-card .sbu-verdict {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-paper-2);
+}
+
+.sbu-card .sbu-verdict .v-text {
+  font-size: 16px;
+}
+
+.sbu-card .sbu-verdict .v-pill {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.sbu-card .sbu-verdict[data-state="extension"] .v-pill {
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  border-color: var(--color-rule);
+}
+
+/* 边界声明 card contents */
+.sbu-card .c-hint {
+  margin: 0 0 12px;
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
+
+.sbu-card textarea.sbu-textarea {
+  min-height: 96px;
+}
+
+/* 字数达标确认块（模板里的绿色 checkmark） */
+.sbu-count-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.count-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 8px;
+  background: var(--color-count-check);
+  box-shadow: 0 0 1px var(--color-count-check-edge),
+    inset 0 -2.5px 3px var(--color-count-check-soft),
+    inset 0 3px 3px rgba(0, 0, 0, 0.34);
+}
+
+.count-check::before {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  box-shadow: 0 4px 2px rgba(0, 0, 0, 0.34);
+}
+
+.count-check.is-new {
+  animation: countWipeDown 500ms var(--ease-out);
+}
+
+@keyframes countWipeDown {
+  0% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-check.is-new {
+    animation: none;
+  }
+}
+
+.sbu-card .sbu-grid {
+  gap: 16px 20px;
+}
+
+.sbu-card .sbu-field {
+  gap: 8px;
+}
+
+.sbu-card .card {
+  background: var(--color-paper);
+}
+
+.sbu-card .card.selected {
+  background: var(--color-paper);
+}
+
+/* Chips / tags / badges */
+.chip,
+.sbu-chip,
+.tag,
+.subtab-badge,
+.demo-menu-item {
+  border-radius: 8px;
+}

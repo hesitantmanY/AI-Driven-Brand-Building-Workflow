@@ -1,0 +1,72 @@
+/* 1.8 策略建议 — complete Vue slice (2026-11-29).
+   Reuses the legacy rec-list grid/heads; the three horizons are soft
+   textareas and the risks use the soft tag input + chips. */
+
+.w1-recommendations-vue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rec-lead {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-ink-2);
+}
+
+.rec-ai {
+  margin-bottom: 4px;
+}
+
+.w1-recommendations-vue .rec-list {
+  margin: 8px 0 18px;
+}
+
+.w1-recommendations-vue .rec-item {
+  border: none;
+}
+
+/* Legacy `.rec-list textarea` draws the bottom-rule field; override with the
+   soft template (higher specificity wins). */
+.w1-recommendations-vue .rec-list textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-ink);
+  transition:
+    border-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+.w1-recommendations-vue .rec-list textarea::placeholder {
+  color: var(--color-ink-2);
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.w1-recommendations-vue .rec-list textarea:hover,
+.w1-recommendations-vue .rec-list textarea:focus {
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background: var(--color-paper);
+  outline: none;
+}
+
+.rec-chip-row {
+  margin-top: 6px;
+}
+
+/* Operational chrome — not part of the printed deliverable. */
+@media print {
+  .rec-ai,
+  .values-tag-input {
+    display: none !important;
+  }
+}

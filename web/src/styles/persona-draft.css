@@ -1,0 +1,148 @@
+/* persona 一键生成 modal + drawer reskin (2026-11-29, /app only).
+   Overrides the square legacy pd-* rules from legacy.css; markup and the
+   draft state machine stay in docs/workshop1.js. */
+
+/* ---------- modal ---------- */
+.persona-draft-overlay .pd-modal {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-float);
+  padding: 20px 22px;
+}
+
+.persona-draft-overlay .pd-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.persona-draft-overlay .pd-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.persona-draft-overlay .pd-close:hover {
+  background: var(--color-paper-2);
+  color: var(--color-warn);
+  border-color: var(--color-warn);
+}
+
+.persona-draft-overlay .pd-summary summary {
+  font-weight: 500;
+}
+
+.persona-draft-overlay .pd-input {
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  padding: 9px 12px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+.persona-draft-overlay .pd-input:hover,
+.persona-draft-overlay .pd-input:focus {
+  outline: none;
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft);
+  background: var(--color-paper);
+}
+
+/* ---------- blocks / cards ---------- */
+.persona-draft-overlay .pd-block {
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.persona-draft-overlay .pd-card {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+}
+
+.persona-draft-overlay .pd-edit {
+  border-bottom: 1px solid var(--color-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.persona-draft-overlay .pd-edit:focus {
+  outline: none;
+  border-bottom-color: var(--color-ink);
+  box-shadow: none;
+  background: transparent;
+}
+
+.persona-draft-overlay .pd-quote {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 10px;
+  font-family: var(--font-display);
+  font-style: normal;
+  color: var(--color-ink);
+}
+
+/* ---------- buttons ---------- */
+.persona-draft-overlay .pd-actions button.primary,
+.persona-draft-overlay .pd-drawer-foot button.primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  padding: 10px 16px;
+}
+
+.persona-draft-overlay .pd-actions button.ghost,
+.persona-draft-overlay .pd-drawer-foot button.ghost {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 10px 14px;
+}
+
+.persona-draft-overlay .pd-actions button.primary:hover,
+.persona-draft-overlay .pd-drawer-foot button.primary:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+}
+
+.persona-draft-overlay .pd-actions button.ghost:hover,
+.persona-draft-overlay .pd-drawer-foot button.ghost:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+
+/* ---------- drawer ---------- */
+.persona-draft-overlay .pd-drawer {
+  border-left: 1px solid var(--color-rule);
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+  box-shadow: var(--shadow-float);
+}
+
+.persona-draft-overlay .pd-drawer-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona-draft-overlay .pd-modal {
+    animation: none;
+  }
+
+  .persona-draft-overlay .pd-input,
+  .persona-draft-overlay .pd-close,
+  .persona-draft-overlay .pd-actions button,
+  .persona-draft-overlay .pd-drawer-foot button {
+    transition: none;
+  }
+}

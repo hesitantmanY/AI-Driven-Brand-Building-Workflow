@@ -1,0 +1,399 @@
+/* Hand-maintained legacy asset (promoted from docs/global-brand-building.html when the legacy page was retired, 2026-11-29). */
+/* ============================================================
+   WORKSHOP 5 · 长文档视觉（2026-09-01 wayfinder T01；2026-09-01 结构重排）
+   - 5 章国标编号（1 / 1.1 / 1.1.1，CY/T 35），无眉标、无封面/摘要/参考文献
+   - 编辑正文填满内容列（不再用 ch/em 行长限制，2026-09-01 决策 1）
+   - 全站禁斜体（design.md）；按钮用全局 button.primary / button.ghost
+   - 可编辑正文 pre-wrap（\n 不塌段）+ 长词断行；窄屏响应式（900 / 640）
+   作用域：全部 #steps5 前缀，不污染 work1-4。
+   ============================================================ */
+
+/* 全站禁斜体（design.md）：覆盖本文件任何历史 italic */
+#steps5 em, #steps5 i,
+#steps5 .pest-letter,
+#steps5 .swot-cell .label .letter,
+#steps5 .stp-label .name, #steps5 .four-name,
+#steps5 .item-add { font-style: normal; }
+
+/* ----- TYPOGRAPHY 层级（design.md 字阶 + 国标三级编号） ----- */
+#steps5 h2, #steps5 h3, #steps5 h4 {
+  font-family: var(--font-display);
+  font-style: normal;
+  letter-spacing: -.01em;
+  color: var(--color-ink);
+  margin: 0;
+}
+#steps5 h2 { font-size: 2rem; font-weight: 700; line-height: 1.15; }
+#steps5 h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; }
+#steps5 h4 { font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+#steps5 p { margin: .7em 0; max-width: none; } /* 覆盖全局 p 的 62ch（价值链定位曾被卡窄） */
+#steps5 .muted { color: var(--color-ink-2); }
+#steps5 .accent { color: var(--color-accent); }
+#steps5 .mono { font-family: var(--font-mono); }
+#steps5 .rule { height: 1px; background: var(--color-rule); border: none; margin: var(--space-lg) 0; }
+
+/* ----- CHAPTER（章节间距收紧：space-md 一侧） ----- */
+#steps5 .chapter { margin: 0; padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); }
+#steps5 .chapter:last-child { border-bottom: none; }
+#steps5 .chapter-head { margin-bottom: var(--space-md); padding-bottom: 0; border-bottom: none; }
+#steps5 .chapter-head h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+}
+#steps5 .sub-head { margin-top: var(--space-md); margin-bottom: 12px; }
+#steps5 .sub-head h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+
+/* ----- 可编辑正文通用：pre-wrap 保换行 + 断行（满内容列宽） ----- */
+#steps5 .chapter-text,
+#steps5 .pest-text,
+#steps5 .stp-text,
+#steps5 .four-text,
+#steps5 .swot-cell .item {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ----- PEST 2x2 ----- */
+#steps5 .pest-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  margin: var(--space-md) 0;
+}
+#steps5 .pest-cell {
+  padding: 22px 24px 20px;
+  border-right: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#steps5 .pest-cell:nth-child(2n) { border-right: none; }
+#steps5 .pest-cell:nth-last-child(-n+2) { border-bottom: none; }
+#steps5 .pest-letter {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--color-ink);
+  letter-spacing: -.02em;
+  margin: 0;
+}
+#steps5 .pest-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+#steps5 .pest-text { font-size: 1rem; line-height: 1.65; color: var(--color-ink); margin: 0; }
+
+/* ----- SWOT 2x2 ----- */
+#steps5 .swot-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--color-rule);
+  margin: var(--space-md) 0;
+}
+#steps5 .swot-cell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+#steps5 .swot-cell:nth-child(2n) { border-right: none; }
+#steps5 .swot-cell:nth-last-child(-n+2) { border-bottom: none; }
+#steps5 .swot-cell .label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#steps5 .swot-cell .label .letter {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-accent);
+  letter-spacing: -.02em;
+}
+#steps5 .swot-cell .items { font-size: 1rem; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; }
+#steps5 .swot-cell .item { display: flex; gap: 10px; align-items: flex-start; }
+#steps5 .swot-cell .item::before { content: "·"; color: var(--color-ink-2); flex-shrink: 0; }
+#steps5 .swot-cell.s { background: var(--color-paper); }
+#steps5 .swot-cell.w { background: var(--color-paper-2); }
+#steps5 .swot-cell.o { background: var(--color-paper-2); }
+#steps5 .swot-cell.t { background: var(--color-paper); }
+
+/* ----- STP ----- */
+#steps5 .stp {
+  margin: var(--space-md) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+#steps5 .stp-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--color-rule);
+  align-items: start;
+}
+#steps5 .stp-row:last-child { border-bottom: 1px solid var(--color-rule); }
+#steps5 .stp-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+#steps5 .stp-label .name {
+  display: block;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+  color: var(--color-ink);
+  margin-bottom: 4px;
+  text-transform: none;
+}
+#steps5 .stp-text { font-size: 1rem; line-height: 1.65; color: var(--color-ink); }
+
+/* ----- 4P / 4C GRID ----- */
+#steps5 .four-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  margin: var(--space-md) 0;
+}
+#steps5 .four-cell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#steps5 .four-cell:nth-child(2n) { border-right: none; }
+#steps5 .four-cell:nth-last-child(-n+2) { border-bottom: none; }
+#steps5 .four-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+#steps5 .four-name {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+  color: var(--color-ink);
+}
+#steps5 .four-text { font-size: 1rem; line-height: 1.65; color: var(--color-ink); margin: 0; }
+
+/* ----- 论文式表格（IEEE 风格：表题在上、只横线不竖线） ----- */
+#steps5 .tbl-caption{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--color-ink-2);
+  margin: 0 0 8px;
+}
+#steps5 table.paper-tbl{
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  font-size: .9375rem; line-height: 1.6;
+  border-top: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
+  margin: 0 0 var(--space-md);
+}
+#steps5 table.paper-tbl th{
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; font-weight: 500;
+  color: var(--color-ink-2);
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-rule);
+}
+#steps5 table.paper-tbl td{
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-rule);
+}
+#steps5 table.paper-tbl tr:last-child td{ border-bottom: none; }
+#steps5 table.paper-tbl td.elem{
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+  width: 4em;
+  color: var(--color-ink);
+}
+#steps5 table.paper-tbl td[contenteditable]{ min-width: 8em; }
+/* 表 1-1 价值体系：断点行底纹 + Δ 徽标 + 数字右对齐 */
+#steps5 table.paper-tbl td.num{ font-family: var(--font-mono); font-size: 13px; text-align: right; white-space: nowrap; }
+#steps5 table.paper-tbl td.dim{ color: var(--color-ink-2); }
+#steps5 table.paper-tbl tr.break-row td{ background: rgba(139, 58, 26, .05); }
+#steps5 .delta-badge{ font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-2); white-space: nowrap; }
+#steps5 .delta-badge.hot{ color: var(--color-warn); font-weight: 700; }
+/* 表 3-1 三档资源决策：主战场行加重 + 档位列显示字体 */
+#steps5 table.paper-tbl tr.tier1-row td{ background: rgba(139, 58, 26, .05); }
+#steps5 table.paper-tbl td.tier{ font-family: var(--font-display); font-weight: 700; white-space: nowrap; color: var(--color-ink); }
+#steps5 table.paper-tbl td.tbl-note{ font-size: 12px; color: var(--color-ink-2); border-top: 1px solid var(--color-rule); padding: 8px 12px; }
+/* 表 3-1 痛点地图：原声截断悬停 + 频次徽标（高=重、中=常规、低=灰） */
+#steps5 table.pain-tbl td.quote{ color: var(--color-ink-2); font-size: .875rem; max-width: 30em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#steps5 .freq-badge{ font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border: 1px solid var(--color-rule); color: var(--color-ink-2); white-space: nowrap; }
+#steps5 .freq-badge.f0{ color: var(--color-warn); border-color: var(--color-warn); font-weight: 700; }
+
+/* ----- 媒介预算横条图 ----- */
+#steps5 .budget-row{
+  display: grid;
+  grid-template-columns: 9em 1fr 3.5em;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+#steps5 .budget-name{ font-size: .9375rem; color: var(--color-ink); }
+#steps5 .budget-track{ height: 10px; background: var(--color-paper-2); }
+#steps5 .budget-fill{ display: block; height: 100%; background: var(--color-accent); }
+#steps5 .budget-val{ font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-2); text-align: right; }
+#steps5 .budget-note{ font-size: 12px; line-height: 1.5; color: var(--color-ink-2); padding: 0 0 6px; margin-left: calc(9em + 12px); }
+
+/* ----- 4.2.2 渠道结构 G7 树图（单载体：结构 + 关键伙伴） ----- */
+#steps5 .channel-tree{ margin: 0 0 10px; }
+#steps5 .channel-tree svg{ display:block; width:100%; height:auto; background:var(--color-paper); }
+#steps5 .channel-hint{ font-size:.9375rem; color:var(--color-ink-2); }
+#steps5 .channel-mech{ margin-top:14px; padding-top:12px; border-top:1px solid var(--color-rule); }
+#steps5 .channel-mech .plate-label{ display:block; margin-bottom:8px; }
+
+/* ----- 4.4 反应机制：只读 Δ 读数 + 块内 AI 起草 ----- */
+#steps5 .reaction-rows{ margin: 2px 0 0; }
+#steps5 button:disabled{ opacity:.45; cursor:not-allowed; }
+
+/* ----- CHAPTER TEXT（正文：body 字体、满列宽、pre-wrap） ----- */
+#steps5 .chapter-text{
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 1.0625rem; line-height: 1.7; color: var(--color-ink);
+  padding: 14px 18px;
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-paper);
+}
+
+/* ----- CONTENTEDITABLE affordances ----- */
+#steps5 [contenteditable="true"]{
+  outline: none;
+  transition: background 120ms ease-out;
+}
+#steps5 [contenteditable="true"]:hover{ background: rgba(58, 25, 15, .03); }
+#steps5 [contenteditable="true"]:focus{
+  background: rgba(58, 25, 15, .06);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* ----- SWOT add-row hint ----- */
+#steps5 .swot-cell .item-add{
+  color: var(--color-ink-2);
+  font-style: normal;
+  cursor: text;
+}
+#steps5 .swot-cell .item-add::before{ content: "＋ 添加"; color: var(--color-ink-2); }
+#steps5 .swot-cell .item-add:focus::before{ content: "＋ "; }
+#steps5 .swot-cell .item-add:hover::before{ color: var(--color-accent); }
+
+/* ----- plate / 工具区 ----- */
+#steps5 .plate{ background: transparent; padding: 0; border: none; }
+#steps5 .plate.no-print{ background: var(--color-paper-2); padding: 18px 22px; border: 1px solid var(--color-rule); }
+
+/* AI action buttons row */
+#steps5 .ai-actions{
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+
+/* ----- 成稿检查（上游四坊状态，不卡完成） ----- */
+#steps5 .readiness .plate-label{ margin-bottom: 10px; }
+#steps5 .readiness-rows{ display: flex; flex-wrap: wrap; gap: 8px 28px; }
+#steps5 .readiness-row{
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--color-ink);
+}
+#steps5 .readiness-dot{
+  font-family: var(--font-mono); font-size: 13px;
+  color: var(--color-ink-2);
+}
+#steps5 .readiness-dot.ok{ color: var(--color-accent); font-weight: 700; }
+#steps5 .readiness-name{ min-width: 92px; }
+#steps5 .readiness-row .muted{ font-size: 12px; }
+#steps5 .provenance-bar .provenance-go{ margin-left: 10px; }
+
+/* ----- 核心证据块（E1–E4 只读引用） ----- */
+#steps5 .evidence-line{
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+  padding: 3px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#steps5 .evidence-line.hot{ color: var(--color-warn); font-weight: 500; }
+
+/* ----- 明细层折叠（T06：默认收起，打印展开，导出全量） ----- */
+#steps5 details.detail-layer{ border-top:1px solid var(--color-rule); margin:10px 0 2px; }
+#steps5 details.detail-layer summary{
+  cursor:pointer; list-style:none;
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--color-ink-2);
+  padding:8px 0;
+}
+#steps5 details.detail-layer summary::-webkit-details-marker{ display:none; }
+#steps5 details.detail-layer summary::before{ content:"▸ "; color:var(--color-accent); }
+#steps5 details.detail-layer[open] summary::before{ content:"▾ "; }
+#steps5 details.detail-layer .evidence-line{ padding-left:12px; font-size:.9375rem; }
+#steps5 details.detail-layer .chapter-text{ margin: 6px 0 12px; }
+@media print{
+  #steps5 details.detail-layer{ display:block; }
+  #steps5 details.detail-layer summary{ display:none; }
+}
+
+/* ----- 响应式（自适应页面大小） ----- */
+@media (max-width: 900px) {
+  #steps5 .chapter{ padding: var(--space-sm) 0; }
+  #steps5 .stp-row{ grid-template-columns: 1fr; gap: 8px; }
+  #steps5 .pest-cell, #steps5 .four-cell, #steps5 .swot-cell{ padding: 16px 18px; }
+  #steps5 .budget-note{ margin-left: 0; }
+}
+@media (max-width: 640px) {
+  #steps5 .pest-2x2, #steps5 .four-grid, #steps5 .swot-2x2{ grid-template-columns: 1fr; }
+  #steps5 .pest-cell, #steps5 .four-cell, #steps5 .swot-cell{
+    border-right: none; border-bottom: 1px solid var(--color-rule);
+  }
+  #steps5 .pest-cell:last-child, #steps5 .four-cell:last-child, #steps5 .swot-cell:last-child{ border-bottom: none; }
+  #steps5 h2, #steps5 .chapter-head h2{ font-size: 1.625rem; }
+  #steps5 .budget-row{ grid-template-columns: 7em 1fr 3em; }
+}

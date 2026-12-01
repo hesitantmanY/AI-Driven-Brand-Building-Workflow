@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from lda import run_lda
+from lda import _tokenize, _tokenize_display, run_lda
 
 
 CORPUS = [
@@ -42,5 +42,63 @@ def test_output_is_json_serializable() -> None:
     print("PASS: run_lda output is JSON-serializable, shares are native float")
 
 
+BANNED_DISPLAY_WORDS = {
+    "又", "调", "跟", "根本", "没法", "每次", "真是", "一点", "有时",
+    "好", "怕", "希望", "舒服", "老", "破", "爬起来",
+}
+
+
+def test_pos_filtering_cleans_frequency_and_keywords() -> None:
+    result = run_lda(
+        documents=CORPUS,
+        k=3,
+        passes=15,
+        iterations=100,
+        no_below=1,
+        no_above=1.0,
+        language="zh",
+    )
+    assert result["engine"] == "pos-v1"
+
+    freq = result["word_freq_top"]
+    words = [row["word"] for row in freq]
+    assert words, "display frequency list should not be empty"
+    assert all(len(w) >= 2 for w in words), words
+    assert not (set(words) & BANNED_DISPLAY_WORDS), words
+    counts = [row["count"] for row in freq]
+    assert counts == sorted(counts, reverse=True)
+    assert {"温控器", "温度"} & set(words), words
+
+    for topic in result["topics"]:
+        keyword_words = [kw["word"] for kw in topic["keywords"]]
+        assert all(len(w) >= 2 for w in keyword_words), keyword_words
+        assert not (set(keyword_words) & BANNED_DISPLAY_WORDS), keyword_words
+    print("PASS: frequency list and topic keywords drop function/generic words")
+
+
+def test_model_tokens_keep_domain_verbs_but_display_drops_them() -> None:
+    # 「供暖」是领域动词：进 LDA 词表，但不进高频词/关键词展示。
+    model_tokens = _tokenize("供暖成本高，希望室温稳定")
+    display_tokens = _tokenize_display("供暖成本高，希望室温稳定")
+    assert "供暖" in model_tokens
+    assert "供暖" not in display_tokens
+    assert "希望" in model_tokens
+    assert "希望" not in display_tokens
+    assert "室温" in display_tokens
+    print("PASS: model vocabulary keeps domain verbs; display vocabulary is nouns/time")
+
+
+def test_single_char_tokens_are_dropped() -> None:
+    for token in _tokenize("又调了跟老好怕"):
+        assert len(token) >= 2, token
+    for token in _tokenize_display("半夜温控器又调了"):
+        assert len(token) >= 2, token
+    assert "半夜" in _tokenize_display("半夜温控器又调了")
+    print("PASS: single-character CJK tokens are dropped; 半夜 survives display")
+
+
 if __name__ == "__main__":
     test_output_is_json_serializable()
+    test_pos_filtering_cleans_frequency_and_keywords()
+    test_model_tokens_keep_domain_verbs_but_display_drops_them()
+    test_single_char_tokens_are_dropped()
