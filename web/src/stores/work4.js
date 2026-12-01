@@ -2,9 +2,9 @@ import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
 /*
- * W4 migration store. The legacy state.work4 object stays the persistence
+ * W4 migration store. The runtime state.work4 object stays the persistence
  * source; hydrate() attaches a reactive facade to that live slice. All Vue
- * edits go through actions here, while legacy parsing/markdown/export helpers
+ * edits go through actions here, while runtime parsing/markdown/export helpers
  * remain callable as pure services.
  */
 

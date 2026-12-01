@@ -236,7 +236,7 @@ describe('W4 store actions', () => {
     expect(window.App.updateSummary).toHaveBeenCalled()
   })
 
-  it('does not auto-prefill price context and clears only legacy scaffolds', () => {
+  it('does not auto-prefill price context and clears only runtime scaffolds', () => {
     const { store, slice } = hydrate()
     store.prefillPriceContexts()
     expect(slice.price.competitorPrices).toBe('')

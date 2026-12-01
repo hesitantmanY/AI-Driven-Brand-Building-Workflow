@@ -181,7 +181,7 @@ describe('W2 framework Vue slice', () => {
     wrapper.unmount()
   })
 
-  it('delegates structural deletes to the legacy services', async () => {
+  it('delegates structural deletes to the runtime services', async () => {
     hydrate()
     const wrapper = mount(W2FrameworkStep, { global: { plugins: [pinia] } })
 

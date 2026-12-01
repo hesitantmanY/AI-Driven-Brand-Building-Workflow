@@ -7,7 +7,7 @@ import { useWork1Store } from '../stores/work1'
 
 /* The live /app path mounts the complete W1 1.3 Vue slice. Work1.personaCard
    remains as a fallback for the old render path and existing Node fixtures;
-   deletion, scenario removal and the persona generator still call legacy
+   deletion, scenario removal and the persona generator still call runtime
    services. */
 const stepApps = new Map()
 const cardApps = new Set()
@@ -37,7 +37,7 @@ export function installW1PersonasBridge() {
   if (!Work1 || Work1.__personasVue) return
   Work1.__personasVue = true
 
-  const legacyRender = Work1.render.personas
+  const runtimeRender = Work1.render.personas
   const vueRender = function (sec) {
     const plate = sec.querySelector('.plate')
     if (!plate) return
@@ -53,8 +53,8 @@ export function installW1PersonasBridge() {
     app.mount(host)
     stepApps.set(sec, { app, host })
   }
-  vueRender.__legacyPersonas = legacyRender
-  Work1.render.__legacyPersonas = legacyRender
+  vueRender.__runtimePersonas = runtimeRender
+  Work1.render.__runtimePersonas = runtimeRender
   Work1.render.personas = vueRender
 
   const generatorHost = document.createElement('div')
@@ -65,16 +65,16 @@ export function installW1PersonasBridge() {
   generatorApp.mount(generatorHost)
 
   if (Work1.personaDraft) {
-    const legacyOpen = Work1.openPersonaGenerator
+    const runtimeOpen = Work1.openPersonaGenerator
     Work1.openPersonaGenerator = function () {
       window.dispatchEvent(new CustomEvent('gbw:w1-persona-generator-open'))
     }
-    Work1.openPersonaGenerator.__legacyOpen = legacyOpen
-    const legacyClose = Work1.personaDraft.close
+    Work1.openPersonaGenerator.__runtimeOpen = runtimeOpen
+    const runtimeClose = Work1.personaDraft.close
     Work1.personaDraft.close = function () {
       window.dispatchEvent(new CustomEvent('gbw:w1-persona-generator-close'))
-      if (typeof legacyClose === 'function') {
-        try { legacyClose.call(Work1.personaDraft, false) } catch (_) { /* old mount may not exist */ }
+      if (typeof runtimeClose === 'function') {
+        try { runtimeClose.call(Work1.personaDraft, false) } catch (_) { /* old mount may not exist */ }
       }
       Work1.personaDraft.mode = 'idle'
     }

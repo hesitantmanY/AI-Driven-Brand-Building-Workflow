@@ -1,8 +1,8 @@
 import { createApp } from 'vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
 
-/* Replace the legacy 不/是 segmented controls in the SBU 业务三问 card with
-   a toggle switch. The two hidden buttons keep their legacy click handlers
+/* Replace the runtime 不/是 segmented controls in the SBU 业务三问 card with
+   a toggle switch. The two hidden buttons keep their runtime click handlers
    (tq update, status, verdict, autosave); the switch proxies clicks to them. */
 export function enhanceToggles(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return

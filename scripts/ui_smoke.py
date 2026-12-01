@@ -54,7 +54,7 @@ def api_route(route):
         route.fulfill(status=200, content_type="application/json", body=(
             '{"provider":"deepseek","baseUrl":"https://api.deepseek.com","model":"test",'
             f'"temperature":1.0,"backendUrl":"{BASE}","apiKeyExists":false,"active":"deepseek",'
-            '"providers":[],"legacyKeyPending":false}'
+            '"providers":[],"unmappedKeyPending":false}'
         ), headers=headers)
         return
     if "/api/state" in url and method == "GET":

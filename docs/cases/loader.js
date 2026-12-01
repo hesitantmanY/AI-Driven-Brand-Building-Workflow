@@ -8,7 +8,7 @@
  load(brand) — full 5-work state object
  load(brand, {works:[...]}) — partial state, rest = WorkN.defaultData()
 
- The case file layout is documented in docs/cases/SCHEMA.md.
+ The case file layout follows each WorkN.defaultData() shape.
  ============================================================ */
 (function(){
  'use strict';

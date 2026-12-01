@@ -84,12 +84,12 @@ beforeEach(() => {
     w1DeltaRows: vi.fn(() => []),
     valueSummaryBlock: vi.fn(host => {
       const el = document.createElement('div')
-      el.className = 'legacy-value-summary'
+      el.className = 'runtime-value-summary'
       host.appendChild(el)
     }),
     decisionCardBlock: vi.fn(host => {
       const el = document.createElement('div')
-      el.className = 'legacy-decision'
+      el.className = 'runtime-decision'
       host.appendChild(el)
     }),
     weightsBlock: vi.fn(host => {
@@ -99,12 +99,12 @@ beforeEach(() => {
     }),
     marketMatrixBlock: vi.fn(host => {
       const el = document.createElement('div')
-      el.className = 'legacy-market-matrix'
+      el.className = 'runtime-market-matrix'
       host.appendChild(el)
     }),
     painMapBlock: vi.fn(host => {
       const el = document.createElement('div')
-      el.className = 'legacy-pain-map'
+      el.className = 'runtime-pain-map'
       host.appendChild(el)
     }),
     topicsBlock: vi.fn(host => {
@@ -114,7 +114,7 @@ beforeEach(() => {
     }),
     sellingPointBlock: vi.fn(host => {
       const el = document.createElement('div')
-      el.className = 'legacy-selling-point'
+      el.className = 'runtime-selling-point'
       host.appendChild(el)
     }),
     channelBlock: vi.fn(host => {

@@ -2,12 +2,11 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// FastAPI serves the legacy app and /api on 8765. Vite dev proxies there so
-// the Vue shell can load legacy scripts (workshop*.js, lib/*.js, cases) while
-// the migration is in progress.
+// FastAPI serves the domain runtime and /api on 8765. Vite proxies those
+// resources so the Vue entry can load its script manifest during development.
 const backend = process.env.BACKEND_URL || 'http://127.0.0.1:8765'
 
-const legacyPaths = [
+const runtimePaths = [
   '/api',
   '/docs',
   '/lib',
@@ -20,7 +19,7 @@ const legacyPaths = [
   '/workshop3.js',
   '/workshop4.js',
   '/workshop5.js',
-  '/legacy-core.js',
+  '/core-runtime.js',
   '/tokens.css',
   '/interaction.css',
   '/workshop5-editorial.css',
@@ -40,6 +39,6 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: Object.fromEntries(legacyPaths.map(p => [p, backend])),
+    proxy: Object.fromEntries(runtimePaths.map(p => [p, backend])),
   },
 })

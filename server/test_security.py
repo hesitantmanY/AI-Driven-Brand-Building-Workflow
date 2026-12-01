@@ -66,7 +66,7 @@ def test_missing_data_dir_is_created_on_startup_cleanup() -> None:
         base = Path(d) / "data"
         with patch.object(storage, "DATA_DIR", base):
             ok("server/data starts absent", not base.exists())
-            storage.remove_legacy_auto_snapshots()
+            storage.remove_obsolete_auto_snapshots()
             ok("startup cleanup creates missing server/data", base.is_dir())
 
 
@@ -131,7 +131,7 @@ def test_api_key_lives_in_env_not_config_or_api_response() -> None:
             env_text = (base / ".env").read_text(encoding="utf-8")
             ok("secret stored per-provider (LLM_API_KEY_DEEPSEEK)",
                f"LLM_API_KEY_DEEPSEEK='{secret}'" in env_text, env_text)
-            ok("no bare legacy LLM_API_KEY line written",
+            ok("no bare runtime LLM_API_KEY line written",
                "LLM_API_KEY=" not in env_text.replace("LLM_API_KEY_DEEPSEEK", ""))
 
             config_module.save_config({
@@ -179,7 +179,7 @@ def test_per_provider_keys_are_isolated() -> None:
                by2.get("deepseek") is True)
 
 
-def test_legacy_single_slot_key_pending_until_claimed() -> None:
+def test_runtime_single_slot_key_pending_until_claimed() -> None:
     with TemporaryDirectory() as d:
         base = Path(d)
         with (
@@ -192,10 +192,10 @@ def test_legacy_single_slot_key_pending_until_claimed() -> None:
                 "provider: deepseek\nbaseUrl: https://api.deepseek.com\n"
                 "model: m\ntemperature: 1.0\nbackendUrl: http://localhost:8765\n",
                 encoding="utf-8")
-            (base / ".env").write_text("LLM_API_KEY='sk-legacy'\n", encoding="utf-8")
+            (base / ".env").write_text("LLM_API_KEY='sk-runtime'\n", encoding="utf-8")
             pub = config_module.public_config()
-            ok("legacy bare key → legacyKeyPending=true", pub.get("legacyKeyPending") is True)
-            ok("legacy bare key not auto-attached to any provider",
+            ok("unmapped bare key → unmappedKeyPending=true", pub.get("unmappedKeyPending") is True)
+            ok("unmapped bare key not auto-attached to any provider",
                pub.get("apiKeyExists") is False and
                all(p["apiKeyExists"] is False for p in pub["providers"]),
                str(pub.get("providers")))
@@ -203,10 +203,10 @@ def test_legacy_single_slot_key_pending_until_claimed() -> None:
             config_module.save_config({"provider": "deepseek", "baseUrl": "https://api.deepseek.com",
                                        "model": "m", "temperature": 1.0, "apiKey": "sk-new"})
             pub2 = config_module.public_config()
-            ok("claiming key clears legacy pending", pub2.get("legacyKeyPending") is False)
+            ok("claiming key clears unmapped pending", pub2.get("unmappedKeyPending") is False)
             ok("new key attached to deepseek slot",
                pub2["apiKeyExists"] is True and
-               "sk-legacy" not in (base / ".env").read_text(encoding="utf-8"))
+               "sk-runtime" not in (base / ".env").read_text(encoding="utf-8"))
 
 
 def test_config_endpoint_never_returns_key() -> None:
@@ -410,7 +410,7 @@ test_state_api_rejects_traversal_project_id()
 test_snapshot_id_is_never_a_path()
 test_api_key_lives_in_env_not_config_or_api_response()
 test_per_provider_keys_are_isolated()
-test_legacy_single_slot_key_pending_until_claimed()
+test_runtime_single_slot_key_pending_until_claimed()
 test_config_endpoint_never_returns_key()
 test_backend_url_restricted_to_loopback_origin()
 test_upload_size_limits()

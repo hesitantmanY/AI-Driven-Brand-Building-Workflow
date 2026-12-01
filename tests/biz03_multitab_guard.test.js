@@ -15,7 +15,7 @@ function ok(name, cond, detail){
   else { fail++; console.log('FAIL ' + name + (detail ? ' — ' + String(detail).slice(0,200) : '')); }
 }
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'legacy-core.js'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'core-runtime.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'app.js'), 'utf8');
 const historyJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'history.js'), 'utf8');
 const storeJs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lib', 'store.js'), 'utf8');

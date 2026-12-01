@@ -4,8 +4,8 @@ Model (single save concept):
 - 保存 = persist current.json + explicitly create ONE version.
 - Versions are manual. Empty name → time-named (type "time"), pruned to the
   newest MAX_TIME_SNAPSHOTS. Custom name → type "named", kept forever.
-- No auto snapshots: the legacy auto_* files are removed by
-  remove_legacy_auto_snapshots() at server startup.
+- No auto snapshots: the runtime auto_* files are removed by
+  remove_obsolete_auto_snapshots() at server startup.
 """
 from __future__ import annotations
 
@@ -307,8 +307,8 @@ def _cleanup_time_snapshots(project_id: str, keep: int = MAX_TIME_SNAPSHOTS) -> 
             pass
 
 
-def remove_legacy_auto_snapshots() -> None:
-    """One-time migration: delete legacy auto_*.json snapshots (the auto-snapshot
+def remove_obsolete_auto_snapshots() -> None:
+    """One-time migration: delete runtime auto_*.json snapshots (the auto-snapshot
     feature was removed). Idempotent — safe to call on every startup."""
     # 启动时 server/data 可能尚不存在（首次运行/清理后）；迁移本身要先把
     # 数据根目录建出来，不能让启动被 FileNotFoundError 打断。

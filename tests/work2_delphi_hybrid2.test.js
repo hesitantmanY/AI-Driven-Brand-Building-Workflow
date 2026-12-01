@@ -36,7 +36,7 @@ ok('delphi default: Hybrid 2 fields present',
   d.recruitment && Array.isArray(d.recruitment.perspectives) &&
   Array.isArray(d.personas) && d.userHosted === true &&
   d.finalWeights === null && d.status === 'idle' && d.phase === null && d.drifted === false);
-ok('delphi default: legacy fields kept (compat)',
+ok('delphi default: runtime fields kept (compat)',
   'panel' in d && 'round1' in d && 'round2' in d && 'weights' in d);
 
 // ---- convergeWeights: 5 personas, mean + per-axis normalization ----
@@ -132,20 +132,20 @@ ok('backfill: all-zero weights → no write, original kept',
   tinyZero.attractiveness.categories[0].indicators[0].weight === 0.5);
 
 // ---- migrateDelphiWeights: one-time backfill + release, idempotent ----
-const legacy = W2.defaultData();
-const legacyInds = legacy.attractiveness.categories[0].indicators;
-legacy.delphi.finalWeights = {
-  attractiveness: { [legacyInds[0].id]: 0.5, [legacyInds[1].id]: 0.5 },
+const runtime = W2.defaultData();
+const runtimeInds = runtime.attractiveness.categories[0].indicators;
+runtime.delphi.finalWeights = {
+  attractiveness: { [runtimeInds[0].id]: 0.5, [runtimeInds[1].id]: 0.5 },
   competitiveness: {}
 };
 ok('migration: backfills stored weights from finalWeights (returns undefined per migrate contract)',
-  W2.migrateDelphiWeights(legacy) === undefined &&
-  Math.abs(legacy.attractiveness.categories[0].weight - 1) < 0.001 &&
-  legacy.attractiveness.categories[0].indicators.every(i=>Math.abs(i.weight - 0.5) < 0.001));
+  W2.migrateDelphiWeights(runtime) === undefined &&
+  Math.abs(runtime.attractiveness.categories[0].weight - 1) < 0.001 &&
+  runtime.attractiveness.categories[0].indicators.every(i=>Math.abs(i.weight - 0.5) < 0.001));
 ok('migration: releases finalWeights and marks done',
-  legacy.delphi.finalWeights === null && legacy.delphi.status === 'done' && legacy.delphi.drifted === false);
+  runtime.delphi.finalWeights === null && runtime.delphi.status === 'done' && runtime.delphi.drifted === false);
 ok('migration: idempotent — second call is a no-op',
-  W2.migrateDelphiWeights(legacy) === undefined && legacy.delphi.finalWeights === null);
+  W2.migrateDelphiWeights(runtime) === undefined && runtime.delphi.finalWeights === null);
 
 // ---- persona card shape used by User 主持 hosted UI ----
 w2state.delphi.personas = [{

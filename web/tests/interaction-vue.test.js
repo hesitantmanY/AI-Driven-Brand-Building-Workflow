@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { installInteractionBridge } from '../src/legacy/interaction-bridge'
+import { installInteractionBridge } from '../src/bridges/interaction-bridge'
 
 let cleanupBridge = null
 
@@ -26,7 +26,7 @@ function makeEl(tag, attrs = {}, ...children) {
   return node
 }
 
-function installLegacyInteraction(state) {
+function installRuntimeInteraction(state) {
   const source = fs.readFileSync(path.resolve(__dirname, '../../docs/lib/interaction.js'), 'utf8')
   const factory = new Function(
     'window',
@@ -102,7 +102,7 @@ describe('Interaction Vue overlay', () => {
 
   it('wires choose, undo, notices, tooltips, and toast through the bridge', async () => {
     cleanupBridge = installInteractionBridge()
-    const interaction = installLegacyInteraction(window.state)
+    const interaction = installRuntimeInteraction(window.state)
     await nextTick()
 
     const choice = interaction.choose({

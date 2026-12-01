@@ -14,7 +14,7 @@ function paramValue(value) {
   return first == null ? null : String(first)
 }
 
-/* Mirrors legacy App.posFromUrl(): a malformed w drops w and s together but
+/* Mirrors runtime App.posFromUrl(): a malformed w drops w and s together but
    still lets a valid case deep link through; no position params returns null. */
 export function parsePositionQuery(query = {}) {
   const rawW = paramValue(query.w)

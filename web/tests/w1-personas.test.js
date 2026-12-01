@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import W1PersonaCard from '../src/workshops/w1/W1PersonaCard.vue'
-import { installW1PersonasBridge } from '../src/legacy/w1-personas-bridge'
+import { installW1PersonasBridge } from '../src/bridges/w1-personas-bridge'
 import { useWork1Store } from '../src/stores/work1'
 import { pinia } from '../src/stores'
 
@@ -49,7 +49,7 @@ beforeEach(() => {
 })
 
 describe('W1 persona store slice', () => {
-  it('hydrates personas and writes through to the legacy array', () => {
+  it('hydrates personas and writes through to the runtime array', () => {
     const { store, slice } = hydratePersonas([persona({ id: 'a' })])
     expect(store.data.personas).toHaveLength(1)
 

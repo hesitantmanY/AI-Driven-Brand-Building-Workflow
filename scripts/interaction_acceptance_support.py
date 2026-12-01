@@ -117,7 +117,7 @@ class Harness:
         response = route.fetch(url=self.base + path)
         if parsed.path == "/api/config" and request.method == "GET":
             data = response.json()
-            data.update(backendUrl=self.base, apiKeyExists=False, legacyKeyPending=False)
+            data.update(backendUrl=self.base, apiKeyExists=False, unmappedKeyPending=False)
             route.fulfill(response=response, json=data)
         else:
             route.fulfill(response=response)

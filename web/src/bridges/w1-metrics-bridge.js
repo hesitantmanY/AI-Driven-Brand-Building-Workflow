@@ -1,21 +1,20 @@
 import { createApp } from 'vue'
-import W1RecommendationsStep from '../workshops/w1/W1RecommendationsStep.vue'
+import W1MetricsStep from '../workshops/w1/W1MetricsStep.vue'
 import { pinia } from '../stores'
 import { useWork1Store } from '../stores/work1'
 
-/* Complete-Vue W1 recommendations step (1.8). The legacy shell still owns the
-   step chrome (title, rail, CTAs); this replaces only
-   Work1.render.recommendations with a Vue component backed by the shared
-   work1 slice. Risk chips keep Interaction.removeItem; the AI draft is an
-   imperative island. */
+/* Complete-Vue W1 metrics step (1.4 CBBE). The runtime shell still owns the
+   step chrome (title, rail, CTAs); this replaces only Work1.render.metrics
+   with a Vue component backed by the shared work1 slice via the Pinia store.
+   Deletes keep the runtime cascade service (Work1.removeMetric). */
 const mounted = new WeakMap()
 
-export function installW1RecommendationsBridge() {
+export function installW1MetricsBridge() {
   const Work1 = window.Work1
-  if (!Work1 || Work1.__recommendationsVue) return
-  Work1.__recommendationsVue = true
+  if (!Work1 || Work1.__metricsVue) return
+  Work1.__metricsVue = true
 
-  Work1.render.recommendations = function (sec) {
+  Work1.render.metrics = function (sec) {
     const plate = sec.querySelector('.plate')
     if (!plate) return
 
@@ -27,13 +26,13 @@ export function installW1RecommendationsBridge() {
     }
 
     const host = document.createElement('div')
-    host.className = 'w1-recommendations-vue-host'
+    host.className = 'w1-metrics-vue-host'
     plate.appendChild(host)
 
     const store = useWork1Store(pinia)
     store.hydrate(window.__gbw?.getState?.()?.work1)
 
-    const app = createApp(W1RecommendationsStep)
+    const app = createApp(W1MetricsStep)
     app.use(pinia)
     app.mount(host)
     mounted.set(sec, { app, host })

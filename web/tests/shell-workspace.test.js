@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ShellTopNotices from '../src/components/shell/ShellTopNotices.vue'
-import { installShellWorkspaceBridge } from '../src/legacy/shell-workspace-bridge'
+import { installShellWorkspaceBridge } from '../src/bridges/shell-workspace-bridge'
 
 let cleanupBridge = null
 

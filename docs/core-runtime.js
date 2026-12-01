@@ -1,4 +1,4 @@
-/* Hand-maintained legacy asset (promoted from docs/global-brand-building.html when the legacy page was retired, 2026-11-29). */
+/* Hand-maintained runtime asset (promoted from docs/global-brand-building.html when the runtime page was retired, 2026-11-29). */
 
 /* ============================================================
    CORE STATE & UTILITIES
@@ -822,7 +822,7 @@ var Work4={steps:[],defaultData:()=>({})};
 var Work5={steps:[],defaultData:()=>({})};
 
 
-/* Vue migration bridge: expose the legacy state object for Vue stores.
+/* Vue migration bridge: expose the runtime state object for Vue stores.
    replaceState is the M1b single entry point for whole-state swaps: classic
    callers use it so the Vue state service can hydrate every Pinia store. */
 if (typeof window !== 'undefined') {

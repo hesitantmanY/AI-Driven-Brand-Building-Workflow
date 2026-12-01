@@ -2,9 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { useWork1Store } from '../../stores/work1'
 
-/* 1.5 「运行合成调研」— independent module. The question designer stays legacy;
+/* 1.5 「运行合成调研」— independent module. The question designer stays runtime;
    this block is Vue. Settings go through Pinia actions; the run pipeline stays
-   legacy (Work1.runSurvey / analyzeResponses / clearResponses) because it owns
+   runtime (Work1.runSurvey / analyzeResponses / clearResponses) because it owns
    the Runner lock, resume checkpoints and the analysis backfill. */
 const store = useWork1Store()
 const root = ref(null)
@@ -21,7 +21,7 @@ const TIERS = [
   { n: 4, name: '丰富', desc: '更稳分布', time: '约 40–90 秒', het: '异质性与一致性最好，成本更高', tok: '约 12–25k', badge: '' },
 ]
 
-/* Legacy runSurvey writes status/progress on the raw survey object; the bridge
+/* Runtime runSurvey writes status/progress on the raw survey object; the bridge
    bumps surveyRevision on every refreshDynamic('survey'). Reading the revision
    here keeps this snapshot fresh without replacing the shared survey object. */
 const survey = computed(() => {

@@ -67,10 +67,10 @@ const Store = require(path.join(__dirname, '..', 'docs', 'lib', 'store.js'));
   ok('load returns state', loaded && loaded.work1.sbu.name === 'X');
   ok('load GETs /api/state?project_id=default', calls.some(c => c.url === 'http://localhost:9999/api/state?project_id=default'));
 
-  // migrateFromLocalStorage: legacy key → config PUT + state PUT + remove
+  // migrateFromLocalStorage: stored key → config PUT + state PUT + remove
   fakeStore['gbw_atelier_v1'] = JSON.stringify({
     meta: {},
-    settings: { api: { provider: 'deepseek', baseUrl: 'https://x', model: 'm', temperature: 1, backendUrl: 'http://b', apiKey: 'legacy-secret' } },
+    settings: { api: { provider: 'deepseek', baseUrl: 'https://x', model: 'm', temperature: 1, backendUrl: 'http://b', apiKey: 'stored-secret' } },
     work1: {}
   });
   handlers = [
@@ -83,7 +83,7 @@ const Store = require(path.join(__dirname, '..', 'docs', 'lib', 'store.js'));
   const configPut = calls.find(c => c.url === 'http://localhost:9999/api/config' && c.method === 'PUT');
   const statePut = calls.find(c => c.url === 'http://localhost:9999/api/state' && c.method === 'PUT');
   ok('migrate returns merged state', migrated && migrated.merged === true);
-  ok('migrate PUTs config with legacy key', configPut && configPut.body.apiKey === 'legacy-secret');
+  ok('migrate PUTs config with stored key', configPut && configPut.body.apiKey === 'stored-secret');
   ok('migrate masks key in state', statePut && statePut.body.state.settings.api.apiKey === '********');
   ok('migrate removes localStorage key', fakeStore['gbw_atelier_v1'] == null);
 

@@ -1243,7 +1243,7 @@ Work3.entrySuggestion = function(x, y){
 };
 
 /* 矩阵派生选择：扇面/切分线自动选中，手动确认过的保留原值。
-   Vue 切片调用同一函数（legacy render 的旧路径仍保留自己的内联逻辑）。 */
+   Vue 切片调用同一函数（runtime render 的旧路径仍保留自己的内联逻辑）。 */
 Work3.syncMatrixSelection = function(){
   const pts=Work3.computeMatrix().filter(p=>(p.name||'').trim());
   const cuts=Work3.effectiveCuts();

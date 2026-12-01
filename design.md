@@ -96,7 +96,7 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   The thin progress line is dropped for this variant; other AI buttons keep it.
 - Step / cross-workshop CTA: ink pill (`999px`), paper text, 32px paper arrow badge;
   hover expands a green (`--color-switch-on`) blob from the left and rotates the
-  arrow 90°. The legacy onclick and MVO gate are unchanged.
+  arrow 90°. The runtime onclick and MVO gate are unchanged.
 - Secondary and add: paper fill, ink text and rule border; add labels name the object.
 - Delete, clear and overwrite: warning text and border are visible at rest; labels name the object and range.
   W1 competitor rows use the supplied circular bin template instead: a 40px
@@ -135,7 +135,7 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   chip rows). Hover is restrained: the hovered card lifts and scales, siblings
   soften and blur, but only while a cell is actually hovered, no card is open
   and no field has focus; reduced motion keeps only an opacity change. No
-  avatar/imagery. Delete uses the bin template (legacy confirm/undo service);
+  avatar/imagery. Delete uses the bin template (runtime confirm/undo service);
   print reveals collapsed editors.
 - W1 一键生成 CTA (scenario head): ink card with display title + body
   description + paper arrow circle; hover expands the paper circle into a
@@ -147,12 +147,12 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   template (16px, 1px rule); the scoring table keeps dense but soft inputs
   (blue focus glow), monospaced actual/Δ columns (Δ warn/focus colours at
   ±1.5); delete is the bin template (40px card-level, 32px in rows); add
-  buttons are paper/rule secondary buttons without the legacy underline; the
+  buttons are paper/rule secondary buttons without the runtime underline; the
   AI draft reuses the circle template; the intro (notice + legend) and summary
   are soft blocks; the health panel only appears when there are gaps (warn
   left edge) — a "structure complete" card must not be rendered.
 - W1 recommendations (1.8, complete Vue slice): the three horizons are soft
-  textareas inside the legacy rec-list grid (time tag + title, no hairline);
+  textareas inside the runtime rec-list grid (time tag + title, no hairline);
   risks use the soft tag input and chips with Interaction undo; the AI circle
   bar's running state uses the supplied bouncing-balls loader (three ink balls
   with soft shadows on the paper running bar, reduced-motion disabled).
@@ -199,7 +199,7 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   use 32px/40px bin buttons; tier ownership uses blue check-squares; W2
   primary/ghost/danger buttons and SelectMenu triggers expose the shared
   hover/focus states. The matrix remains an imperative `renderMatrix` island
-  inside a Vue host so the legacy chart contract stays intact.
+  inside a Vue host so the runtime chart contract stays intact.
 - W3 scenarios (3.1, complete Vue slice: `W3ScenariosStep.vue` +
   `W3ScenariosAi.vue` + `stores/work3.js` + `w3-bridge.js`, skinned by
   `w3.css`): the upstream-context card uses the macOS window skin (light-blue
@@ -215,7 +215,7 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   them and the missing-tier1 warning, and demo personas are intentionally
   unnamed (P1/P2… is display-only). Persona-card 「展开详情」 stays clickable
   under the demo lock; editors remain read-only.
-- W3 卖点挖掘 (3.2, legacy-rendered): the local real-corpus input module is
+- W3 卖点挖掘 (3.2, runtime-rendered): the local real-corpus input module is
   gone; only a read-only composition block (local real + simulated + Work1
   upstream sources) remains above the simulated-corpus generator. That
   generator's running state uses the paper-colored bouncing-balls loader. The
@@ -238,7 +238,7 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
   `resolvePainBinding`; `healCandidatesPain()` runs before hydration.
 - W3 scoring & matrix (3.4, complete Vue slice): soft scoring inputs and
   dimension management fields, `.w3-check` blue check-squares for 显示扇面 /
-  入选, the legacy `renderMatrix` chart as an imperative island, a ranking
+  入选, the runtime `renderMatrix` chart as an imperative island, a ranking
   table, and the migration-path AI island. Derived selection runs through
   `Work3.syncMatrixSelection` so manual picks survive.
 - W3 value proposition (3.5, complete Vue slice): draggable core-selling-point
@@ -249,20 +249,20 @@ Section padding is generous: `xl` between sub-steps, `2xl` between workshops.
 - W3 identity (3.6, complete Vue slice): soft MBTI field, persona-trait tag
   editor, 5 slogan cards with soft inputs / 选定 / bin delete; the AI pipeline
   is `Work3.runIdentityPipeline`.
-- W1 scenario matrix (legacy-rendered): cards are 16px paper cards with
+- W1 scenario matrix (runtime-rendered): cards are 16px paper cards with
   `--shadow-card`; scenario/name/anchor fields use the soft input template; the
   关联画像 checkboxes use the same blue check squares as 消息设置; 删除场景 is the
   supplied 50px bin button (two-part SVG, lid tilts 160° on red hover), marked
   up by `Work1.binScenarioIcons` with per-card clip ids. 一键生成 is an ink CTA
   card (title + description + paper arrow circle; hover expands a green fill);
   「添加画像」is the green slide-cover add button. Restyled by
-  `web/src/styles/scenario-matrix.css` + the shared legacy CSS; markup/handlers
-  stay legacy.
+  `web/src/styles/scenario-matrix.css` + the shared runtime CSS; markup/handlers
+  stay runtime.
 - 消息设置 (AI context settings, `ai_context.js`): 16px paper card with
   `--shadow-card`, body-font summary row with a border-drawn chevron
   (collapsed ▾ / open ▴), mono sentence-case group captions, 18px blue
   (`#2196F3`) check squares with a white tick, soft select, mono preview block,
-  ghost reset button. Square legacy rules are overridden by
+  ghost reset button. Square runtime rules are overridden by
   `web/src/styles/ai-settings.css`; markup and behaviour stay in
   `ai_context.js`.
 - Settings modal: floating 16 px card with the supplied 30 px dismiss (red hover),

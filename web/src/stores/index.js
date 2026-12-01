@@ -8,13 +8,13 @@ import { useWork4Store } from './work4'
 import { useWork5Store } from './work5'
 
 // Single Pinia instance shared by the shell app and the per-step Vue apps
-// mounted into legacy-rendered steps during the incremental migration.
+// mounted into runtime-rendered steps during the incremental migration.
 export const pinia = createPinia()
 
 let hydrationInstalled = false
 
 /* M1b: one replaceState() hydrates all five workshop stores plus appStore.
-   Called once from main.js; safe to call before the legacy state exists. */
+   Called once from main.js; safe to call before the runtime state exists. */
 export function installStoreHydration() {
   if (hydrationInstalled) return
   hydrationInstalled = true

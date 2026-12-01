@@ -450,21 +450,21 @@ def _a12(h):
 
 
 def _a13(h):
-    legacy_payload = "# 旧格式导入\n<!-- data:" + json.dumps({
+    runtime_payload = "# 旧格式导入\n<!-- data:" + json.dumps({
         "work1": {"sbu": {"name": "导入后的业务"}},
         "work2": {"meta": {"schemaVersion": 1}, "markets": []},
         "work4": {"place": {"keyPartners": ["旧格式伙伴"]}},
     }, ensure_ascii=False) + " -->"
-    for kind, legacy in (("reset", False), ("import", False), ("import", True), ("w5-sync", False)):
+    for kind, runtime in (("reset", False), ("import", False), ("import", True), ("w5-sync", False)):
         _protect_seed(h, "后置保存失败前业务")
         persisted = _server_works(h)
-        label = kind + (" / 部分旧 schema" if legacy else "")
+        label = kind + (" / 部分旧 schema" if runtime else "")
         injection = """saveNow=async()=>{
             __arcQA.saves++;if(__arcQA.saves===2)return false;
             return __arcQA.save();
         };"""
         with _instrument(h, injection):
-            _protected_start(h, kind, legacy_payload if legacy else None)
+            _protected_start(h, kind, runtime_payload if runtime else None)
             notice = h.page.locator('#interactionNotices [data-notice-key="' + kind + '"]')
             message = notice.inner_text()
             h.check(label + "后置失败说明已更新", "内容已更新但未保存" in message and "未被覆盖" not in message, message)
@@ -476,7 +476,7 @@ def _a13(h):
             expected = "" if kind == "reset" else "导入后的业务" if kind == "import" else "后置保存失败前业务"
             h.check(label + "结果确已应用", h.page.evaluate("state.work1.sbu.name") == expected and (kind != "w5-sync" or "后置保存失败前业务" in h.page.evaluate("state.work5.ch1_business")))
             _no_success(h, label + "后置失败无全部完成反馈")
-            if legacy:
+            if runtime:
                 h.check("旧 schema 导入迁移没有虚报已保存", not any("已保存" in text for text in _toasts(h)), _toasts(h))
                 h.check("旧 schema 伙伴迁移保留来源内容", h.page.evaluate("state.work4.place.keyPartners.some(p=>typeof p==='object' && p.name==='旧格式伙伴')"))
         notice.get_by_role("button", name="重试保存", exact=True).click()

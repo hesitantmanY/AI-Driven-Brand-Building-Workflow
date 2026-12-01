@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ShellSummary from '../src/components/shell/ShellSummary.vue'
-import { installShellSummaryBridge } from '../src/legacy/shell-summary-bridge'
+import { installShellSummaryBridge } from '../src/bridges/shell-summary-bridge'
 import { App } from '../src/services/app'
 
 let cleanupBridge = null

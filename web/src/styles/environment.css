@@ -1,6 +1,6 @@
 /* W1 environment step — Vue card layout (2026-11-29).
    Same sectioned-card pattern as the W1 SBU slice: numbered cards, display
-   headings, soft inputs. Replaces the legacy long-form hairline layout. */
+   headings, soft inputs. Replaces the runtime long-form hairline layout. */
 
 /* ---------- 01 PEST ---------- */
 .env-pest-grid {

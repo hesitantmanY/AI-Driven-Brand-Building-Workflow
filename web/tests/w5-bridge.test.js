@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import router from '../src/router'
-import { installW5Bridge } from '../src/legacy/w5-bridge'
+import { installW5Bridge } from '../src/bridges/w5-bridge'
 import { pinia } from '../src/stores'
 import { useWork5Store } from '../src/stores/work5'
 
@@ -145,17 +145,17 @@ describe('W5 Vue bridge', () => {
   })
 
   it('routes autoSync through the store action boundary', async () => {
-    const legacyAutoSync = vi.fn(async () => {
+    const runtimeAutoSync = vi.fn(async () => {
       window.__gbw.getState().work5.ch1_business = '自动同步结果'
       return true
     })
-    window.Work5.autoSync = legacyAutoSync
+    window.Work5.autoSync = runtimeAutoSync
     installW5Bridge()
 
     const result = await window.Work5.autoSync()
 
     expect(result).toBe(true)
-    expect(legacyAutoSync).toHaveBeenCalledTimes(1)
+    expect(runtimeAutoSync).toHaveBeenCalledTimes(1)
     expect(useWork5Store(pinia).data.ch1_business).toBe('自动同步结果')
   })
 })

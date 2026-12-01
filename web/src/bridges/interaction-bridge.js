@@ -14,7 +14,7 @@ export function installInteractionBridge() {
   const app = createApp(InteractionOverlay)
   app.mount(host)
 
-  const legacyShowToast = window.showToast
+  const runtimeShowToast = window.showToast
   window.__gbwInteractionVue = true
   window.showToast = (message, ms = 1800) => {
     window.dispatchEvent(new CustomEvent('gbw:toast', { detail: { message, ms } }))
@@ -23,7 +23,7 @@ export function installInteractionBridge() {
   activeTeardown = () => {
     try { app.unmount() } catch (_) { /* host already detached */ }
     host.remove()
-    if (legacyShowToast) window.showToast = legacyShowToast
+    if (runtimeShowToast) window.showToast = runtimeShowToast
     delete window.__gbwInteractionVue
     activeTeardown = null
   }

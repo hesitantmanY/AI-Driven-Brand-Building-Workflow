@@ -7,7 +7,7 @@
  'use strict';
 
 const UI = {
-  // 2026-09-01 候选 4：步骤挂载契约（ADR 0001 语义原样保留）。
+  // 2026-09-01 候选 4：步骤挂载契约（既有语义原样保留）。
   // mountGuard：已渲染 → refreshDynamic 并返回 false；否则返回 true 继续全量重渲染。
   mountGuard(sec, W, id){
     if(!sec) return false;

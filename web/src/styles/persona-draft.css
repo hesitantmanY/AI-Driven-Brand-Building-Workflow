@@ -1,5 +1,5 @@
 /* persona 一键生成 modal + drawer reskin (2026-11-29, /app only).
-   Overrides the square legacy pd-* rules from legacy.css; markup and the
+   Overrides the square runtime pd-* rules from core.css; markup and the
    draft state machine stay in docs/workshop1.js. */
 
 /* ---------- modal ---------- */

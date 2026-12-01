@@ -1,4 +1,4 @@
-/* Subtabs bridge — keep the legacy renderSubtabs content, then add a sliding
+/* Subtabs bridge — keep the runtime renderSubtabs content, then add a sliding
    indicator sized to the current tab count. The active class is still toggled
    by App.goStep; the indicator moves via CSS :has() (no second controller). */
 
@@ -24,9 +24,9 @@ export function installSubtabBridge() {
   const App = window.App
   if (!App || App.__subtabBridge) return
   App.__subtabBridge = true
-  const legacyRender = App.renderSubtabs
+  const runtimeRender = App.renderSubtabs
   App.renderSubtabs = function (n) {
-    legacyRender.call(this, n)
+    runtimeRender.call(this, n)
     syncSubtabSlidebar()
   }
   const bar = document.getElementById('subtabsBar')

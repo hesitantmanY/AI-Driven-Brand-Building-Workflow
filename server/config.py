@@ -6,7 +6,7 @@ Multi-provider layout (2026-09-03, 决策 grilling 锁定):
 - server/.env:   每家一行 `LLM_API_KEY_<厂商大写>='sk-…'`（600 权限）。
 - 旧单槽（config.yaml 顶层 provider/baseUrl/model + .env 裸 LLM_API_KEY）
   自动按「老 provider 名」迁入新结构；裸 LLM_API_KEY **不自动归属任何厂商**
-  （legacyKeyPending=true，等用户在设置里把 Key 配给正确的厂商——
+  （unmappedKeyPending=true，等用户在设置里把 Key 配给正确的厂商——
   历史上单槽 era 存在 provider 与 Key 错配，自动归位会固化错账）。
   任一厂商存入新 Key 或用户「丢弃旧 Key」后裸行删除。
 
@@ -27,7 +27,7 @@ CONFIG_FILE = SERVER_DIR / "config.yaml"
 ENV_FILE = SERVER_DIR / ".env"
 
 KEY_PREFIX = "LLM_API_KEY_"
-LEGACY_KEY = "LLM_API_KEY"
+UNMAPPED_KEY = "LLM_API_KEY"
 _NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]{0,31}$")
 
 # 无配置文件时的出厂默认（仅 deepseek；其余厂商由前端 providers.js 预填保存）
@@ -190,7 +190,7 @@ backendUrl: {_quote(full['backendUrl'])}
         env = _read_env()
         env[_env_key(name)] = f"'{api_key}'"
         # 认领旧裸 Key：只要任一厂商存了新 Key，旧行即删
-        env.pop(LEGACY_KEY, None)
+        env.pop(UNMAPPED_KEY, None)
         _write_env(env)
 
     return load_config()
@@ -202,7 +202,7 @@ def _provider_names() -> list[str]:
 
 def public_config() -> dict[str, Any]:
     """完整公开视图：激活套平铺字段（旧形状兼容）+ active + providers（无 Key）
-    + legacyKeyPending。"""
+    + unmappedKeyPending。"""
     cfg = load_config()
     key = cfg.pop("apiKey", "")
     full = _full()
@@ -219,7 +219,7 @@ def public_config() -> dict[str, Any]:
         }
         for n in sorted(full["providers"])
     ]
-    cfg["legacyKeyPending"] = LEGACY_KEY in env
+    cfg["unmappedKeyPending"] = UNMAPPED_KEY in env
     return cfg
 
 
@@ -230,10 +230,10 @@ def clear_provider_key(name: str) -> None:
     _del_env_key(_env_key(name))
 
 
-def discard_legacy_key() -> bool:
+def discard_unmapped_key() -> bool:
     """删除旧裸 LLM_API_KEY 行。返回是否真的存在过。"""
     env = _read_env()
-    if LEGACY_KEY not in env:
+    if UNMAPPED_KEY not in env:
         return False
-    _del_env_key(LEGACY_KEY)
+    _del_env_key(UNMAPPED_KEY)
     return True

@@ -164,7 +164,7 @@ describe('W3 mining Vue slice', () => {
     wrapper.unmount()
   })
 
-  it('adds a pain row and deletes through the legacy service', async () => {
+  it('adds a pain row and deletes through the runtime service', async () => {
     const { slice } = hydrate()
     const wrapper = mountStep()
     await flushPromises()
@@ -213,7 +213,7 @@ describe('W3 stale LDA repair', () => {
 })
 
 describe('W3 mining AI islands', () => {
-  it('wires the simulated-corpus button to the legacy generator', async () => {
+  it('wires the simulated-corpus button to the runtime generator', async () => {
     hydrate()
     const wrapper = mount(W3MiningSimAi, { global: { plugins: [pinia] } })
     await flushPromises()
@@ -226,7 +226,7 @@ describe('W3 mining AI islands', () => {
     wrapper.unmount()
   })
 
-  it('wires the pain-map button to the legacy pipeline with the domino loader', async () => {
+  it('wires the pain-map button to the runtime pipeline with the domino loader', async () => {
     hydrate()
     const wrapper = mount(W3MiningPainAi, { global: { plugins: [pinia] } })
     await flushPromises()

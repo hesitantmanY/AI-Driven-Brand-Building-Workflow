@@ -1,6 +1,6 @@
 /* W1 customer-persona cards (2026-11-29).
    One card per persona, mounted by w1-personas-bridge.js as a direct child of
-   the legacy #personaList. Staggered two-column flow (per user: not the strict
+   the runtime #personaList. Staggered two-column flow (per user: not the strict
    a/b/c mosaic): natural card heights, right column offset 32px; an open card
    spans the full width, collapses the grid to one column and disables the
    mosaic hover. */

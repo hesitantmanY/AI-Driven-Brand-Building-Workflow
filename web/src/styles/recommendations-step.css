@@ -1,5 +1,5 @@
 /* 1.8 策略建议 — complete Vue slice (2026-11-29).
-   Reuses the legacy rec-list grid/heads; the three horizons are soft
+   Reuses the runtime rec-list grid/heads; the three horizons are soft
    textareas and the risks use the soft tag input + chips. */
 
 .w1-recommendations-vue {
@@ -27,7 +27,7 @@
   border: none;
 }
 
-/* Legacy `.rec-list textarea` draws the bottom-rule field; override with the
+/* Runtime `.rec-list textarea` draws the bottom-rule field; override with the
    soft template (higher specificity wins). */
 .w1-recommendations-vue .rec-list textarea {
   width: 100%;

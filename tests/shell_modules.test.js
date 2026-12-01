@@ -13,12 +13,16 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const htmlSrc = read('web/index.html');
-const coreSrc = read('docs/legacy-core.js');
+const coreSrc = read('docs/core-runtime.js');
 const appServiceSrc = read('web/src/services/app.js');
 const runnerServiceSrc = read('web/src/services/runner.js');
 const shellViewSrc = read('web/src/views/ShellView.vue');
-const legacyAppSrc = read('docs/lib/app.js');
-const w2BridgeSrc = read('web/src/legacy/w2-bridge.js');
+const shellBootstrapSrc = read('web/src/services/shell-bootstrap.js');
+const runtimeLoaderSrc = read('web/src/runtime/load-runtime.js');
+const bridgesSrc = read('web/src/bridges/index.js');
+const mainSrc = read('web/src/main.js');
+const runtimeAppSrc = read('docs/lib/app.js');
+const w2BridgeSrc = read('web/src/bridges/w2-bridge.js');
 
 let pass = 0, fail = 0;
 function ok(name, cond, detail){
@@ -26,30 +30,42 @@ function ok(name, cond, detail){
   else { fail++; console.log('FAIL ' + name + (detail ? ' — ' + detail : '')); }
 }
 
-ok('shell loads lib/backend.js', /<script src="\/lib\/backend\.js\?v=\d+"><\/script>/.test(htmlSrc));
-ok('shell loads extracted shell libs',
+ok('index has one Vue module entry and no manual runtime tags',
+  /<script type="module" src="\/src\/main\.js"><\/script>/.test(htmlSrc) &&
+  (htmlSrc.match(/<script\b/g) || []).length === 1);
+ok('runtime loader keeps backend loading',
+  /'\/lib\/backend\.js\?v=\d+'/.test(runtimeLoaderSrc));
+ok('runtime loader keeps extracted shell libs',
   ['store','ui','settings','savepanel','demomenu','history','schema_migrate','markdown_exchange']
-    .every(n => new RegExp('<script src="/lib/' + n + '\\.js\\?v=\\d+"><\\/script>').test(htmlSrc)));
-ok('shell no longer loads legacy lib/app.js', !/\/lib\/app\.js/.test(htmlSrc));
-ok('shell no longer loads legacy lib/runner.js', !/\/lib\/runner\.js/.test(htmlSrc));
-ok('legacy files remain on disk for node tests',
+    .every(n => new RegExp("'\\/lib\\/" + n + "\\.js\\?v=\\d+'").test(runtimeLoaderSrc)));
+ok('runtime loader excludes Vue App and Runner services',
+  !/\/lib\/app\.js/.test(runtimeLoaderSrc) &&
+  !/\/lib\/runner\.js/.test(runtimeLoaderSrc));
+ok('runtime loader keeps global dependency order',
+  runtimeLoaderSrc.indexOf('/core-runtime.js') < runtimeLoaderSrc.indexOf('/lib/backend.js') &&
+  runtimeLoaderSrc.indexOf('/lib/backend.js') < runtimeLoaderSrc.indexOf('/workshop1.js') &&
+  runtimeLoaderSrc.indexOf('/workshop5.js') < runtimeLoaderSrc.indexOf('/cases/bundle.js'));
+ok('main loads runtime before pinia hydration and Vue mount',
+  /await loadRuntime\(\)[\s\S]*installStoreHydration\(\)[\s\S]*createApp\(App\)/.test(mainSrc));
+ok('runtime files remain on disk for node tests',
   fs.existsSync(path.join(root, 'docs', 'lib', 'app.js')) &&
   fs.existsSync(path.join(root, 'docs', 'lib', 'runner.js')));
 
 ok('App service assigns the window.App facade', /window\.App\s*=\s*App/.test(appServiceSrc));
 ok('Runner service assigns the window.Runner facade', /window\.Runner\s*=\s*Runner/.test(runnerServiceSrc));
-ok('shell installs App/state/Runner services',
-  /installAppService/.test(shellViewSrc) &&
-  /installStateService/.test(shellViewSrc) &&
-  /installRunner/.test(shellViewSrc));
-ok('shell installs the W2 complete-Vue bridge',
-  /installW2Bridge/.test(shellViewSrc) &&
+ok('shell view delegates startup to one bootstrap service',
+  /startShell\(vueRouter\)/.test(shellViewSrc) &&
+  /installAppService/.test(shellBootstrapSrc) &&
+  /installStateService/.test(shellBootstrapSrc) &&
+  /installRunner/.test(shellBootstrapSrc));
+ok('bridge manifest installs the W2 complete-Vue bridge',
+  /installW2Bridge/.test(bridgesSrc) &&
   /Work2\.render\[step\]/.test(w2BridgeSrc) &&
   /useWork2Store/.test(w2BridgeSrc));
-ok('legacy app.js keeps no URL sync (M1b moves it to Vue Router)',
-  !/syncUrl\s*\(\)\s*\{/.test(legacyAppSrc) &&
-  !/posFromUrl\s*\(\)\s*\{/.test(legacyAppSrc) &&
-  !/restoreFromUrl\s*\(\)\s*\{/.test(legacyAppSrc));
+ok('runtime app.js keeps no URL sync (M1b moves it to Vue Router)',
+  !/syncUrl\s*\(\)\s*\{/.test(runtimeAppSrc) &&
+  !/posFromUrl\s*\(\)\s*\{/.test(runtimeAppSrc) &&
+  !/restoreFromUrl\s*\(\)\s*\{/.test(runtimeAppSrc));
 
 ok('inline core has no const Runner', !/const Runner = \{/.test(coreSrc));
 ok('inline core has no const Backend', !/const Backend = \{/.test(coreSrc));

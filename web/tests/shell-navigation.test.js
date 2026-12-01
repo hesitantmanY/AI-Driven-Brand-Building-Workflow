@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ShellWorkshopTabs from '../src/components/shell/ShellWorkshopTabs.vue'
 import ShellSubtabs from '../src/components/shell/ShellSubtabs.vue'
-import { installShellNavigationBridge } from '../src/legacy/shell-navigation-bridge'
+import { installShellNavigationBridge } from '../src/bridges/shell-navigation-bridge'
 import { pinia } from '../src/stores'
 import { useAppStore } from '../src/stores/app'
 
@@ -90,7 +90,7 @@ describe('shell navigation Vue slices', () => {
     wrapper.unmount()
   })
 
-  it('keeps Vue-owned subtabs instead of rebuilding them through legacy innerHTML', async () => {
+  it('keeps Vue-owned subtabs instead of rebuilding them through runtime innerHTML', async () => {
     document.body.innerHTML = `
       <nav class="tabs" id="workTabs"></nav>
       <nav class="subtabs" id="subtabsBar"></nav>
@@ -101,8 +101,8 @@ describe('shell navigation Vue slices', () => {
         { id: 'survey', label: '1.5 合成调研' },
       ],
     }
-    const legacyRender = vi.fn()
-    window.App = { renderSubtabs: legacyRender, goWork: vi.fn(), goStep: vi.fn() }
+    const runtimeRender = vi.fn()
+    window.App = { renderSubtabs: runtimeRender, goWork: vi.fn(), goStep: vi.fn() }
 
     cleanupBridge = installShellNavigationBridge()
     await nextTick()
@@ -111,7 +111,7 @@ describe('shell navigation Vue slices', () => {
     expect(document.querySelectorAll('#subtabsBar .subtab')).toHaveLength(2)
 
     window.App.renderSubtabs(1)
-    expect(legacyRender).not.toHaveBeenCalled()
+    expect(runtimeRender).not.toHaveBeenCalled()
     expect(document.querySelectorAll('#subtabsBar .subtab')).toHaveLength(2)
   })
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Move the masthead summary bar to a Vue component while keeping `App.updateSummary()` and legacy save-status writers as the behavior source.
+**Goal:** Move the masthead summary bar to a Vue component while keeping `App.updateSummary()` and runtime save-status writers as the behavior source.
 
 **Architecture:** `ShellSummary.vue` owns the summary DOM and listens to shell-chrome events. `App` emits typed events and only falls back to direct DOM writes when `#summaryBar` is not Vue-owned.
 
@@ -22,7 +22,7 @@
 
 **Files:**
 - Create: `web/src/components/shell/ShellSummary.vue`
-- Create: `web/src/legacy/shell-summary-bridge.js`
+- Create: `web/src/bridges/shell-summary-bridge.js`
 - Test: `web/tests/shell-summary.test.js`
 
 **Interfaces:**

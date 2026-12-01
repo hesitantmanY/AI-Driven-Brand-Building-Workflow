@@ -101,7 +101,7 @@ describe('W3 work3 store (scenarios slice)', () => {
     expect(slice.context.tier1).toBeNull()
   })
 
-  it('writes fields, needs, persona links and selection back to the legacy slice', () => {
+  it('writes fields, needs, persona links and selection back to the runtime slice', () => {
     const { store, slice } = hydrate()
     store.setScenarioField(0, 'name', '有婴儿的家庭')
     store.setNeedStrength(0, 'pain', '11')
@@ -214,7 +214,7 @@ describe('W3 scenarios Vue slice', () => {
     wrapper.unmount()
   })
 
-  it('deletes through the legacy Work3 service with the bin trigger', async () => {
+  it('deletes through the runtime Work3 service with the bin trigger', async () => {
     hydrate()
     const { wrapper } = await mountStep()
 

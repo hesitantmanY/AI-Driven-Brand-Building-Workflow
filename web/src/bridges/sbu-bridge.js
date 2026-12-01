@@ -1,4 +1,4 @@
-/* W1 SBU grouping bridge — after the legacy render, wrap the 7 sbu cells,
+/* W1 SBU grouping bridge — after the runtime render, wrap the 7 sbu cells,
    the 业务三问 block and the 边界声明 callout into semantic cards. Cell and
    block nodes (listeners, country-field refs, verdict closure, boundary
    textarea closure) move intact; only wrappers change. Re-renders recreate
@@ -89,8 +89,8 @@ export function groupSbu(sec) {
   grid.replaceWith(cards)
 }
 
-/* Replace the legacy plain "✓ 35 字" text with the green confirmation badge
-   from the supplied checkbox template. The legacy updateCountHint() rewrites
+/* Replace the runtime plain "✓ 35 字" text with the green confirmation badge
+   from the supplied checkbox template. The runtime updateCountHint() rewrites
    textContent on every input; the bridge is called again from the step's
    input listener and re-applies the badge. Animation only on the first
    transition from unmet -> met, not on every keystroke. */

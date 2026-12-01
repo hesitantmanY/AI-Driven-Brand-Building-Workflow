@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useWork1Store } from '../../stores/work1'
 import W1RecommendationsAiDraft from './W1RecommendationsAiDraft.vue'
 
-/* 1.8 策略建议 — complete Vue slice. Legacy state stays the persistence
+/* 1.8 策略建议 — complete Vue slice. Runtime state stays the persistence
    source: the three horizons go through Pinia actions; risk chips keep
    Interaction.removeItem (undo). */
 const store = useWork1Store()

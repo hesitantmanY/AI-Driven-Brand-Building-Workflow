@@ -140,7 +140,7 @@ describe('W5 store writes', () => {
     expect(slice.ch4_mix.pTable.price.nums).toBe('99 欧元')
   })
 
-  it('runs a legacy service as an action and rehydrates the live slice afterwards', async () => {
+  it('runs a runtime service as an action and rehydrates the live slice afterwards', async () => {
     const { store, slice } = hydrate()
     window.Work5.aggregateCh1 = vi.fn(async force => {
       slice.ch1_business = force ? '强制汇总' : '汇总'
@@ -148,7 +148,7 @@ describe('W5 store writes', () => {
       return true
     })
 
-    const result = await store.runLegacyTask('aggregateCh1', true)
+    const result = await store.runRuntimeTask('aggregateCh1', true)
 
     expect(result).toBe(true)
     expect(slice.ch1_business).toBe('强制汇总')

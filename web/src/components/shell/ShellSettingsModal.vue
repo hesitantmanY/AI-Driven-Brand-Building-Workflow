@@ -14,9 +14,9 @@ function syncTemperature(event) {
     <button class="modal-close" aria-label="关闭设置面板" title="关闭设置面板" @click="invoke('close')">×</button>
     <h2>设置</h2>
     <p class="muted">配置 LLM 提供商与本地服务。API Key 不会离开本机。每家厂商各有自己的 Key；「保存」会把当前厂商设为激活。</p>
-    <div class="warning" id="legacyKeyBanner" style="display:none;margin:0 0 12px">
+    <div class="warning" id="unmappedKeyBanner" style="display:none;margin:0 0 12px">
       检测到旧 key，请到设置中重新配置
-      <button type="button" class="ghost small" @click="invoke('discardLegacy')">丢弃旧 Key</button>
+      <button type="button" class="ghost small" @click="invoke('discardUnmappedKey')">丢弃旧 Key</button>
     </div>
     <div class="field">
       <label for="setProvider">厂商（✓=已配置 Key，保存后激活）</label>

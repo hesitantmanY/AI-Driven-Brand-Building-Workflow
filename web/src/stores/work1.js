@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
-/* W1 migration store. During the incremental migration the legacy `state`
+/* W1 migration store. During the incremental migration the runtime `state`
    object remains the persistence source; this store wraps the same work1
    slice reactively and exposes explicit actions for migrated steps.
-   Nested objects assigned by hydrate are the live legacy objects, so every
+   Nested objects assigned by hydrate are the live runtime objects, so every
    action below writes through to `state.work1` before autosave(). */
 const emptySbu = () => ({
   name: '', category: '', stage: '', scope: '', countries: [], summary: '',
@@ -83,7 +83,7 @@ const newId = prefix => prefix + '_' + Math.random().toString(36).slice(2, 10)
 const newMetricId = newId
 const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value)
 
-/* Legacy Work1.render.metrics healed imported/old metrics on every render
+/* Runtime Work1.render.metrics healed imported/old metrics on every render
    (string secondaries → objects, forecast → selfScore, target dropped). The
    Vue slice owns that migration now; idempotent and in place. */
 function normalizeMetrics(metrics) {
@@ -105,12 +105,12 @@ function normalizeMetrics(metrics) {
   return metrics
 }
 
-/* Legacy runtime migrations from Work1.render.environment. Idempotent and
-   in place so the store and the legacy state keep sharing the same objects. */
+/* Core migrations from Work1.render.environment. Idempotent and
+   in place so the store and the runtime state keep sharing the same objects. */
 function normalizeEnvironment(env) {
   let changed = false
   if (typeof env.competitors === 'string') {
-    env._legacyCompetitors = env.competitors
+    env._runtimeCompetitors = env.competitors
     env.competitors = []
     changed = true
   }
@@ -189,7 +189,7 @@ export const useWork1Store = defineStore('work1', () => {
   const personaTagProxies = new Map()
   const valuesTagProxies = new Map()
   let riskProxy = null
-  // Legacy Work1.runSurvey mutates the raw survey object (status/progress) and
+  // Runtime Work1.runSurvey mutates the raw survey object (status/progress) and
   // calls refreshDynamic; the bridge bumps this so the Vue run module re-reads
   // those raw writes without replacing the shared survey object.
   const surveyRevision = ref(0)
@@ -406,7 +406,7 @@ export const useWork1Store = defineStore('work1', () => {
     return competitorProxy
   }
 
-  /* AI draft result: only fill blanks, as the legacy environment step did. */
+  /* AI draft result: only fill blanks, as the runtime environment step did. */
   function applyEnvironmentDraft(result) {
     if (!result) return false
     const d = data.environment
@@ -472,7 +472,7 @@ export const useWork1Store = defineStore('work1', () => {
     save()
   }
 
-  /* Derived smile-curve conclusion on render: mirrors the legacy build(),
+  /* Derived smile-curve conclusion on render: mirrors the runtime build(),
      which updates the in-memory conclusion without marking the workspace
      dirty. User edits go through setSmileCurve() + autosave. */
   function syncSmileDerived(value, signature) {
@@ -485,7 +485,7 @@ export const useWork1Store = defineStore('work1', () => {
 
   /* Imported data can miss or duplicate persona ids. Resolve by unique id
      first, then fall back to the render index. This keeps scenario/survey
-     join keys valid without reordering the legacy array. */
+     join keys valid without reordering the runtime array. */
   function findPersona(id, index) {
     const list = data.personas || []
     if (id) {
@@ -517,7 +517,7 @@ export const useWork1Store = defineStore('work1', () => {
 
   /* Stable per-(id,key,index) proxy so Interaction.removeItem can rely on
      identity (`live === items`) for both removal and undo restoration. Every
-     trap reads the live legacy array; every splice autosaves. */
+     trap reads the live runtime array; every splice autosaves. */
   function personaTagList(id, key, index) {
     const cacheKey = `${id || ''}\u0000${key}\u0000${index == null ? '' : index}`
     const cached = personaTagProxies.get(cacheKey)
@@ -608,8 +608,8 @@ export const useWork1Store = defineStore('work1', () => {
     return true
   }
 
-  /* Mirrors the legacy number input: empty → null, otherwise clamp to 1-10
-     (parseInt keeps the legacy truncation). Returns the value to echo back
+  /* Mirrors the runtime number input: empty → null, otherwise clamp to 1-10
+     (parseInt keeps the runtime truncation). Returns the value to echo back
      into the DOM (the component rewrites the input). */
   function setMetricSelfScore(dimIndex, secIndex, raw) {
     const secondary = metricSecondary(dimIndex, secIndex)

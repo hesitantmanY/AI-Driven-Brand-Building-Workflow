@@ -1,6 +1,6 @@
 /* M2a — 「本步流程」left rail.
-   W1 keeps the legacy form; the rail is Vue. The wide shell applies only when
-   the active step actually has a rail, so W2–W5 legacy layouts stay at 1180. */
+   W1 keeps the runtime form; the rail is Vue. The wide shell applies only when
+   the active step actually has a rail, so W2–W5 runtime layouts stay at 1180. */
 
 .step-main {
   min-width: 0;

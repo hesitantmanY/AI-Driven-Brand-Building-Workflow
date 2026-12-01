@@ -85,7 +85,7 @@ describe('W1 survey run store actions', () => {
     expect(slice.survey.ragContext).toBe('行业资料')
   })
 
-  it('bumps a revision for legacy run progress', () => {
+  it('bumps a revision for runtime run progress', () => {
     const { store } = hydrateSurvey()
     expect(store.surveyRevision).toBe(0)
     store.bumpSurveyRevision()
@@ -204,7 +204,7 @@ describe('W1 survey run module (Vue)', () => {
     delete window.Runner
   })
 
-  it('shows live status/progress from legacy raw writes after a revision bump', async () => {
+  it('shows live status/progress from runtime raw writes after a revision bump', async () => {
     const { store, slice } = hydrateSurvey({ survey: { status: 'running', progress: { done: 0, total: 12 } } })
     const wrapper = mountRun()
     expect(wrapper.find('.survey-status').text()).toBe('进行中 0/12')
@@ -233,7 +233,7 @@ describe('W1 survey run module (Vue)', () => {
     wrapper.unmount()
   })
 
-  it('delegates run/analyze/clear to the legacy services', async () => {
+  it('delegates run/analyze/clear to the runtime services', async () => {
     hydrateSurvey()
     const wrapper = mountRun()
 

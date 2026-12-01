@@ -2,44 +2,42 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import { pinia, installStoreHydration } from './stores'
+import { loadRuntime } from './runtime/load-runtime'
 
-installStoreHydration()
+import './styles/index.css'
 
-// Legacy seams (API.noContextNotice) need to jump upstream, but Vue Router owns
-// `?w=&s=&case=` exclusively — so expose a push-only helper instead of letting
-// classic code touch the URL or call App.goWork/goStep.
-window.__gbw = window.__gbw || {}
-window.__gbw.navigate = query =>
-  router.push({ query: { ...router.currentRoute.value.query, ...query } })
-// Keep the legacy cascade order: workshop5-editorial -> bulk legacy -> interaction.
-import './styles/workshop5-editorial.css'
-import './styles/legacy.css'
-import './styles/interaction.css'
-import './styles/stepper.css'
-import './styles/chrome.css'
-import './styles/soft.css'
-import './styles/tabs.css'
-import './styles/type.css'
-import './styles/cta.css'
-import './styles/ai-draft.css'
-import './styles/ai-settings.css'
-import './styles/environment.css'
-import './styles/metrics-step.css'
-import './styles/persona-card.css'
-import './styles/scenario-matrix.css'
-import './styles/persona-draft.css'
-import './styles/settings-button.css'
-import './styles/settings-modal.css'
-import './styles/workshop-fields.css'
-import './styles/survey-step.css'
-import './styles/survey-run.css'
-import './styles/analysis-step.css'
-import './styles/values-step.css'
-import './styles/recommendations-step.css'
-import './styles/w2.css'
-import './styles/w3.css'
-import './styles/w4.css'
-import './styles/w5.css'
-import './styles/template-checkbox.css'
+function showBootFailure(error) {
+  console.error('[runtime load]', error)
+  const root = document.getElementById('app')
+  if (!root) return
+  root.textContent = ''
+  const panel = document.createElement('main')
+  panel.className = 'boot-failure'
+  const title = document.createElement('h1')
+  title.textContent = '工作台加载失败'
+  const detail = document.createElement('p')
+  detail.textContent = String(error?.message || error)
+  panel.append(title, detail)
+  root.appendChild(panel)
+}
 
-createApp(App).use(pinia).use(router).mount('#app')
+async function boot() {
+  try {
+    await loadRuntime()
+  } catch (error) {
+    showBootFailure(error)
+    return
+  }
+
+  installStoreHydration()
+
+  // Runtime callers need one push-only navigation hook, while Vue Router
+  // remains the sole owner of `?w=&s=&case=`.
+  window.__gbw = window.__gbw || {}
+  window.__gbw.navigate = query =>
+    router.push({ query: { ...router.currentRoute.value.query, ...query } })
+
+  createApp(App).use(pinia).use(router).mount('#app')
+}
+
+void boot()

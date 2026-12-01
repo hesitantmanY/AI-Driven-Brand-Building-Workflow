@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { installShellModalsBridge } from '../src/legacy/shell-modals-bridge'
+import { installShellModalsBridge } from '../src/bridges/shell-modals-bridge'
 
 let cleanupBridge = null
 
@@ -14,7 +14,7 @@ describe('shell modal Vue slices', () => {
     `
     window.Settings = {
       close: vi.fn(),
-      discardLegacy: vi.fn(),
+      discardUnmappedKey: vi.fn(),
       onProviderChange: vi.fn(),
       onApiKeyInput: vi.fn(),
       clearKey: vi.fn(),
@@ -61,7 +61,7 @@ describe('shell modal Vue slices', () => {
     await nextTick()
 
     document.querySelector('#settingsModal .modal-close').click()
-    document.querySelector('#legacyKeyBanner button').click()
+    document.querySelector('#unmappedKeyBanner button').click()
     document.getElementById('setProvider').dispatchEvent(new Event('change'))
     document.getElementById('setApiKey').dispatchEvent(new Event('input'))
     document.getElementById('setClearKey').click()
@@ -77,7 +77,7 @@ describe('shell modal Vue slices', () => {
     printGo.click()
 
     expect(window.Settings.close).toHaveBeenCalledTimes(1)
-    expect(window.Settings.discardLegacy).toHaveBeenCalledTimes(1)
+    expect(window.Settings.discardUnmappedKey).toHaveBeenCalledTimes(1)
     expect(window.Settings.onProviderChange).toHaveBeenCalledTimes(1)
     expect(window.Settings.onApiKeyInput).toHaveBeenCalledTimes(1)
     expect(window.Settings.clearKey).toHaveBeenCalledTimes(1)

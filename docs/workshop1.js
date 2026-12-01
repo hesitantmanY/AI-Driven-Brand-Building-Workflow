@@ -454,7 +454,7 @@ const REGION_COUNTRIES = {
   '全球': []
 };
 const REGIONS = ['国内','东南亚','东亚（日韩）','南亚（印度等）','中东','欧洲','北美','拉美','非洲','大洋洲','全球'];
-// Vue migration: expose the shared region data (legacy render still uses it).
+// Vue migration: expose the shared region data (runtime render still uses it).
 Work1.REGIONS = REGIONS;
 Work1.REGION_COUNTRIES = REGION_COUNTRIES;
 
@@ -1058,8 +1058,8 @@ Work1.render.environment = function(sec){
   const plate = sec.querySelector('.plate');
   const d=state.work1.environment;
 
-  // migrate legacy string competitors → drop into a fresh array
-  if(typeof d.competitors==='string'){ d._legacyCompetitors=d.competitors; d.competitors=[]; }
+  // migrate runtime string competitors → drop into a fresh array
+  if(typeof d.competitors==='string'){ d._runtimeCompetitors=d.competitors; d.competitors=[]; }
   if(!Array.isArray(d.competitors)) d.competitors=[];
   if(!d.basics || typeof d.basics!=='object') d.basics=Work1.defaultData().environment.basics;
   ['scale','scope','products','customers','supply'].forEach(k=>{ if(!d.basics[k]) d.basics[k]={actual:'',target:'',source:''}; });
@@ -1503,7 +1503,7 @@ Work1.render.personas = function(sec){
     }},
       el('span',{class:'pa-text'},'添加画像'),
       el('span',{class:'pa-icon','aria-hidden':'true',
-        // legacy el() 走 createElement('svg') 会得到 HTMLUnknownElement；
+        // runtime el() 走 createElement('svg') 会得到 HTMLUnknownElement；
         // 用 innerHTML 让 HTML 解析器建真 SVG（外空 svg 占位 + .pa-plus 显示 +）。
         html:'<svg viewBox="0 0 24 24" height="24" width="24" xmlns="http://www.w3.org/2000/svg"></svg><span class="pa-plus">+</span>'})
     )

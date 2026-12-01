@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
-/* W3 migration store (3.1 scenarios slice). The legacy state object remains the
+/* W3 migration store (3.1 scenarios slice). The runtime state object remains the
    persistence source; hydrate() attaches this reactive facade to the live
    work3 slice and repairs partial/poisoned containers in place, so actions and
-   legacy services (Work3.removeScenario / aiCtxBox) mutate the same persisted
+   runtime services (Work3.removeScenario / aiCtxBox) mutate the same persisted
    objects. */
 
 const NEED_KEYS = ['pain', 'willingness', 'frequency']
@@ -115,9 +115,9 @@ function normalize(slice) {
 export const useWork3Store = defineStore('work3', () => {
   const data = reactive({})
   const revision = ref(0)
-  // The live legacy state.work3 object; top-level replacements (scenarios
+  // The live runtime state.work3 object; top-level replacements (scenarios
   // array, _scenariosGenerated) must be written here as well, not only on the
-  // reactive facade, or autosave/legacy services keep seeing the old values.
+  // reactive facade, or autosave/runtime services keep seeing the old values.
   let liveSlice = null
 
   function bumpRevision() {
@@ -192,7 +192,7 @@ export const useWork3Store = defineStore('work3', () => {
     return data.scenarios.length - 1
   }
 
-  /* AI 重新生成 = 整组覆盖（不追加、不确认），与 legacy onResult 一致。 */
+  /* AI 重新生成 = 整组覆盖（不追加、不确认），与 runtime onResult 一致。 */
   function applyScenariosDraft(result) {
     const rows = result?.scenarios
     if (!Array.isArray(rows) || !rows.length) return false
@@ -231,7 +231,7 @@ export const useWork3Store = defineStore('work3', () => {
   }
 
   /* 下拉绑定：'' 清空、'__custom' 进入自定义（保留 pain 文本）、
-     其他值是痛点 id；绑定后按 legacy 语义带入痛点原文与空证据。 */
+     其他值是痛点 id；绑定后按 runtime 语义带入痛点原文与空证据。 */
   function setCandidatePain(index, painId) {
     const row = candidate(index)
     if (!row) return false
@@ -290,7 +290,7 @@ export const useWork3Store = defineStore('work3', () => {
     return data.candidates.length - 1
   }
 
-  /* AI 起草 = 整组替换（与 legacy onResult 一致），绑定归一走 resolvePainBinding。 */
+  /* AI 起草 = 整组替换（与 runtime onResult 一致），绑定归一走 resolvePainBinding。 */
   function applyCandidatesDraft(result) {
     const rows = result?.candidates
     if (!Array.isArray(rows) || !rows.length) return false

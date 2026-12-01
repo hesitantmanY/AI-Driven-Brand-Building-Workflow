@@ -35,10 +35,10 @@ function mountStep(sec, step) {
   host.className = 'w3-vue-host w3-vue-host--' + step
   plate.appendChild(host)
 
-  // The legacy candidates renderer healed stale pain bindings before painting;
+  // The runtime candidates renderer healed stale pain bindings before painting;
   // keep that migration on the bridge path too.
   if (step === 'candidates') {
-    try { window.Work3?.healCandidatesPain?.() } catch (_) { /* legacy heal is best-effort */ }
+    try { window.Work3?.healCandidatesPain?.() } catch (_) { /* runtime heal is best-effort */ }
   }
   if (step === 'mining') {
     try { window.Work3?.ensureLdaEngine?.() } catch (_) { /* engine guard is best-effort */ }

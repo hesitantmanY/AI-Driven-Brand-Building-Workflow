@@ -136,7 +136,7 @@
   color: var(--color-focus);
 }
 
-/* Legacy table.data rules are `table.data th` (0,1,2); match that specificity
+/* Runtime table.data rules are `table.data th` (0,1,2); match that specificity
    so the bump actually wins (plain .analysis-table th loses). */
 table.analysis-table {
   font-size: 14px;

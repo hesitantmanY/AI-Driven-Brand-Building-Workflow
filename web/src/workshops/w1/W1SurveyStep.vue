@@ -5,9 +5,9 @@ import DeleteBinButton from '../../components/DeleteBinButton.vue'
 import W1SurveyRun from './W1SurveyRun.vue'
 
 /* 1.5 合成消费者调研 — complete Vue slice: question designer + run module.
-   Legacy state stays the persistence source: question edits/reorder/add go
+   Runtime state stays the persistence source: question edits/reorder/add go
    through Pinia actions; deletion keeps Work1.removeQuestion (impact confirm,
-   answer/stat cleanup, undo); generate/rebuild keep the legacy service. */
+   answer/stat cleanup, undo); generate/rebuild keep the runtime service. */
 const store = useWork1Store()
 const root = ref(null)
 
@@ -67,12 +67,12 @@ function deleteLabel(question, index) {
   return '删除问卷题目：' + (name || `第 ${index + 1} 题`)
 }
 
-/* Deletion is the legacy cascade service (answers/stats/themes cleanup). */
+/* Deletion is the runtime cascade service (answers/stats/themes cleanup). */
 function removeQuestion(index, event) {
   window.Work1?.removeQuestion?.(index, event.currentTarget)
 }
 
-/* Native HTML5 drag-and-drop reorder (same semantics as the legacy list). */
+/* Native HTML5 drag-and-drop reorder (same semantics as the runtime list). */
 function onDragStart(index, event) {
   dragIndex.value = index
   dragging.value = index

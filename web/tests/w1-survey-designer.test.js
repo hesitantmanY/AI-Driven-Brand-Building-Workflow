@@ -169,7 +169,7 @@ describe('W1 survey step (Vue designer)', () => {
     wrapper.unmount()
   })
 
-  it('deletes through the legacy cascade service (Work1.removeQuestion)', async () => {
+  it('deletes through the runtime cascade service (Work1.removeQuestion)', async () => {
     hydrateSurvey({ survey: { questions: [question('q1', 'Q1')] } })
     const wrapper = mountStep()
     const bin = wrapper.find('.q-card header .bin-delete')
@@ -180,7 +180,7 @@ describe('W1 survey step (Vue designer)', () => {
     wrapper.unmount()
   })
 
-  it('delegates generate/rebuild to the legacy services', async () => {
+  it('delegates generate/rebuild to the runtime services', async () => {
     hydrateSurvey({ survey: { questions: [question('q1', 'Q1')] } })
     const wrapper = mountStep()
     const buttons = wrapper.findAll('.q-design-actions button')

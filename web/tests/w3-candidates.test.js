@@ -197,7 +197,7 @@ describe('W3 candidates Vue slice', () => {
     wrapper.unmount()
   })
 
-  it('adds and deletes through the legacy Work3 service', async () => {
+  it('adds and deletes through the runtime Work3 service', async () => {
     const { slice } = hydrate()
     const wrapper = mountStep()
     await flushPromises()
@@ -215,7 +215,7 @@ describe('W3 candidates Vue slice', () => {
 })
 
 describe('W3 candidates AI island', () => {
-  it('opts into the legacy prompt and applies the draft', async () => {
+  it('opts into the runtime prompt and applies the draft', async () => {
     let config = null
     window.API.aiCtxBox.mockImplementation(cfg => {
       config = cfg

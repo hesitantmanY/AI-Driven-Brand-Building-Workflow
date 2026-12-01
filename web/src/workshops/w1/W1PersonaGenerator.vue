@@ -200,18 +200,18 @@ function onKeydown(event) {
   if (event.key === 'Escape' && isModal.value) close(true)
 }
 
-function openFromLegacy() { open() }
-function closeFromLegacy() { mode.value = 'idle' }
+function openFromRuntime() { open() }
+function closeFromRuntime() { mode.value = 'idle' }
 
 onMounted(() => {
-  window.addEventListener('gbw:w1-persona-generator-open', openFromLegacy)
-  window.addEventListener('gbw:w1-persona-generator-close', closeFromLegacy)
+  window.addEventListener('gbw:w1-persona-generator-open', openFromRuntime)
+  window.addEventListener('gbw:w1-persona-generator-close', closeFromRuntime)
   document.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('gbw:w1-persona-generator-open', openFromLegacy)
-  window.removeEventListener('gbw:w1-persona-generator-close', closeFromLegacy)
+  window.removeEventListener('gbw:w1-persona-generator-open', openFromRuntime)
+  window.removeEventListener('gbw:w1-persona-generator-close', closeFromRuntime)
   document.removeEventListener('keydown', onKeydown)
 })
 </script>

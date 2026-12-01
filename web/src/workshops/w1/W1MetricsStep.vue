@@ -4,9 +4,9 @@ import { useWork1Store } from '../../stores/work1'
 import DeleteBinButton from '../../components/DeleteBinButton.vue'
 import W1MetricsAiDraft from './W1MetricsAiDraft.vue'
 
-/* 1.4 价值体系（CBBE 指标评分）— complete Vue slice. Legacy state stays the
+/* 1.4 价值体系（CBBE 指标评分）— complete Vue slice. Runtime state stays the
    persistence source: every edit goes through the Pinia work1 actions, while
-   delete keeps the legacy cascade service (Work1.removeMetric →
+   delete keeps the runtime cascade service (Work1.removeMetric →
    Interaction.removeItem + survey question cleanup). */
 const store = useWork1Store()
 const root = ref(null)
@@ -66,7 +66,7 @@ function secondaryDeleteLabel(dim, secondary, index) {
   return deleteLabel('测评点', secondary.name, index, dim.secondaries || [])
 }
 
-/* Deletion is the legacy cascade service: it reports impact (linked survey
+/* Deletion is the runtime cascade service: it reports impact (linked survey
    questions/answers), clears references and rerenders the step. */
 function removeDimension(index, event) {
   window.Work1?.removeMetric?.(index, null, event.currentTarget)

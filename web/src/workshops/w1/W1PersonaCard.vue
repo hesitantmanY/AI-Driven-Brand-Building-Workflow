@@ -5,9 +5,9 @@ import DeleteBinButton from '../../components/DeleteBinButton.vue'
 import { useWork1Store } from '../../stores/work1'
 
 /* One W1 customer-persona card. Mounted per persona by the w1-personas bridge
-   into a direct child of the legacy #personaList (the mosaic cell). Legacy
+   into a direct child of the runtime #personaList (the mosaic cell). Runtime
    state stays the persistence source: every edit goes through the Pinia
-   work1 actions, while delete and tag undo keep their legacy services
+   work1 actions, while delete and tag undo keep their runtime services
    (Work1.removePersona / Interaction.removeItem). Setup is side-effect free
    so cards can be mounted inside App.renderAll's hidden steps and print. */
 const props = defineProps({

@@ -1,4 +1,4 @@
-/* Step / cross-workshop CTA enhancement. The legacy UI.stepNextCta /
+/* Step / cross-workshop CTA enhancement. The runtime UI.stepNextCta /
    nextWorkCta still own the label, onclick and MVO gate; this wrapper only
    rewrites the button content into label + circular arrow badge and adds the
    template class. Old / page does not install this bridge. */
@@ -33,22 +33,22 @@ export function installCtaBridge() {
   const UI = window.UI
   if (!UI || UI.__ctaBridge) return
   UI.__ctaBridge = true
-  const legacyStep = UI.stepNextCta
-  const legacyWork = UI.nextWorkCta
-  const legacyPrev = UI.stepPrevCta
+  const runtimeStep = UI.stepNextCta
+  const runtimeWork = UI.nextWorkCta
+  const runtimePrev = UI.stepPrevCta
   UI.stepNextCta = function (...args) {
-    const cta = legacyStep.apply(this, args)
+    const cta = runtimeStep.apply(this, args)
     enhanceCta(cta)
     return cta
   }
   UI.nextWorkCta = function (...args) {
-    const cta = legacyWork.apply(this, args)
+    const cta = runtimeWork.apply(this, args)
     enhanceCta(cta)
     return cta
   }
-  if (legacyPrev) {
+  if (runtimePrev) {
     UI.stepPrevCta = function (...args) {
-      const cta = legacyPrev.apply(this, args)
+      const cta = runtimePrev.apply(this, args)
       enhanceCta(cta)
       return cta
     }

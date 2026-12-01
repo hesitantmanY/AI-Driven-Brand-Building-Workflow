@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useWork1Store } from '../../stores/work1'
 import W1ValuesAiDraft from './W1ValuesAiDraft.vue'
 
-/* 1.7 客户价值框架 — complete Vue slice. Legacy state stays the persistence
+/* 1.7 客户价值框架 — complete Vue slice. Runtime state stays the persistence
    source: dimension tags and the three axes go through Pinia actions; chip
    removal keeps Interaction.removeItem (undo). */
 const store = useWork1Store()

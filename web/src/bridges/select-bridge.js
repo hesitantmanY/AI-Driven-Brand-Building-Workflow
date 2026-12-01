@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import SelectMenu from '../components/SelectMenu.vue'
 
 /* Replace native selects in the migrated workshop step with the custom menu.
-   The native <select> stays in the DOM (hidden) so legacy onchange handlers,
+   The native <select> stays in the DOM (hidden) so runtime onchange handlers,
    autosave, scope refresh and the demo lock keep working unchanged.
    W1 uses this for .sbu-select / .persona-gender; W2–W4 use it for any native
    select rendered inside the step. The settings provider select has its own
@@ -34,7 +34,7 @@ export function enhanceSelects(root) {
       ariaLabel,
       onSelect: (value) => {
         select.value = value
-        // Legacy onchange/autosave; the native select remains the source.
+        // Runtime onchange/autosave; the native select remains the source.
         select.dispatchEvent(new Event('change', { bubbles: true }))
       },
     })

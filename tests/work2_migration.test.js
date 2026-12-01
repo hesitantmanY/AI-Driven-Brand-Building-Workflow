@@ -81,7 +81,7 @@ ok('competitiveness bucketed (渠道可达→营销渠道, 认证可复用→认
 ok('rubric preserved on migrated indicators',
   aCats.find(c=>c.name==='经济').indicators.find(i=>i.id==='a1').rubric.high === '大');
 
-ok('delphi legacy fields kept (compat)', m.delphi.weights && m.delphi.finalSynthesis === '两轮共识');
+ok('delphi runtime fields kept (compat)', m.delphi.weights && m.delphi.finalSynthesis === '两轮共识');
 ok('delphi.finalWeights ported from old weights', m.delphi.finalWeights && m.delphi.finalWeights.attractiveness.a1 === 0.4);
 ok('delphi.status done', m.delphi.status === 'done');
 

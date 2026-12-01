@@ -135,18 +135,18 @@ ok('bucket: unmatched → first category', buckets[0].indicators.some(i=>i.id===
 ok('bucket: weights normalized within category',
   buckets.every(c => Math.abs(c.indicators.reduce((s,i)=>s+i.weight,0) - (c.indicators.length?1:0)) < 0.001));
 
-// selectedTiers: new schema + legacy fallback
+// selectedTiers: new schema + runtime fallback
 d2.retained = [{id:'m1', name:'新加坡'}, {id:'m2', name:'吉隆坡'}, {id:'m3', name:'雅加达'}];
 d2.decision.tier1.marketId = 'm1';
 d2.decision.tier2.marketIds = ['m2'];
 let tiers = sandbox.Work2.selectedTiers();
 ok('selectedTiers v2: tier1 name', tiers.v === 2 && tiers.tier1.name === '新加坡');
 ok('selectedTiers v2: tier2 list', tiers.tier2.length === 1 && tiers.tier2[0].name === '吉隆坡');
-// legacy fallback
+// runtime fallback
 d2.decision.tier1.marketId = null;
 d2.matrix = { selectedMarketId:'m3', xCut:null, yCut:null, notes:'' };
 tiers = sandbox.Work2.selectedTiers();
-ok('selectedTiers legacy fallback', tiers.v === 1 && tiers.tier1.name === '雅加达');
+ok('selectedTiers runtime fallback', tiers.v === 1 && tiers.tier1.name === '雅加达');
 
 // computeMatrix weighted scoring
 d2.decision.tier1.marketId = null;

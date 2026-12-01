@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { installW3Bridge } from '../src/legacy/w3-bridge'
+import { installW3Bridge } from '../src/bridges/w3-bridge'
 import { pinia } from '../src/stores'
 import { useWork3Store } from '../src/stores/work3'
 
@@ -125,7 +125,7 @@ describe('W3 Vue bridge', () => {
     expect(window.__gbw.getState).toHaveBeenCalled()
   })
 
-  it('mounts the candidates slice and runs the legacy pain heal first', () => {
+  it('mounts the candidates slice and runs the runtime pain heal first', () => {
     installW3Bridge()
     const sec = section()
 

@@ -7,7 +7,7 @@ import W1AnalysisAiDraft from './W1AnalysisAiDraft.vue'
 import W1OpenThemeAi from './W1OpenThemeAi.vue'
 
 /* 1.6 数据分析与回填 — complete Vue slice. Insights and open-theme drafts
-   write through Pinia; only score backfill remains a legacy domain service. */
+   write through Pinia; only score backfill remains a runtime domain service. */
 const store = useWork1Store()
 const root = ref(null)
 

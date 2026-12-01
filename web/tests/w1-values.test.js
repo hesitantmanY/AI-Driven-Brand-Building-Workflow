@@ -64,7 +64,7 @@ describe('W1 values store slice', () => {
     expect(store.data.values.chosenFunctional).toBe('')
   })
 
-  it('writes axes and tags through to the legacy slice', () => {
+  it('writes axes and tags through to the runtime slice', () => {
     const { store, slice } = hydrateValues()
 
     expect(store.setValuesField('chosenFunctional', '可追溯产地')).toBe(true)

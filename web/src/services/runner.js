@@ -1,7 +1,7 @@
 /* Runner service (M1b) — ported from docs/lib/runner.js.
 
    Global single-task lock for AI tasks: pause / abort / progress. The public
-   `window.Runner` facade is installed by installRunner(); legacy workshops
+   `window.Runner` facade is installed by installRunner(); runtime workshops
    keep calling start/togglePause/abort exactly as before. The DOM contract of
    the button (inline progress row, opt-in loaders, parent capture guard) is
    unchanged on purpose — runner_button.test.js locks it. */

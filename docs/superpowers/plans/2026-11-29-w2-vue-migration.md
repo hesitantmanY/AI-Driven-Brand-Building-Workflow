@@ -2,15 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `test-driven-development` for each task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Migrate Workshop 2's `framework`, `evaluate`, and `decision` steps to complete Vue slices while preserving the existing legacy state, AI services, MVO checks, CTAs, case lock, routing, and deletion semantics.
+**Goal:** Migrate Workshop 2's `framework`, `evaluate`, and `decision` steps to complete Vue slices while preserving the existing runtime state, AI services, MVO checks, CTAs, case lock, routing, and deletion semantics.
 
-**Architecture:** `useWork2Store` wraps the live legacy `state.work2` object and exposes explicit actions. A single bridge replaces `Work2.render.framework/evaluate/decision` with Vue hosts; complex AI pipelines, Delphi execution, scoring, convergence, matrix painting, and confirmation/undo logic continue to call legacy `Work2` services. The step title, stepper rail, MVO checks, and CTAs remain owned by the legacy shell.
+**Architecture:** `useWork2Store` wraps the live runtime `state.work2` object and exposes explicit actions. A single bridge replaces `Work2.render.framework/evaluate/decision` with Vue hosts; complex AI pipelines, Delphi execution, scoring, convergence, matrix painting, and confirmation/undo logic continue to call runtime `Work2` services. The step title, stepper rail, MVO checks, and CTAs remain owned by the runtime shell.
 
-**Tech Stack:** Vue 3 SFC, Pinia, Vitest, `@vue/test-utils`, existing legacy globals, FastAPI-served build, Browser Use.
+**Tech Stack:** Vue 3 SFC, Pinia, Vitest, `@vue/test-utils`, existing runtime globals, FastAPI-served build, Browser Use.
 
 ## Global Constraints
 
-- Legacy `state.work2` remains the persistence source; components never assign `state.work2.*` directly.
+- 共享 `state.work2` 仍是持久化真相；组件不直接写 `state.work2.*`。
 - All normal edits go through `useWork2Store` actions; all structural deletes call the existing `Work2.remove*` or `Interaction.removeItem` services.
 - Keep `Work2.mvo`, `Work2.steps`, `Work2.renderStep`, `Work2.rerender`, CTAs, URL routing, and case read-only semantics unchanged.
 - Reuse `Work2.runFrameworkPipeline`, `Work2.fillMissingCats`, `Work2.runPersonas`, `Work2.converge`, `Work2.aiScore`, `Work2.computeMatrix`, `Work2.matrixCuts`, and `Work2.sanitizeTiers`.
@@ -36,7 +36,7 @@
 - [x] **Step 1: Write failing hydration/normalization tests**
 
 ```js
-it('hydrates missing W2 containers from the legacy defaults', () => {
+it('hydrates missing W2 containers from the runtime defaults', () => {
   const { store, slice } = hydrateW2({})
   expect(store.data.candidates).toEqual([])
   expect(store.data.delphi.recruitment.perspectives).toEqual([])
@@ -60,7 +60,7 @@ Expected: FAIL because the placeholder store has no normalization/actions.
 
 - [x] **Step 3: Implement the normalized live-slice store**
 
-Use `reactive` for the top-level slice and preserve nested legacy object identity. Defaults come from `window.Work2.defaultData()`, with idempotent nested healing for:
+Use `reactive` for the top-level slice and preserve nested runtime object identity. Defaults come from `window.Work2.defaultData()`, with idempotent nested healing for:
 
 ```js
 candidates, screening.criteria, retained, attractiveness.categories,
@@ -113,7 +113,7 @@ Expected: all store tests PASS.
 
 **Interfaces:**
 - Consumes: `Work2.runFrameworkPipeline(button, container, cfg)`, `API.aiCtxBox(config)`, `AiContext.mountSettings()`
-- Produces: Vue islands that own Settings mounting and delegate domain work to legacy services
+- Produces: Vue islands that own Settings mounting and delegate domain work to runtime services
 
 - [x] **Step 1: Write failing tests**
 
@@ -142,7 +142,7 @@ Expected: FAIL because components do not exist.
 
 `W2FrameworkAi.vue` mounts `AiContext.mountSettings()` once, reuses `handle.current()` on every click, and changes its label to `重新推导评估体系` when `_pipeDone` or `_frameworkGenerated` is non-empty.
 
-`W2RecruitmentAi.vue` creates the same `API.aiCtxBox` prompt shape as legacy `renderDelphi`, calls a store action to replace perspectives, and rerenders `framework`.
+`W2RecruitmentAi.vue` creates the same `API.aiCtxBox` prompt shape as runtime `renderDelphi`, calls a store action to replace perspectives, and rerenders `framework`.
 
 - [x] **Step 4: Verify GREEN**
 
@@ -161,7 +161,7 @@ Expected: PASS.
 - Test: `web/tests/w2-framework.test.js`
 
 **Interfaces:**
-- Consumes: work2 store, `W2FrameworkAi`, `W2RecruitmentAi`, `DeleteBinButton`, legacy removal/Delphi services
+- Consumes: work2 store, `W2FrameworkAi`, `W2RecruitmentAi`, `DeleteBinButton`, runtime removal/Delphi services
 - Produces: complete Vue framework DOM with candidate/screening/retained/indicator/Delphi controls
 
 - [x] **Step 1: Write failing render tests**
@@ -291,11 +291,11 @@ Expected: FAIL because components do not exist.
 
 - [x] **Step 3: Implement matrix and decision cards**
 
-`W2MatrixChart.vue` calls legacy `renderMatrix` after mount and on reactive matrix changes. Decision tier selection uses `SelectMenu`; rationale, resource percentage, milestones, observation metrics and reevaluation triggers write through store actions. Tier 2/3 checkboxes use the W1 blue check-square styling.
+`W2MatrixChart.vue` calls runtime `renderMatrix` after mount and on reactive matrix changes. Decision tier selection uses `SelectMenu`; rationale, resource percentage, milestones, observation metrics and reevaluation triggers write through store actions. Tier 2/3 checkboxes use the W1 blue check-square styling.
 
 - [x] **Step 4: Implement decision AI island**
 
-Create the exact legacy `API.aiCtxBox` configuration through an imperative island. On result, sanitize tier ids with `Work2.sanitizeTiers`, synchronize tier ownership, rerender, and call `App.updateSummary()`.
+Create the exact runtime `API.aiCtxBox` configuration through an imperative island. On result, sanitize tier ids with `Work2.sanitizeTiers`, synchronize tier ownership, rerender, and call `App.updateSummary()`.
 
 - [x] **Step 5: Verify GREEN**
 
@@ -308,7 +308,7 @@ Expected: PASS.
 ### Task 6: Bridge, Shell Wiring and Shared Hover Styles
 
 **Files:**
-- Create: `web/src/legacy/w2-bridge.js`
+- Create: `web/src/bridges/w2-bridge.js`
 - Modify: `web/src/views/ShellView.vue`
 - Modify: `web/src/main.js`
 - Modify: `web/tests/smoke.test.js`
@@ -318,7 +318,7 @@ Expected: PASS.
 
 **Interfaces:**
 - Consumes: the three W2 Vue steps and the live work2 store
-- Produces: `installW2Bridge()` replacing all three legacy render functions once
+- Produces: `installW2Bridge()` replacing all three runtime render functions once
 
 - [x] **Step 1: Write failing bridge tests**
 
@@ -370,7 +370,7 @@ Expected: PASS.
 **Steps:**
 
 - [x] Run `cd web && npm test`; expected all Vitest tests pass.
-- [x] Run `node scripts/run-tests.js`; expected all legacy/root tests pass.
+- [x] Run `node scripts/run-tests.js`; expected all runtime/root tests pass.
 - [x] Run `cd web && npm run build && npm run verify:build`; expected OK.
 - [x] Run `git diff --check`; expected no output.
 - [x] In Browser Use, verify `/app/?w=2&s=framework`, `evaluate`, and `decision`.

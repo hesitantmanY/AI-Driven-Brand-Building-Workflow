@@ -38,14 +38,14 @@ export function installW5Bridge() {
   Work5.__w5Vue = true
 
   const store = useWork5Store(pinia)
-  const legacyAutoSync = typeof Work5.autoSync === 'function'
+  const runtimeAutoSync = typeof Work5.autoSync === 'function'
     ? Work5.autoSync.bind(Work5)
     : null
 
-  if (legacyAutoSync) {
+  if (runtimeAutoSync) {
     Work5.autoSync = async function (...args) {
       try {
-        return await legacyAutoSync(...args)
+        return await runtimeAutoSync(...args)
       } finally {
         const current = window.__gbw?.getState?.()?.work5
         if (current) store.hydrate(current)
@@ -53,13 +53,13 @@ export function installW5Bridge() {
     }
   }
 
-  const legacyUpstreamLink = typeof Work5.upstreamLink === 'function'
+  const runtimeUpstreamLink = typeof Work5.upstreamLink === 'function'
     ? Work5.upstreamLink.bind(Work5)
     : null
   Work5.upstreamLink = function (work, step, label) {
     const n = Number(work)
     if (!Number.isInteger(n) || n < 1 || n > 4 || typeof document === 'undefined') {
-      return legacyUpstreamLink ? legacyUpstreamLink(work, step, label) : null
+      return runtimeUpstreamLink ? runtimeUpstreamLink(work, step, label) : null
     }
     const button = document.createElement('button')
     button.type = 'button'

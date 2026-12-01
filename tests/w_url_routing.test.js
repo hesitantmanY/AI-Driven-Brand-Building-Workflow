@@ -14,13 +14,13 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
-const legacyApp = read('docs/lib/app.js');
-const coreSrc = read('docs/legacy-core.js');
+const runtimeApp = read('docs/lib/app.js');
+const coreSrc = read('docs/core-runtime.js');
 const routerSrc = read('web/src/router.js');
 const positionSrc = read('web/src/services/position.js');
 const appServiceSrc = read('web/src/services/app.js');
-const shellViewSrc = read('web/src/views/ShellView.vue');
-const htmlSrc = read('web/index.html');
+const shellBootstrapSrc = read('web/src/services/shell-bootstrap.js');
+const runtimeLoaderSrc = read('web/src/runtime/load-runtime.js');
 
 let pass = 0, fail = 0;
 function ok(name, cond, detail){
@@ -54,14 +54,14 @@ if(pagehideBlock){
 }
 
 // BIZ13 退役：不再有 localStorage 位置兜底
-ok('legacy app.js 不再引用 brand.lastPos',
-   !/brand\.lastPos/.test(legacyApp));
+ok('runtime app.js 不再引用 brand.lastPos',
+   !/brand\.lastPos/.test(runtimeApp));
 
 // M1b：旧 App 的 URL 三件套退役
-ok('legacy app.js 不再定义 syncUrl', !/syncUrl\s*\(\)\s*\{/.test(legacyApp));
-ok('legacy app.js 不再定义 posFromUrl', !/posFromUrl\s*\(\)\s*\{/.test(legacyApp));
-ok('legacy app.js 不再定义 restoreFromUrl', !/restoreFromUrl\s*\(\)\s*\{/.test(legacyApp));
-ok('legacy app.js 不再写 history.replaceState', !/history\.replaceState/.test(legacyApp));
+ok('runtime app.js 不再定义 syncUrl', !/syncUrl\s*\(\)\s*\{/.test(runtimeApp));
+ok('runtime app.js 不再定义 posFromUrl', !/posFromUrl\s*\(\)\s*\{/.test(runtimeApp));
+ok('runtime app.js 不再定义 restoreFromUrl', !/restoreFromUrl\s*\(\)\s*\{/.test(runtimeApp));
+ok('runtime app.js 不再写 history.replaceState', !/history\.replaceState/.test(runtimeApp));
 
 // M1b：Vue Router 接管 query
 ok('router 用 afterEach 接收 query 变化',
@@ -78,16 +78,16 @@ ok('writer 保留无关 query 参数', /buildPositionQuery/.test(positionSrc));
 ok('case 深链在 applyRouteQuery 中处理',
    /pos\.case/.test(appServiceSrc) && /toggleDemo/.test(appServiceSrc));
 ok('初始 query 在 App.init 后应用',
-   /applyInitialRoute\(initialQuery\)/.test(shellViewSrc));
-ok('shell 不再加载 legacy app.js', !/\/lib\/app\.js/.test(htmlSrc));
+   /await window\.App\.init\(\)[\s\S]*applyInitialRoute\(initialQuery\)/.test(shellBootstrapSrc));
+ok('runtime loader 不加载 runtime app.js', !/\/lib\/app\.js/.test(runtimeLoaderSrc));
 ok('面包屑与上游跳转统一使用 push',
    !/router\??\.replace\??\.\(\s*\{\s*query/.test(
      ['web/src/workshops/w3/W3ScenariosStep.vue','web/src/workshops/w4/W4ProductStep.vue',
       'web/src/workshops/w5/W5UpstreamButton.vue','web/src/workshops/w5/W5Readiness.vue',
-      'web/src/legacy/w5-bridge.js'].map(read).join('\n')));
+      'web/src/bridges/w5-bridge.js'].map(read).join('\n')));
 
 // M1b：整份状态替换统一入口
-ok('legacy-core 暴露 __gbw.replaceState', /replaceState:\s*\(next\)/.test(coreSrc));
+ok('core-runtime 暴露 __gbw.replaceState', /replaceState:\s*\(next\)/.test(coreSrc));
 ok('history 加载走 replaceState',
    /__gbw\.replaceState\(next\)/.test(read('docs/lib/history.js')));
 

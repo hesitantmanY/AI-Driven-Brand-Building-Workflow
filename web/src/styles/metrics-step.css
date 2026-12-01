@@ -1,6 +1,6 @@
 /* 1.4 价值体系（CBBE 指标评分）— complete Vue slice (2026-11-29).
    Soft card/input template; buttons follow design.md (border emphasis, inset
-   press, no legacy underline); table keeps a dense but soft input variant.
+   press, no runtime underline); table keeps a dense but soft input variant.
    Deletes use the circular bin template (small variant inside table rows). */
 
 .w1-metrics-vue {

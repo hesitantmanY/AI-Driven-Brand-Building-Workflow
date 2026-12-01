@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from config import (
     clear_provider_key,
-    discard_legacy_key,
+    discard_unmapped_key,
     load_config,
     public_config,
     save_config,
@@ -36,7 +36,7 @@ from storage import (
     list_snapshots,
     load_snapshot,
     load_state,
-    remove_legacy_auto_snapshots,
+    remove_obsolete_auto_snapshots,
     rename_snapshot,
     restore_snapshot,
     save_state,
@@ -156,9 +156,9 @@ async def _api_trust_gate(request, call_next):
                                     content={"error": "request body too large"})
     return await call_next(request)
 
-# One-time migration: the auto-snapshot feature was removed; delete legacy
+# One-time migration: the auto-snapshot feature was removed; delete runtime
 # auto_*.json files (idempotent, runs once per process start).
-remove_legacy_auto_snapshots()
+remove_obsolete_auto_snapshots()
 
 
 # ---------------------------------------------------------------------------
@@ -361,10 +361,10 @@ def clear_key_endpoint(a: ProviderAction) -> dict:
     return public_config()
 
 
-@app.post("/api/config/discard-legacy")
-def discard_legacy_endpoint() -> dict:
+@app.post("/api/config/discard-unmapped")
+def discard_unmapped_endpoint() -> dict:
     """删除旧单槽遗留的裸 LLM_API_KEY 行（不自动归属任何厂商）。"""
-    discard_legacy_key()
+    discard_unmapped_key()
     return public_config()
 
 
@@ -530,7 +530,7 @@ DOCS_DIR = ROOT / "docs"
 if DOCS_DIR.exists():
     app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")
     # Vue app (M0). Built separately (web/ -> docs/app/); if the build is
-    # missing, /app/* returns the build hint below (there is no legacy page
+    # missing, /app/* returns the build hint below (there is no runtime page
     # to fall back to since 2026-11-29).
     if APP_DIR.exists():
         app.mount("/app", StaticFiles(directory=str(APP_DIR), html=True), name="app")

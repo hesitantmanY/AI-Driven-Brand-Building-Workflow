@@ -105,20 +105,20 @@ ok('syncContext: valueFramework from work1', c3.valueFramework.length === 3);
 ok('syncContext: unnamed personas get P-number display names', c3.personas[1].name === 'P2', c3.personas[1].name);
 ok('syncContext: named personas are untouched', c3.personas[0].name === '画像', c3.personas[0].name);
 
-// ---- Work 2 read rules: legacy fallback (matrix.selectedMarketId + markets) ----
-const w2legacy = {
+// ---- Work 2 read rules: runtime fallback (matrix.selectedMarketId + markets) ----
+const w2runtime = {
   markets: [{id:'x1', name:'旧市场A', region:'R'}, {id:'x2', name:'旧市场B'}],
   matrix: { selectedMarketId:'x2', xCut:null, yCut:null, notes:'' },
   decision: { rationale:'旧理由', sequence:'', risks:[], nextSteps:'' }
 };
-sandbox.state.work2 = w2legacy;
+sandbox.state.work2 = w2runtime;
 tiers = W2.selectedTiers();
-ok('tiers legacy: fallback to selectedMarketId', tiers.v === 1 && tiers.tier1.name === '旧市场B');
-ok('tiers legacy: rationale from old decision', tiers.tier1.rationale === '旧理由');
-ok('tiers legacy: tier2 empty', tiers.tier2.length === 0);
+ok('tiers runtime: fallback to selectedMarketId', tiers.v === 1 && tiers.tier1.name === '旧市场B');
+ok('tiers runtime: rationale from old decision', tiers.tier1.rationale === '旧理由');
+ok('tiers runtime: tier2 empty', tiers.tier2.length === 0);
 
 W3.syncContext();
-ok('syncContext legacy: targetMarket from fallback', sandbox.state.work3.context.targetMarket === '旧市场B');
+ok('syncContext runtime: targetMarket from fallback', sandbox.state.work3.context.targetMarket === '旧市场B');
 
 // ---- empty work2 → v0 ----
 sandbox.state.work2 = W2.defaultData();

@@ -56,14 +56,14 @@ const Store = {
     }catch{ return null; }
   },
 
-  // One-time migration: legacy localStorage data (and its plaintext key) → server.
+  // One-time migration: browser localStorage data (and its plaintext key) → server.
   async migrateFromLocalStorage(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return null;
       const parsed = JSON.parse(raw);
-      const legacyKey = parsed?.settings?.api?.apiKey || '';
-      if(legacyKey){
+      const storedKey = parsed?.settings?.api?.apiKey || '';
+      if(storedKey){
         try{
           const cfg = await (await fetch(apiUrl('/api/config'))).json();
           if(!cfg.apiKeyExists){
@@ -72,14 +72,14 @@ const Store = {
               body: JSON.stringify({
                 provider:api.provider||cfg.provider, baseUrl:api.baseUrl||cfg.baseUrl,
                 model:api.model||cfg.model, temperature:api.temperature??cfg.temperature,
-                backendUrl:api.backendUrl||cfg.backendUrl, apiKey:legacyKey
+                backendUrl:api.backendUrl||cfg.backendUrl, apiKey:storedKey
               })});
           }
         }catch{}
       }
       const merged = mergeWithDefaults(parsed,{persistMigrations:false});
       // Never persist a plaintext key inside the state file — masked flag only.
-      merged.settings.api.apiKey = legacyKey ? '********' : '';
+      merged.settings.api.apiKey = storedKey ? '********' : '';
       const saved=await fetch(apiUrl('/api/state'), {method:'PUT', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({project_id:this.projectId, state:merged})});
       if(!saved.ok)throw new Error('迁移保存失败: HTTP '+saved.status);

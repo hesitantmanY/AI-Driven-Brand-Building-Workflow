@@ -1,6 +1,6 @@
 /* App service (M1b) — ported from docs/lib/app.js.
 
-   The legacy module stayed behind as the node-test copy; the browser now gets
+   The runtime module stayed behind as the node-test copy; the browser now gets
    this service through installAppService(), which keeps the public
    `window.App` facade that workshops, UI CTAs and the shell markup call.
 
@@ -184,7 +184,7 @@ const App = {
     const fresh = S()
     if (!fresh) return
     fresh.settings.api = { ...cfg, apiKey: cfg.apiKeyExists ? '********' : '' }
-    // 3. Load state from server; first run migrates legacy localStorage data.
+    // 3. Load state from server; first run migrates runtime localStorage data.
     let data = typeof window.Store?.load === 'function' ? await window.Store.load() : null
     if (!data && typeof window.Store?.migrateFromLocalStorage === 'function') {
       data = await window.Store.migrateFromLocalStorage()

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import W1PersonasStep from '../src/workshops/w1/W1PersonasStep.vue'
-import { installW1PersonasBridge } from '../src/legacy/w1-personas-bridge'
+import { installW1PersonasBridge } from '../src/bridges/w1-personas-bridge'
 import { pinia } from '../src/stores'
 import { useWork1Store } from '../src/stores/work1'
 
@@ -117,7 +117,7 @@ describe('W1PersonasStep Vue slice', () => {
     wrapper.unmount()
   })
 
-  it('bridge replaces the legacy personas render and appends one Vue root to the plate', async () => {
+  it('bridge replaces the runtime personas render and appends one Vue root to the plate', async () => {
     const state = {
       work1: {
         sbu: { name: '', category: '', stage: '', scope: '', countries: [], summary: '', threeQuestions: {}, boundary: '', businessType: 'physical' },
@@ -135,8 +135,8 @@ describe('W1PersonasStep Vue slice', () => {
     window.Work1.render.personas(sec)
     await flushPromises()
 
-    expect(window.Work1.render.__legacyPersonas).toBeTypeOf('function')
-    expect(window.Work1.render.__legacyPersonas).not.toHaveBeenCalled()
+    expect(window.Work1.render.__runtimePersonas).toBeTypeOf('function')
+    expect(window.Work1.render.__runtimePersonas).not.toHaveBeenCalled()
     expect(sec.querySelector('.plate .w1-personas-step')).not.toBeNull()
     expect(sec.querySelectorAll('.scenario-card')).toHaveLength(1)
   })

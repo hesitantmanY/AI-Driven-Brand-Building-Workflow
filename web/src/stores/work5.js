@@ -164,7 +164,7 @@ export const useWork5Store = defineStore('work5', () => {
     return true
   }
 
-  async function runLegacyTask(name, ...args) {
+  async function runRuntimeTask(name, ...args) {
     const service = window.Work5?.[name]
     if (typeof service !== 'function') return undefined
     try {
@@ -176,20 +176,20 @@ export const useWork5Store = defineStore('work5', () => {
     }
   }
 
-  const aggregateAll = () => runLegacyTask('aggregateAll')
-  const aggregateCh1 = force => runLegacyTask('aggregateCh1', force)
-  const aiPolish = (field, label, button) => runLegacyTask('aiPolish', field, label, button)
-  const importPest = () => runLegacyTask('importPestFromWork1')
-  const aiSwot = button => runLegacyTask('aiSwot', button)
-  const importTargeting = () => runLegacyTask('importTargeting')
-  const importPositioning = () => runLegacyTask('importPositioning')
-  const import4P = () => runLegacyTask('import4P')
-  const aiPolish4P = button => runLegacyTask('aiPolish4P', button)
-  const aiSummary4P = button => runLegacyTask('aiSummary4P', button)
-  const convert4C = button => runLegacyTask('convert4C', button)
-  const aiReaction = button => runLegacyTask('aiReaction', button)
-  const aiPolishAll = button => runLegacyTask('aiPolishAll', button)
-  const aiOutlook = button => runLegacyTask('aiOutlook', button)
+  const aggregateAll = () => runRuntimeTask('aggregateAll')
+  const aggregateCh1 = force => runRuntimeTask('aggregateCh1', force)
+  const aiPolish = (field, label, button) => runRuntimeTask('aiPolish', field, label, button)
+  const importPest = () => runRuntimeTask('importPestFromWork1')
+  const aiSwot = button => runRuntimeTask('aiSwot', button)
+  const importTargeting = () => runRuntimeTask('importTargeting')
+  const importPositioning = () => runRuntimeTask('importPositioning')
+  const import4P = () => runRuntimeTask('import4P')
+  const aiPolish4P = button => runRuntimeTask('aiPolish4P', button)
+  const aiSummary4P = button => runRuntimeTask('aiSummary4P', button)
+  const convert4C = button => runRuntimeTask('convert4C', button)
+  const aiReaction = button => runRuntimeTask('aiReaction', button)
+  const aiPolishAll = button => runRuntimeTask('aiPolishAll', button)
+  const aiOutlook = button => runRuntimeTask('aiOutlook', button)
 
   return {
     data,
@@ -204,7 +204,7 @@ export const useWork5Store = defineStore('work5', () => {
     setMixField,
     setReactionMechanism,
     setPTableField,
-    runLegacyTask,
+    runRuntimeTask,
     aggregateAll,
     aggregateCh1,
     aiPolish,

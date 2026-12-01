@@ -1,5 +1,5 @@
 /* W1 scenario matrix — complete Vue slice controls (2026-12-01).
-   Markup lives in W1PersonasStep.vue; legacy services remain only for AI
+   Markup lives in W1PersonasStep.vue; runtime services remain only for AI
    generation, scenario/persona deletion cascades, and undo. */
 
 #steps1 .scenario-head-row {

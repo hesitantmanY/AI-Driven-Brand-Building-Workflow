@@ -68,7 +68,7 @@ describe('W1 metrics store slice', () => {
     expect(store.data.metrics._aiGenerated).toBe(false)
   })
 
-  it('normalizes legacy string secondaries and forecast→selfScore in place', () => {
+  it('normalizes runtime string secondaries and forecast→selfScore in place', () => {
     const { slice } = hydrateMetrics({
       metrics: {
         dimensions: [
@@ -86,7 +86,7 @@ describe('W1 metrics store slice', () => {
     expect(secondaries[1].measure).toBe('')
   })
 
-  it('writes dimension names and secondary fields through to the legacy slice', () => {
+  it('writes dimension names and secondary fields through to the runtime slice', () => {
     const { store, slice } = hydrateMetrics({ metrics: { dimensions: [dimension()] } })
 
     store.setMetricDimensionName(0, '品牌功效')
@@ -101,7 +101,7 @@ describe('W1 metrics store slice', () => {
     expect(window.autosave).toHaveBeenCalled()
   })
 
-  it('clamps self scores like the legacy number input', () => {
+  it('clamps self scores like the runtime number input', () => {
     const { store, slice } = hydrateMetrics({ metrics: { dimensions: [dimension()] } })
 
     expect(store.setMetricSelfScore(0, 0, '')).toBeNull()
@@ -209,7 +209,7 @@ describe('W1 metrics step (Vue)', () => {
     wrapper.unmount()
   })
 
-  it('deletes through the legacy cascade service (Work1.removeMetric)', async () => {
+  it('deletes through the runtime cascade service (Work1.removeMetric)', async () => {
     hydrateMetrics({ metrics: { dimensions: [dimension()] } })
     const wrapper = mount(W1MetricsStep, { global: { plugins: [pinia] } })
 

@@ -3,8 +3,8 @@ import { computed } from 'vue'
 
 const props = defineProps({
   checks: { type: Array, default: () => [] },
-  // Bumped by the legacy bridge on input/change and after a step renders.
-  // Passed as a getter so Vue tracks the underlying ref across the legacy
+  // Bumped by the runtime bridge on input/change and after a step renders.
+  // Passed as a getter so Vue tracks the underlying ref across the runtime
   // bridge (a raw Ref prop would not be auto-unwrapped by createApp props).
   revision: { default: 0 },
   getRevision: { type: Function, default: null },

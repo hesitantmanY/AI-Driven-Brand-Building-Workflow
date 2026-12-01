@@ -1,26 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
-// M1b: ShellView installs the Vue App/state services. The smoke test runs in
-// jsdom without the legacy classic scripts, so stub the service entry points.
-vi.mock('../src/services/app', () => ({
-  installAppService: () => { window.App = { init: vi.fn(() => Promise.resolve()) } },
-  applyInitialRoute: vi.fn(() => Promise.resolve()),
-  createPositionWriter: () => vi.fn(),
-  setPositionWriter: vi.fn(),
+// ShellView delegates startup to one service; stub it in jsdom.
+vi.mock('../src/services/shell-bootstrap', () => ({
+  startShell: vi.fn(() => window.App?.init?.()),
 }))
-vi.mock('../src/services/state', () => ({ installStateService: vi.fn() }))
-vi.mock('../src/services/runner', () => ({ installRunner: vi.fn() }))
 import { createPinia, setActivePinia } from 'pinia'
 import ShellView from '../src/views/ShellView.vue'
 import StepperRail from '../src/components/StepperRail.vue'
 import SelectMenu from '../src/components/SelectMenu.vue'
 import ToggleSwitch from '../src/components/ToggleSwitch.vue'
-import { installCtaBridge } from '../src/legacy/cta-bridge'
+import { installCtaBridge } from '../src/bridges/cta-bridge'
 import W1SbuStep from '../src/workshops/w1/W1SbuStep.vue'
 import { useWork1Store } from '../src/stores/work1'
 import { pinia } from '../src/stores'
 import { useAppStore } from '../src/stores/app'
+import { startShell } from '../src/services/shell-bootstrap'
+import router from '../src/router'
 
 describe('M1 shell bridge', () => {
   beforeEach(() => {
@@ -43,14 +39,17 @@ describe('M1 shell bridge', () => {
     expect(store.currentStep).toBe('nope')
   })
 
-  it('renders the legacy shell markup and hands off to App.init', async () => {
-    const wrapper = mount(ShellView, { attachTo: document.body })
+  it('renders the shell markup and delegates boot to startShell', async () => {
+    const wrapper = mount(ShellView, {
+      attachTo: document.body,
+      global: { plugins: [router] },
+    })
     await flushPromises()
 
     expect(wrapper.find('.masthead').exists()).toBe(true)
     expect(wrapper.find('#workArea').exists()).toBe(true)
-    expect(wrapper.find('#steps1').exists()).toBe(true)
     expect(wrapper.find('#settingsModal').exists()).toBe(true)
+    expect(startShell).toHaveBeenCalledTimes(1)
     expect(window.App.init).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
@@ -155,7 +154,7 @@ describe('M1 shell bridge', () => {
     wrapper.unmount()
   })
 
-  it('CTA bridge wraps the legacy step CTA with label + arrow badge', () => {
+  it('CTA bridge wraps the runtime step CTA with label + arrow badge', () => {
     const cta = document.createElement('div')
     cta.className = 'metric-next'
     const btn = document.createElement('button')

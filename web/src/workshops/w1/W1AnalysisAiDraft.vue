@@ -31,7 +31,7 @@ function notifyChange() {
   wrap.value?.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-/* legacy-core.js declares `const API` at top level: it lives in the global
+/* core-runtime.js declares `const API` at top level: it lives in the global
    lexical environment, not on window. Module code can read the bare
    identifier, so resolve that first and only fall back to window.API. */
 function resolveApi() {

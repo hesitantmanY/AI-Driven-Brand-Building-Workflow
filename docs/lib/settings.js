@@ -66,7 +66,7 @@ var Settings = {
 
   // ---- 内部状态 ----
   _keyBtn: function(){ return $('#setClearKey'); },
-  _banner: function(){ return $('#legacyKeyBanner'); },
+  _banner: function(){ return $('#unmappedKeyBanner'); },
 
   _markOptions: function(){
     var sel = $('#setProvider');
@@ -113,7 +113,7 @@ var Settings = {
     $('#setTestResult').textContent = cfg.apiKeyExists ? ' 已配置 · 当前激活：' + (cfg.active || cfg.provider) : '';
     $('#setTestResult').style.color = 'var(--color-accent)';
     var banner = this._banner();
-    if(banner) banner.style.display = cfg.legacyKeyPending ? '' : 'none'; // 文案在 HTML 里
+    if(banner) banner.style.display = cfg.unmappedKeyPending ? '' : 'none'; // 文案在 HTML 里
     $('#settingsModal').classList.add('open');
   },
 
@@ -192,7 +192,7 @@ var Settings = {
       this._syncKeyUI();
       $('#setApiKey').value = '';
       var banner = this._banner();
-      if(banner && !merged.legacyKeyPending) banner.style.display = 'none';
+      if(banner && !merged.unmappedKeyPending) banner.style.display = 'none';
       return merged;
     }catch(e){
       showToast('设定保存失败: ' + e.message);
@@ -234,9 +234,9 @@ var Settings = {
     }catch(e){ showToast('清除失败: ' + e.message); }
   },
 
-  discardLegacy: async function(){
+  discardUnmappedKey: async function(){
     try{
-      var res = await fetch(apiUrl('/api/config/discard-legacy'), {method: 'POST'});
+      var res = await fetch(apiUrl('/api/config/discard-unmapped'), {method: 'POST'});
       if(!res.ok) throw new Error('HTTP ' + res.status);
       var banner = this._banner();
       if(banner) banner.style.display = 'none';

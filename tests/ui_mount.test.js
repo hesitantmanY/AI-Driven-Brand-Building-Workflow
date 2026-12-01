@@ -1,5 +1,5 @@
 /* Node test: UI 步骤挂载契约（2026-09-01 候选 4）。
-   mountGuard / mountMvo / mountMark —— ADR 0001 语义原样保留。
+   mountGuard / mountMvo / mountMark —— 既有步骤挂载语义原样保留。
 
    Run: node tests/ui_mount.test.js
 */
@@ -64,7 +64,7 @@ ok('mountMvo handles single-function mvo', (sec5._appended || []).length === 1);
 UI.mountMark(sec, W2);
 ok('mountMark sets rendered', sec.dataset.rendered === '3');
 
-// mvoCard refresh 活体联动（ADR 0001：mvo 变化驱动 CTA 显隐）
+// mvoCard refresh 活体联动（mvo 变化驱动 CTA 显隐）
 const sec3 = { dataset: { rendered: '' }, appendChild(c){ this._appended = this._appended || []; this._appended.push(c); }, addEventListener(){}, querySelectorAll(){ return []; } };
 const cfg = { checks: [{ label: 'ok', test: () => true }], note: null };
 const card = UI.mvoCard(cfg, sec3);

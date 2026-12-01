@@ -1,20 +1,20 @@
 import { createApp } from 'vue'
-import W1ValuesStep from '../workshops/w1/W1ValuesStep.vue'
+import W1AnalysisStep from '../workshops/w1/W1AnalysisStep.vue'
 import { pinia } from '../stores'
 import { useWork1Store } from '../stores/work1'
 
-/* Complete-Vue W1 values step (1.7). The legacy shell still owns the step
-   chrome (title, rail, CTAs); this replaces only Work1.render.values with a
-   Vue component backed by the shared work1 slice. Chip removal keeps
-   Interaction.removeItem (undo); the AI draft is an imperative island. */
+/* Complete-Vue W1 analysis step (1.6). The runtime shell still owns the step
+   chrome (title, rail, CTAs); this replaces only Work1.render.analysis with a
+   Vue component backed by the shared work1 slice. AI theme extraction stays
+   runtime (Work1.extractThemes); insights writes go through the Pinia action. */
 const mounted = new WeakMap()
 
-export function installW1ValuesBridge() {
+export function installW1AnalysisBridge() {
   const Work1 = window.Work1
-  if (!Work1 || Work1.__valuesVue) return
-  Work1.__valuesVue = true
+  if (!Work1 || Work1.__analysisVue) return
+  Work1.__analysisVue = true
 
-  Work1.render.values = function (sec) {
+  Work1.render.analysis = function (sec) {
     const plate = sec.querySelector('.plate')
     if (!plate) return
 
@@ -26,13 +26,13 @@ export function installW1ValuesBridge() {
     }
 
     const host = document.createElement('div')
-    host.className = 'w1-values-vue-host'
+    host.className = 'w1-analysis-vue-host'
     plate.appendChild(host)
 
     const store = useWork1Store(pinia)
     store.hydrate(window.__gbw?.getState?.()?.work1)
 
-    const app = createApp(W1ValuesStep)
+    const app = createApp(W1AnalysisStep)
     app.use(pinia)
     app.mount(host)
     mounted.set(sec, { app, host })

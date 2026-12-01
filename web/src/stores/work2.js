@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
-/* W2 migration store. The legacy state object remains the persistence source.
+/* W2 migration store. The runtime state object remains the persistence source.
    hydrate() attaches this reactive facade to the live work2 slice and repairs
-   partial/poisoned containers in place, so actions and legacy services both
+   partial/poisoned containers in place, so actions and runtime services both
    mutate the same persisted objects. */
 
 const AXES = ['attractiveness', 'competitiveness']

@@ -1,5 +1,5 @@
 /* Workshop 3 — 3.1 scenarios Vue slice (markup in W3ScenariosStep.vue;
-   the legacy render in docs/workshop3.js stays for the old path/tests).
+   the runtime render in docs/workshop3.js stays for the old path/tests).
 
    The upstream-context card uses the macOS window skin the user supplied
    (2026-11-29): light-blue #F8FBFE fill, 8px radius, three traffic-light dots.
@@ -7,7 +7,7 @@
    loader get step-specific styling. */
 
 /* 2026-11-30: 用户要求去掉 W3 所有生成按钮上方的分隔线。
-   线条来自 legacy .ai-box 的 border-top，soft.css 又给 .ai-box 加了圆角，
+   线条来自 runtime .ai-box 的 border-top，soft.css 又给 .ai-box 加了圆角，
    所以会显示成一条两端带圆角的横线。 */
 #steps3 .ai-box {
   border-top: none;
@@ -281,7 +281,7 @@
   }
 }
 
-/* 3.2 痛点地图（legacy 表格）：表格内的文本输入用软输入框，
+/* 3.2 痛点地图（runtime 表格）：表格内的文本输入用软输入框，
    新建痛点时的空行/占位不再是无边框的透明格子。 */
 table.data.w3-pain-table input,
 table.data.w3-pain-table textarea {

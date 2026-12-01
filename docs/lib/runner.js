@@ -153,7 +153,7 @@
         el('span',{class:'bounce-shadow'}), el('span',{class:'bounce-shadow'}), el('span',{class:'bounce-shadow'})
       ) : null;
       const w2loader = useW2 ? el('span',{class:'w2-loader','aria-hidden':'true'}) : null;
-      // Keep the legacy row shape for every other AI button; only the loader
+      // Keep the runtime row shape for every other AI button; only the loader
       // variants wrap the title in .ai-draft-left.
       button.appendChild(el('span',{class:'ai-draft-row'},
         ...(useCup

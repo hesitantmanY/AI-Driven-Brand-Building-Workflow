@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import ShellMastheadActions from '../src/components/shell/ShellMastheadActions.vue'
-import { installShellMastheadBridge } from '../src/legacy/shell-masthead-bridge'
+import { installShellMastheadBridge } from '../src/bridges/shell-masthead-bridge'
 
 let cleanupBridge = null
 
@@ -40,7 +40,7 @@ describe('shell masthead actions Vue slice', () => {
     delete window.ExportMenu
   })
 
-  it('keeps the masthead IDs and delegates actions to legacy services', async () => {
+  it('keeps the masthead IDs and delegates actions to runtime services', async () => {
     const wrapper = mount(ShellMastheadActions)
 
     expect(wrapper.find('#demoBtn').exists()).toBe(true)

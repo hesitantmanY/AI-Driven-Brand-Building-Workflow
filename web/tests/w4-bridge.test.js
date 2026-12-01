@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { installW4Bridge } from '../src/legacy/w4-bridge'
+import { installW4Bridge } from '../src/bridges/w4-bridge'
 import { pinia } from '../src/stores'
 import { useWork4Store } from '../src/stores/work4'
 

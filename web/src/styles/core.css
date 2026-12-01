@@ -1,4 +1,4 @@
-/* Hand-maintained legacy asset (promoted from docs/global-brand-building.html when the legacy page was retired, 2026-11-29). */
+/* Hand-maintained runtime asset (promoted from docs/global-brand-building.html when the runtime page was retired, 2026-11-29). */
 
 /* ============================================================
    HALLMARK · GRID 01 — design.md is the source of truth
@@ -2612,4 +2612,25 @@ body[data-w4-entry="greenfield"] .x-entry-heavy { display:block; }
 }
 .persona-draft-overlay .pd-drawer-foot{
   padding:12px 16px;border-top:1px solid var(--color-rule);
+}
+
+.boot-failure{
+  width:min(560px, calc(100% - 32px));
+  margin:16vh auto 0;
+  padding:24px;
+  border:1px solid var(--color-warn);
+  background:var(--color-paper);
+}
+
+.boot-failure h1{
+  margin:0 0 8px;
+  font-family:var(--font-display);
+  font-size:24px;
+}
+
+.boot-failure p{
+  margin:0;
+  color:var(--color-ink-2);
+  font-family:var(--font-mono);
+  font-size:12px;
 }

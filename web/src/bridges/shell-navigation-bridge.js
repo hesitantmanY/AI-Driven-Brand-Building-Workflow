@@ -24,17 +24,17 @@ export function installShellNavigationBridge() {
   mountInto('#subtabsBar', ShellSubtabs, apps)
 
   const App = window.App
-  let legacyRenderSubtabs = null
+  let runtimeRenderSubtabs = null
   if (App && !App.__shellNavigationBridge) {
     App.__shellNavigationBridge = true
-    legacyRenderSubtabs = App.renderSubtabs
+    runtimeRenderSubtabs = App.renderSubtabs
     App.renderSubtabs = function renderSubtabsVue(n) {
       const bar = document.getElementById('subtabsBar')
       if (bar?.dataset.vueOwned === 'true') {
         window.dispatchEvent(new CustomEvent('gbw:subtabs-refresh', { detail: { work: Number(n) } }))
         return
       }
-      return legacyRenderSubtabs?.call(this, n)
+      return runtimeRenderSubtabs?.call(this, n)
     }
   }
 
@@ -47,7 +47,7 @@ export function installShellNavigationBridge() {
       }
     })
     if (App?.__shellNavigationBridge) {
-      if (legacyRenderSubtabs) App.renderSubtabs = legacyRenderSubtabs
+      if (runtimeRenderSubtabs) App.renderSubtabs = runtimeRenderSubtabs
       delete App.__shellNavigationBridge
     }
     activeTeardown = null

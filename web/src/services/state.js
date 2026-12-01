@@ -1,6 +1,6 @@
 /* State service (M1b) — the single entry point for whole-state swaps.
 
-   The legacy classic core (docs/legacy-core.js) still owns the live `state`
+   The runtime classic core (docs/core-runtime.js) still owns the live `state`
    object, persistence and migrations; the Vue stores hydrate from that same
    object. Every whole-state replacement goes through replaceState():
 
@@ -61,14 +61,14 @@ export function runSchemaMigrations(state) {
 }
 
 /* Replace the live state object and hydrate every registered store.
-   Legacy classic callers reach the same path through window.__gbw. */
+   Core runtime callers reach the same path through window.__gbw. */
 export function replaceState(next) {
   if (!next) return null
   if (typeof window.__gbw?.replaceState === 'function') {
     window.__gbw.replaceState(next)
     return next
   }
-  // Test harnesses without the legacy core: still fan out to the stores.
+  // Test harnesses without the runtime core: still fan out to the stores.
   window.__gbw?.setState?.(next)
   notify(next)
   return next

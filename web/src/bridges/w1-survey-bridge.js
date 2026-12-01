@@ -1,20 +1,20 @@
 import { createApp } from 'vue'
-import W1AnalysisStep from '../workshops/w1/W1AnalysisStep.vue'
+import W1SurveyStep from '../workshops/w1/W1SurveyStep.vue'
 import { pinia } from '../stores'
 import { useWork1Store } from '../stores/work1'
 
-/* Complete-Vue W1 analysis step (1.6). The legacy shell still owns the step
-   chrome (title, rail, CTAs); this replaces only Work1.render.analysis with a
-   Vue component backed by the shared work1 slice. AI theme extraction stays
-   legacy (Work1.extractThemes); insights writes go through the Pinia action. */
+/* Complete-Vue W1 survey step (1.5): the question designer and the run module
+   now render from W1SurveyStep; the runtime shell keeps the step chrome. The
+   run pipeline stays runtime (Work1.runSurvey); its progress reaches Vue through
+   the revision bridge in w1-survey-run-bridge.js. */
 const mounted = new WeakMap()
 
-export function installW1AnalysisBridge() {
+export function installW1SurveyBridge() {
   const Work1 = window.Work1
-  if (!Work1 || Work1.__analysisVue) return
-  Work1.__analysisVue = true
+  if (!Work1 || Work1.__surveyVue) return
+  Work1.__surveyVue = true
 
-  Work1.render.analysis = function (sec) {
+  Work1.render.survey = function (sec) {
     const plate = sec.querySelector('.plate')
     if (!plate) return
 
@@ -26,13 +26,13 @@ export function installW1AnalysisBridge() {
     }
 
     const host = document.createElement('div')
-    host.className = 'w1-analysis-vue-host'
+    host.className = 'w1-survey-vue-host'
     plate.appendChild(host)
 
     const store = useWork1Store(pinia)
     store.hydrate(window.__gbw?.getState?.()?.work1)
 
-    const app = createApp(W1AnalysisStep)
+    const app = createApp(W1SurveyStep)
     app.use(pinia)
     app.mount(host)
     mounted.set(sec, { app, host })

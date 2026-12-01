@@ -212,7 +212,7 @@ describe('Work2 store actions', () => {
     expect(slice.decision.tier3.marketIds).toEqual(['m3'])
   })
 
-  it('sets tier1 through the legacy sync contract', () => {
+  it('sets tier1 through the runtime sync contract', () => {
     const { store, slice } = hydrateW2(completedData())
     slice.decision.tier2.marketIds = ['m1']
 

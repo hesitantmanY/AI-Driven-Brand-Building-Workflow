@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { installW2Bridge } from '../src/legacy/w2-bridge'
+import { installW2Bridge } from '../src/bridges/w2-bridge'
 import { pinia } from '../src/stores'
 import { useWork2Store } from '../src/stores/work2'
 
@@ -42,7 +42,7 @@ function section(step) {
 
 beforeEach(() => {
   document.body.innerHTML = ''
-  const legacy = {
+  const runtime = {
     render: {
       framework: vi.fn(),
       evaluate: vi.fn(),
@@ -57,7 +57,7 @@ beforeEach(() => {
     quadrant: vi.fn(() => '—'),
     effectiveWeights: vi.fn(() => ({ attractiveness: {}, competitiveness: {} })),
   }
-  window.Work2 = legacy
+  window.Work2 = runtime
   window.__gbw = { getState: vi.fn(() => ({ work2: work2Slice() })) }
   window.API = { aiCtxBox: vi.fn(() => ({ box: document.createElement('div') })) }
   window.AiContext = {

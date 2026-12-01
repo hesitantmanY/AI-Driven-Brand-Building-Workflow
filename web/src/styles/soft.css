@@ -1,7 +1,7 @@
 /* Soft shape layer — 2026-11-28.
    The user asked for a less square front end: controls 10px, cards/plates 16px,
    floating layers 16px with an 0 8px 24px shadow. Loaded last so it wins over
-   the legacy square rules without touching the generated legacy.css. */
+   the runtime square rules without touching the generated core.css. */
 
 /* Controls */
 button,
@@ -109,7 +109,7 @@ label.ghost {
   border-bottom: none;
 }
 
-/* W1 SBU semantic cards (grouped by web/src/legacy/sbu-bridge.js) */
+/* W1 SBU semantic cards (grouped by web/src/bridges/sbu-bridge.js) */
 .sbu-cards {
   display: flex;
   flex-direction: column;

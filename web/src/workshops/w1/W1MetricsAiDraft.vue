@@ -35,7 +35,7 @@ function notifyChange() {
   wrap.value?.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-/* legacy-core.js declares `const API` at top level: it lives in the global
+/* core-runtime.js declares `const API` at top level: it lives in the global
    lexical environment, not on window. Module code can read the bare
    identifier, so resolve that first and only fall back to window.API for
    injected stubs/tests. */
@@ -65,7 +65,7 @@ function onClick() {
         window.showToast?.('生成失败')
         return
       }
-      // The legacy helper owns the 4×3 normalization (pad missing secondaries,
+      // The runtime helper owns the 4×3 normalization (pad missing secondaries,
       // fill missing CBBE layers from the standard templates).
       const normalized = window.Work1?.normalizeMetricDims?.(result.dimensions)
       const dimensions = normalized ? normalized.dimensions : result.dimensions

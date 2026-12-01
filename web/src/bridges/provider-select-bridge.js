@@ -115,9 +115,9 @@ export function installProviderSelectBridge() {
   const Settings = window.Settings
   if (Settings && !Settings.__providerBridgeOpen) {
     Settings.__providerBridgeOpen = true
-    const legacyOpen = Settings.open
+    const runtimeOpen = Settings.open
     Settings.open = function (...args) {
-      const result = legacyOpen.apply(this, args)
+      const result = runtimeOpen.apply(this, args)
       suppressAnimation = true
       setTimeout(() => { suppressAnimation = false }, 80)
       return result

@@ -1,7 +1,7 @@
 /* AI draft — supplied "learn more" circle template (2026-11-29).
    Rest: paper bar, ink border, 48px ink circle with the paper arrow at the right.
    Hover / focus: that circle grows into an ink fill; the title flips to paper.
-   The running state keeps the legacy inline progress layout and opts out. */
+   The running state keeps the runtime inline progress layout and opts out. */
 
 button.ai-draft-btn {
   position: relative;

@@ -51,7 +51,7 @@ describe('W1 environment step (Vue)', () => {
     delete window.API
   })
 
-  it('AI draft island calls the legacy helper on direct click', async () => {
+  it('AI draft island calls the runtime helper on direct click', async () => {
     const calls = []
     window.API = { aiButton: opts => calls.push(opts) }
     const wrapper = mount(W1EnvironmentAiDraft, { global: { plugins: [pinia] } })
@@ -95,7 +95,7 @@ describe('W1 environment step (Vue)', () => {
     delete window.API
   })
 
-  it('the smile-curve gate reaches the legacy AI helper (global const API)', async () => {
+  it('the smile-curve gate reaches the runtime AI helper (global const API)', async () => {
     const env = emptyEnvironment()
     env.ourCapabilities = { ...env.ourCapabilities, defensive: 'a', critical: 'b', structural: 'c' }
     hydrate(env)
@@ -191,7 +191,7 @@ describe('W1 environment step (Vue)', () => {
     wrapper.unmount()
   })
 
-  it('normalizes legacy capability keys during hydrate', () => {
+  it('normalizes runtime capability keys during hydrate', () => {
     const { store } = hydrate({
       ourCapabilities: {
         manufacturing: '代工能力', technology: '算法壁垒', channel: '经销商网络',

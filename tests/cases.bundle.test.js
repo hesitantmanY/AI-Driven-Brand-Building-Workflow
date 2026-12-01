@@ -12,8 +12,8 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const bundlePath = path.join(root, 'docs', 'cases', 'bundle.js');
-// 2026-11-29：旧版单页退役，加载清单在 Vue 外壳 web/index.html。
-const htmlSrc = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+// 2026-12-01：运行时脚本由 Vue 入口的单一 manifest 顺序加载。
+const runtimeLoaderSrc = fs.readFileSync(path.join(root, 'web', 'src', 'runtime', 'load-runtime.js'), 'utf8');
 const loaderSrc = fs.readFileSync(path.join(root, 'docs', 'cases', 'loader.js'), 'utf8');
 
 let pass = 0, fail = 0;
@@ -77,11 +77,11 @@ for(const key of globals.filter(k => k.endsWith('_work3'))){
 ok('demo case LDA results use engine pos-v1', staleCaseLda.length === 0, staleCaseLda.join(', '));
 ok('demo case frequency lists contain no single-char tokens', shortCaseFreq.length === 0, shortCaseFreq.join(', '));
 
-// 外壳只挂 bundle + loader，无 per-case 标签、无 demo-data
-ok('shell loads cases/bundle.js', /cases\/bundle\.js/.test(htmlSrc));
-ok('shell loads cases/loader.js', /<script src="\/cases\/loader\.js/.test(htmlSrc));
-ok('no per-case script tags remain', !/<script src="\/cases\/[a-z0-9-]+\/work[0-9]\.js/.test(htmlSrc));
-ok('no demo-data.js tag remains', !/<script src="\/demo-data\.js/.test(htmlSrc));
+// 运行时 manifest 只挂 bundle + loader，无 per-case 标签、无 demo-data
+ok('runtime loader loads cases/bundle.js', /\/cases\/bundle\.js/.test(runtimeLoaderSrc));
+ok('runtime loader loads cases/loader.js', /\/cases\/loader\.js/.test(runtimeLoaderSrc));
+ok('no per-case script entries remain', !/\/cases\/[a-z0-9-]+\/work[0-9]\.js/.test(runtimeLoaderSrc));
+ok('no demo-data.js entry remains', !/\/demo-data\.js/.test(runtimeLoaderSrc));
 ok('demo-data.js deleted from repo', !fs.existsSync(path.join(root, 'docs', 'demo-data.js')));
 
 console.log(`\n${pass} pass / ${fail} fail`);

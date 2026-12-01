@@ -10,7 +10,7 @@ import {
   setLastServerStamp,
 } from '../src/services/state'
 
-function installLegacyStub(initialState) {
+function installRuntimeStub(initialState) {
   const stub = {
     _state: initialState,
     _dirty: false,
@@ -31,27 +31,27 @@ function installLegacyStub(initialState) {
 }
 
 describe('state service (M1b)', () => {
-  let legacy
+  let runtime
 
   beforeEach(() => {
-    legacy = installLegacyStub({ meta: { savedAt: 'a' }, work1: { sbu: {} } })
+    runtime = installRuntimeStub({ meta: { savedAt: 'a' }, work1: { sbu: {} } })
     installStateService()
   })
 
-  it('reads the live legacy state through __gbw', () => {
-    expect(getState()).toBe(legacy._state)
+  it('reads the live runtime state through __gbw', () => {
+    expect(getState()).toBe(runtime._state)
   })
 
-  it('delegates replaceState to the legacy single entry point', () => {
+  it('delegates replaceState to the core state entry point', () => {
     const next = { meta: {}, work1: {} }
     replaceState(next)
-    expect(legacy._state).toBe(next)
+    expect(runtime._state).toBe(next)
   })
 
   it('hydrates a registered store immediately and on every replacement', () => {
     const hydrator = vi.fn()
     registerStateHydrator(hydrator)
-    expect(hydrator).toHaveBeenCalledWith(legacy._state)
+    expect(hydrator).toHaveBeenCalledWith(runtime._state)
 
     const next = { meta: { savedAt: 'b' }, work1: {} }
     replaceState(next)
@@ -63,7 +63,7 @@ describe('state service (M1b)', () => {
     const hydrator = vi.fn()
     registerStateHydrator(hydrator)
     const next = { work2: { tier: 'x' } }
-    legacy.replaceState(next) // e.g. history.js / saveNow reconciliation
+    runtime.replaceState(next) // e.g. history.js / saveNow reconciliation
     expect(hydrator).toHaveBeenCalledWith(next)
   })
 
@@ -83,7 +83,7 @@ describe('state service (M1b)', () => {
   it('delegates dirty / stamp accessors', () => {
     setDirty(true)
     expect(getDirty()).toBe(true)
-    expect(legacy._dirty).toBe(true)
+    expect(runtime._dirty).toBe(true)
     setLastServerStamp('2026-11-29T00:00:00.000Z')
     expect(getLastServerStamp()).toBe('2026-11-29T00:00:00.000Z')
   })

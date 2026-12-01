@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const core = fs.readFileSync(path.join(__dirname, '..', 'docs/legacy-core.js'), 'utf8');
+const core = fs.readFileSync(path.join(__dirname, '..', 'docs/core-runtime.js'), 'utf8');
 const start = core.indexOf('const API = {');
 const end = core.indexOf('\n};', start);
 const source = core.slice(start, end + 3) + '\nthis.API=API;';
@@ -82,7 +82,7 @@ function harness({ needsEmpty = true, manualMode = false, upstream = null, rawCa
   s.window = s;
   s.__gbw = { navigate: q => s.navigations.push(q) };
   vm.createContext(s);
-  vm.runInContext(source, s, { filename: 'legacy-core.js#API' });
+  vm.runInContext(source, s, { filename: 'core-runtime.js#API' });
   s.state.settings.manualMode = manualMode;
   if(!rawCall){
     s.API.call = async () => { s.calls++; return '{}'; };

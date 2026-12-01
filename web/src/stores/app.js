@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 
-/* App store (M1b): owns meta/settings through the live legacy root object.
+/* App store (M1b): owns meta/settings through the live runtime root object.
    The root object stays the persistence source; hydrate() is called by
    replaceState() so meta/settings/position never point at a detached copy. */
 export const useAppStore = defineStore('app', () => {

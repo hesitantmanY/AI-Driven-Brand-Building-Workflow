@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the imperative top workshop tabs and step subtabs with reactive Vue components while preserving the existing App facade, Router ownership, CSS hooks, and legacy fallback behavior.
+**Goal:** Replace the imperative top workshop tabs and step subtabs with reactive Vue components while preserving the existing App facade, Router ownership, CSS hooks, and runtime fallback behavior.
 
 **Architecture:** Mount two Vue "chrome islands" into the existing shell markup from `installShellNavigationBridge()`. Both components read the shared app-store position; `App.renderSubtabs()` is wrapped so the Vue-owned bar refreshes by event instead of being rebuilt with `innerHTML`.
 
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
 
 - [x] **Step 8: Update the slidebar width rule**
 
-Modify `web/src/styles/tabs.css` so the Vue-owned bar no longer depends on `legacy/subtab-bridge.js`:
+Modify `web/src/styles/tabs.css` so the Vue-owned bar no longer depends on `runtime/subtab-bridge.js`:
 
 ```css
 .subtabs-slidebar {
@@ -268,9 +268,9 @@ Expected: PASS for both navigation components.
 ### Task 3: Shell Bridge and Integration
 
 **Files:**
-- Create: `web/src/legacy/shell-navigation-bridge.js`
+- Create: `web/src/bridges/shell-navigation-bridge.js`
 - Modify: `web/src/views/ShellView.vue`
-- Modify: `web/src/shell/legacy-shell.html`
+- Modify: `web/src/shell/shell-markup.html`
 - Modify: `web/src/styles/tabs.css`
 - Test: `web/tests/shell-navigation.test.js`
 - Test: `web/tests/smoke.test.js`
@@ -283,14 +283,14 @@ Expected: PASS for both navigation components.
 - [x] **Step 10: Add a failing bridge test**
 
 ```js
-it('keeps Vue-owned subtabs instead of rebuilding them through legacy innerHTML', async () => {
+it('keeps Vue-owned subtabs instead of rebuilding them through runtime innerHTML', async () => {
   document.body.innerHTML = `
     <nav class="tabs" id="workTabs"></nav>
     <nav class="subtabs" id="subtabsBar"></nav>
   `
   window.Work1 = { steps: [{ id: 'sbu', label: '1. SBU' }, { id: 'survey', label: '1.5 合成调研' }] }
-  const legacyRender = vi.fn()
-  window.App = { renderSubtabs: legacyRender, goWork: vi.fn(), goStep: vi.fn() }
+  const runtimeRender = vi.fn()
+  window.App = { renderSubtabs: runtimeRender, goWork: vi.fn(), goStep: vi.fn() }
 
   const cleanup = installShellNavigationBridge()
   await nextTick()
@@ -299,7 +299,7 @@ it('keeps Vue-owned subtabs instead of rebuilding them through legacy innerHTML'
   expect(document.querySelectorAll('#subtabsBar .subtab')).toHaveLength(2)
 
   window.App.renderSubtabs(1)
-  expect(legacyRender).not.toHaveBeenCalled()
+  expect(runtimeRender).not.toHaveBeenCalled()
   expect(document.querySelectorAll('#subtabsBar .subtab')).toHaveLength(2)
 
   cleanup()
@@ -343,14 +343,14 @@ export function installShellNavigationBridge() {
   const App = window.App
   if (App && !App.__shellNavigationBridge) {
     App.__shellNavigationBridge = true
-    const legacyRenderSubtabs = App.renderSubtabs
+    const runtimeRenderSubtabs = App.renderSubtabs
     App.renderSubtabs = function renderSubtabsVue(n) {
       const bar = document.getElementById('subtabsBar')
       if (bar?.dataset.vueOwned === 'true') {
         window.dispatchEvent(new CustomEvent('gbw:subtabs-refresh', { detail: { work: Number(n) } }))
         return
       }
-      return legacyRenderSubtabs?.call(this, n)
+      return runtimeRenderSubtabs?.call(this, n)
     }
   }
 
@@ -365,7 +365,7 @@ export function installShellNavigationBridge() {
 
 - [x] **Step 13: Replace the static tab children and wire the bridge**
 
-In `web/src/shell/legacy-shell.html`, replace the five static `.tab` buttons and `.tabs-slidebar` with:
+In `web/src/shell/shell-markup.html`, replace the five static `.tab` buttons and `.tabs-slidebar` with:
 
 ```html
 <nav class="tabs no-print" id="workTabs"></nav>
@@ -374,7 +374,7 @@ In `web/src/shell/legacy-shell.html`, replace the five static `.tab` buttons and
 In `web/src/views/ShellView.vue`, remove the `installSubtabBridge` import and call, import `installShellNavigationBridge`, then install navigation before `installStepperBridge()`:
 
 ```js
-import { installShellNavigationBridge } from '../legacy/shell-navigation-bridge'
+import { installShellNavigationBridge } from '../bridges/shell-navigation-bridge'
 // ...
 installShellNavigationBridge()
 const updateStepperOffset = installStepperBridge()

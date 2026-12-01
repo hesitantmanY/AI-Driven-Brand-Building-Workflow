@@ -195,8 +195,13 @@ describe('shared hover contract', () => {
       path.resolve(__dirname, '../src/main.js'),
       'utf8',
     )
+    const styles = fs.readFileSync(
+      path.resolve(__dirname, '../src/styles/index.css'),
+      'utf8',
+    )
 
-    expect(main).toMatch(/import '\.\/styles\/template-checkbox\.css'\s*$/m)
+    expect(main).toMatch(/import '\.\/styles\/index\.css'/)
+    expect(styles).toMatch(/@import '\.\/template-checkbox\.css';\s*$/m)
     expect(css).toMatch(/:is\(#steps1, #steps2, #steps3, #steps4, #steps5\)\s+input\[type="checkbox"\]:not\(\.toggle-input\):not\(\.w3-docs-check\)/s)
     expect(css).toMatch(/border:\s*3px solid #beddd0/s)
     expect(css).toMatch(/background:\s*#2dc38c/s)

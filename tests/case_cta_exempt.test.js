@@ -13,7 +13,7 @@
    4. MVO 未过时的 .metric-next--hidden 仍以 !important 压住（这条 css 文件本身已存在，
       本测试只盯「过门槛后」要可点）。
 
-   解析方式：直接读 web/src/styles/legacy.css（旧版单页退役后它是手工维护源），
+   解析方式：直接读 web/src/styles/core.css（旧版单页退役后它是手工维护源），
    定位 body.is-demo 周围的 CSS 文本，按选择器+块粒度分桶，断言 override 存在、
    晚于原规则、且 3 条目标属性正确。
 
@@ -29,8 +29,8 @@ function ok(name, cond, detail){
   else { fail++; console.log('FAIL ' + name + (detail ? ' — ' + String(detail).slice(0,200) : '')); }
 }
 
-// 2026-11-29：旧版单页已退役，内联样式沉淀为手工维护的 legacy.css。
-const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'src', 'styles', 'legacy.css'), 'utf8');
+// 2026-11-29：旧版单页已退役，内联样式沉淀为手工维护的 core.css。
+const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'src', 'styles', 'core.css'), 'utf8');
 
 // 2) 把 body.is-demo 段里所有 CSS 规则切成 [{selectors:[...], body:'...'}, ...]
 function parseRules(text){

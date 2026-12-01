@@ -7,7 +7,7 @@
    UI.tagsInput 回车只 push 数组 + 回调 onChange（autosave），从不派发
    DOM 事件；而 mvoCard / CTA 的活体同步只监听步区 sec 的 input/change。
    最后一个动作是加标签时，闸门已过而按钮不显形——再随便敲一个字才出现。
-   Vue 画像卡（/app/）已显式派发冒泡 change，本测试锁死 legacy tagsInput
+   Vue 画像卡（/app/）已显式派发冒泡 change，本测试锁死 runtime tagsInput
    与它同约定：提交/删除/撤销标签都要派发冒泡 change。
 
    Run: node tests/tags_input_gate_sync.test.js

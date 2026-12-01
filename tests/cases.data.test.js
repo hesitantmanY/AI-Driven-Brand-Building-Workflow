@@ -55,7 +55,7 @@ for(const brand of BRANDS){
 
   // 一级分组契约：两组、线上在前。界面按索引取组（structure[0] 挂在「+ 线上二级」上），
   // 案例源数据必须自己写对——运行期 Work4.migrateKeyPartners 会归位，但本测试的 fake
-  // Work4 没有 migrations，走的正是源数据顺序。契约见 docs/cases/SCHEMA.md。
+  // Work4 没有 migrations，走的正是每个 Work4.defaultData() 定义的字段顺序。
   assert(brand + ': work4 place.structure 为 [线上,线下]',
     w4.place.structure.map(g => g && g.name).join(',') === '线上,线下',
     JSON.stringify((w4.place.structure || []).map(g => g && g.name)));

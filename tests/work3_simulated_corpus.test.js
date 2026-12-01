@@ -75,15 +75,15 @@ function freshState(){
 
   // ---- migrateWork3 幂等（mergeWithDefaults 的"变更检测 + 落盘"依赖此不变量） ----
   {
-    const legacy = {
+    const runtime = {
       context: { sbuName:'旧' },
       mining: { documents:['d1'], topics:[], wordFreqTop:[], stats:null, painMap:[{id:'p1', pain:'痛', type:'痛点'}] },
       candidates: [{id:'c1', name:'卖点', pain:'痛'}],
       dimensions: { desirability:[], implementability:[] },
       matrix: {}, migration: { analyses:[] }, proposition: {}
     };
-    const before = JSON.stringify(legacy);
-    const m1 = W3.migrateWork3(legacy);
+    const before = JSON.stringify(runtime);
+    const m1 = W3.migrateWork3(runtime);
     const after1 = JSON.stringify(m1);
     ok('migrate3: 旧数据第一次迁移产生变更', after1 !== before);
     const m2 = W3.migrateWork3(JSON.parse(after1));

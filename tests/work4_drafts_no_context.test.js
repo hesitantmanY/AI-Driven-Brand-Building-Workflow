@@ -1,4 +1,4 @@
-/* W4 legacy per-P AI draft dependency metadata and preflight.
+/* W4 runtime per-P AI draft dependency metadata and preflight.
    Run: node tests/work4_drafts_no_context.test.js */
 'use strict';
 
@@ -86,7 +86,7 @@ function state(){
     aiButton(options){
       const messages = options.buildPrompt();
       const tagged = messages.__aiNeeds ? messages.__aiNeeds() : null;
-      ok('W4 起草：legacy raw prompt 携带 __aiNeeds',
+      ok('W4 起草：runtime raw prompt 携带 __aiNeeds',
         tagged && tagged.workId === 'work4'
         && tagged.sections.join(',') === 'route,sbu,markets,positioning,differentiators,product,price,place',
         JSON.stringify(tagged));

@@ -58,8 +58,8 @@ const App = {
     return healed;
   },
   // M1b: URL ownership moved to Vue Router (web/src/router.js +
-  // web/src/services/app.js). This legacy copy is kept for the node tests and
-  // http://docs legacy paths only; syncUrl/posFromUrl/restoreFromUrl are gone.
+  // web/src/services/app.js). This runtime copy is kept for the node tests and
+  // http://docs runtime paths only; syncUrl/posFromUrl/restoreFromUrl are gone.
   async init(){
     if(typeof Interaction!=='undefined')Interaction.installTargetTips();
     this.observeShellLayout();
@@ -75,7 +75,7 @@ const App = {
     try{ cfg = await (await fetch(apiUrl('/api/config'))).json(); }catch{}
     state = defaultState();
     state.settings.api = {...cfg, apiKey: cfg.apiKeyExists ? '********' : ''};
-    // 3. Load state from server; first run migrates legacy localStorage data.
+    // 3. Load state from server; first run migrates runtime localStorage data.
     let data = await Store.load();
     if(!data){
       data = await Store.migrateFromLocalStorage();

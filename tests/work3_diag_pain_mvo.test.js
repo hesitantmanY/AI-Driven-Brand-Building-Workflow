@@ -358,7 +358,7 @@ console.log('\nCHECK 7 read-only aggregates, direct dimensions and current perso
   ok('7d repeated evaluation remains read-only and stable', json(secondAggregate)===json(firstAggregate) && json(c)===snapshot);
   c.uniqueness=99;c.src_uniqueness='personas';
   c.desirabilityScores={p1:{importance:10,uniqueness:3,credibility:4}};
-  ok('7e legacy persona cache does not override current subscores', W3.ensureDesirabilityAggregates()[0].uniqueness===3);
+  ok('7e runtime persona cache does not override current subscores', W3.ensureDesirabilityAggregates()[0].uniqueness===3);
   c.desirabilityScores={p1:{}};
   ok('7f empty persona records do not satisfy scoring MVO', W3.mvo.matrix().checks[0].test()===false);
 }

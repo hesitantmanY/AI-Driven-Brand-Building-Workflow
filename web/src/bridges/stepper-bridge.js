@@ -4,10 +4,10 @@ import { enhanceSelects } from './select-bridge'
 import { groupSbu, enhanceCountHints } from './sbu-bridge'
 import { enhanceToggles } from './toggle-bridge'
 
-/* Rail bridge: each migrated workshop still renders its form from the legacy
+/* Rail bridge: each migrated workshop still renders its form from the runtime
    module, but the "本步流程" rail is a Vue component. UI.mountMvo is the single
    seam used by every workshop's step shell. W1–W4 use the rail; W5 is a long
-   document and keeps its legacy MVO card. */
+   document and keeps its runtime MVO card. */
 const mounted = new WeakMap()
 const wired = new WeakSet()
 
@@ -15,7 +15,7 @@ function refresh(sec) {
   const entry = mounted.get(sec)
   if (!entry) return
   entry.revision.value++
-  // Keep the legacy step/next-workshop CTA gate in sync with the rail.
+  // Keep the runtime step/next-workshop CTA gate in sync with the rail.
   if (window.UI && typeof window.UI.syncCtas === 'function') window.UI.syncCtas(sec)
   enhanceCountHints(sec)
 }
@@ -108,11 +108,11 @@ export function installStepperBridge() {
 
   if (UI.__stepperBridge) return update
   UI.__stepperBridge = true
-  const legacyMount = UI.mountMvo
+  const runtimeMount = UI.mountMvo
   const railWorks = [window.Work1, window.Work2, window.Work3, window.Work4].filter(Boolean)
   UI.mountMvo = function (sec, W, id) {
     if (railWorks.includes(W)) return mountRail(sec, W, id)
-    return legacyMount.call(this, sec, W, id)
+    return runtimeMount.call(this, sec, W, id)
   }
   return update
 }

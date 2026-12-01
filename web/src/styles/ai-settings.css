@@ -1,6 +1,6 @@
 /* 消息设置（ai_context.js mountSettings）— soft / rounded refactor, 2026-11-29.
-   CSS-only override of the square legacy rules in
-   web/src/styles/legacy.css:1399-1407 (legacy.css is the hand-maintained
+   CSS-only override of the square runtime rules in
+   web/src/styles/core.css:1399-1407 (core.css is the hand-maintained
    cascade source since the old single page was retired on 2026-11-29).
    Markup, copy and behaviour stay in docs/lib/ai_context.js:
      details.ai-settings > summary.ai-settings-summary + div.ai-settings-body
@@ -130,7 +130,7 @@
 }
 
 /* Group captions: the only mono eyebrows in the panel (sentence case, not
-   uppercase — the legacy treatment is what read as "方正"). */
+   uppercase — the runtime treatment is what read as "方正"). */
 .ai-settings .ai-settings-group > div.hint {
   margin: 0;
   font-family: var(--font-mono);
@@ -183,7 +183,7 @@
 }
 
 /* ------------------------------------------------------------- select --- */
-/* Native fallback (legacy page / click-time panels). When select-bridge.js
+/* Native fallback (runtime page / click-time panels). When select-bridge.js
    has swapped it, the select is display:none and only .select-menu-host is
    visible; that component keeps its own scoped styles. */
 .ai-settings .ai-settings-group > select {
@@ -289,7 +289,7 @@
     color var(--dur-short) var(--ease-out);
 }
 
-/* Drop the legacy 2px accent underline (button::after from the global sheet). */
+/* Drop the runtime 2px accent underline (button::after from the global sheet). */
 .ai-settings .ai-settings-body > button.ghost.small::after {
   content: none;
 }

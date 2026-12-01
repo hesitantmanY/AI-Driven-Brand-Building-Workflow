@@ -138,9 +138,9 @@ delete global.esc;
   };
   vm.createContext(sandbox);
   vm.runInContext(
-    fs.readFileSync(path.join(root, 'docs', 'legacy-core.js'), 'utf8'),
+    fs.readFileSync(path.join(root, 'docs', 'core-runtime.js'), 'utf8'),
     sandbox,
-    { filename: 'legacy-core.js' }
+    { filename: 'core-runtime.js' }
   );
   const parse = sandbox.parseBackendUrl;
   ok('backendUrl parser is mounted', typeof parse === 'function');

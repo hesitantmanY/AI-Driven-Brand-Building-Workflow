@@ -1,4 +1,4 @@
-/* Hand-maintained legacy asset (promoted from docs/global-brand-building.html when the legacy page was retired, 2026-11-29). */
+/* Hand-maintained runtime asset (promoted from docs/global-brand-building.html when the runtime page was retired, 2026-11-29). */
 /* 2026-10-06 interaction specification, button direction B. Loaded last. */
 button,label.ghost{transform:none!important;transition:border-color 120ms,color 120ms,background-color 120ms;box-shadow:none;border-radius:0}
 button::after,label.ghost::after{content:none!important}

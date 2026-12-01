@@ -6,7 +6,7 @@ Source handoff: `/tmp/handoff-brand-building-2026-12-01.md` (transient). This fi
 
 - [x] Task 5: W4 example/scaffold pollution stopped at the source.
   - W4 no longer auto-fills price context scaffolds.
-  - `Work4.migrateClearScaffolds` clears only exact legacy template fields.
+  - `Work4.migrateClearScaffolds` clears only exact runtime template fields.
   - `Work5.effectivePlaceStructure()` ignores the exact W4 seed structure.
   - `Work5.migrateClearImportedScaffolds` clears exact old derived W5 text and default-only market scope.
   - Regression: `tests/work4_scaffold_pollution.test.js`.
@@ -45,8 +45,8 @@ Task 3 requires one dependency declaration per remaining AI button; the handoff 
 ### W4
 
 - `web/src/workshops/w4/W4AiDraft.vue:129` and `W4PolicyAi.vue:81` use `AiContext.buildPrompt`; their message metadata is covered automatically.
-- [x] `Work4.AI_PROMPT_NEEDS` is the shared per-P dependency table for legacy and Vue drafts.
-- [x] Legacy `docs/workshop4.js:682` runAiDraft preflights before AIButton and tags its raw message.
+- [x] `Work4.AI_PROMPT_NEEDS` is the shared per-P dependency table for runtime and Vue drafts.
+- [x] 原生 `docs/workshop4.js:682` runAiDraft preflights before AIButton and tags its raw message.
   - Regression: `tests/work4_drafts_no_context.test.js`.
 
 Simulated corpus now follows the confirmed upstream-section rule. LDA remains governed by corpus count and run parameters.
