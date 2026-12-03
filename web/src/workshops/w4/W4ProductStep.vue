@@ -17,11 +17,12 @@ const product = computed(() => {
 })
 const sbu = computed(() => window.__gbw?.getState?.()?.work1?.sbu || {})
 const businessLabel = computed(() => ({
-  physical: '实体产品',
-  service: '服务',
-  hybrid: '产品 + 服务',
-}[product.value.businessType] || '实体产品'))
-const showServiceFields = computed(() => ['service', 'hybrid'].includes(product.value.businessType))
+  product: '产品型',
+  service: '服务型',
+  platform: '平台型',
+  content: '内容型',
+}[product.value.businessType] || '产品型'))
+const showServiceFields = computed(() => ['service', 'platform', 'content'].includes(product.value.businessType))
 
 function notifyChange() {
   root.value?.dispatchEvent(new Event('change', { bubbles: true }))

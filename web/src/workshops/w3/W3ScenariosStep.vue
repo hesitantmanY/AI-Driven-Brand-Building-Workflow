@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton, MacWindow } from '../../components/controls'
 import { useAppStore } from '../../stores/app'
 import { useWork3Store } from '../../stores/work3'
 import W3ScenariosAi from './W3ScenariosAi.vue'
@@ -70,6 +70,7 @@ function isLinked(scenario, personaId) {
 }
 
 function togglePersona(index, personaId) {
+  if (inDemo.value) return
   store.togglePersona(index, personaId)
   notifyChange()
 }
@@ -94,52 +95,45 @@ function deleteLabel(scenario, index) {
 
 <template>
   <div ref="root" class="w3-scenarios">
-    <section class="w3-context-card">
-      <div class="w3-context-tools" aria-hidden="true">
-        <span class="w3-context-dot w3-context-dot--red"></span>
-        <span class="w3-context-dot w3-context-dot--yellow"></span>
-        <span class="w3-context-dot w3-context-dot--green"></span>
-      </div>
-      <div class="w3-context-body">
-        <span class="w3-context-kicker">UPSTREAM CONTEXT</span>
-        <div class="grid3 w3-context-grid">
-          <div class="w3-context-cell">
-            <div class="hint">SBU</div>
-            <div class="w3-context-value">{{ context.sbuName || '—' }}</div>
-            <div class="hint">{{ context.sbuOneLine }}</div>
+    <MacWindow class="w3-context-card">
+      <span class="w3-context-kicker">UPSTREAM CONTEXT</span>
+      <div class="grid3 w3-context-grid">
+        <div class="w3-context-cell">
+          <div class="hint">SBU</div>
+          <div class="w3-context-value">{{ context.sbuName || '—' }}</div>
+          <div class="hint">{{ context.sbuOneLine }}</div>
+        </div>
+        <div class="w3-context-cell">
+          <div class="hint">主战场（TIER1）</div>
+          <div class="w3-context-value">
+            {{ context.tier1 ? (context.tier1.name || '未命名') : (inDemo ? '— 未设置' : '— 请在 Work 2 完成') }}
           </div>
-          <div class="w3-context-cell">
-            <div class="hint">主战场（TIER1）</div>
-            <div class="w3-context-value">
-              {{ context.tier1 ? (context.tier1.name || '未命名') : (inDemo ? '— 未设置' : '— 请在 Work 2 完成') }}
-            </div>
-            <div class="hint">{{ tier1Reason }}</div>
-            <button
-              v-if="missingTier1 && !inDemo"
-              type="button"
-              class="ghost small"
-              @click="jumpTo(2, 'decision')"
-            >去修改 →</button>
+          <div class="hint">{{ tier1Reason }}</div>
+          <button
+            v-if="missingTier1 && !inDemo"
+            type="button"
+            class="ghost small"
+            @click="jumpTo(2, 'decision')"
+          >去修改 →</button>
+        </div>
+        <div class="w3-context-cell">
+          <div class="hint">观察市场（TIER2）</div>
+          <div class="mono w3-context-mono">{{ tier2Names }}</div>
+        </div>
+        <div class="w3-context-cell">
+          <div class="hint">客户画像</div>
+          <div class="mono w3-context-mono">{{ personas.length }} 位</div>
+          <button v-if="!inDemo" type="button" class="ghost small" @click="jumpTo(1, 'personas')">去修改 →</button>
+        </div>
+        <div class="w3-context-cell">
+          <div class="hint">合成调研</div>
+          <div class="mono w3-context-mono">
+            {{ context.hasSurvey ? '已完成' : '未完成（评分将用 AI 直评）' }}
           </div>
-          <div class="w3-context-cell">
-            <div class="hint">观察市场（TIER2）</div>
-            <div class="mono w3-context-mono">{{ tier2Names }}</div>
-          </div>
-          <div class="w3-context-cell">
-            <div class="hint">客户画像</div>
-            <div class="mono w3-context-mono">{{ personas.length }} 位</div>
-            <button v-if="!inDemo" type="button" class="ghost small" @click="jumpTo(1, 'personas')">去修改 →</button>
-          </div>
-          <div class="w3-context-cell">
-            <div class="hint">合成调研</div>
-            <div class="mono w3-context-mono">
-              {{ context.hasSurvey ? '已完成' : '未完成（评分将用 AI 直评）' }}
-            </div>
-            <button v-if="!inDemo" type="button" class="ghost small" @click="jumpTo(1, 'survey')">去修改 →</button>
-          </div>
+          <button v-if="!inDemo" type="button" class="ghost small" @click="jumpTo(1, 'survey')">去修改 →</button>
         </div>
       </div>
-    </section>
+    </MacWindow>
 
     <div v-if="missingTier1 && !inDemo" class="warning">
       尚未读取 Work 2 主战场。请先去 Work 2 完成矩阵选择（或旧版"选择目标市场"）。
@@ -203,6 +197,7 @@ function deleteLabel(scenario, index) {
             role="button"
             tabindex="0"
             :aria-pressed="isLinked(scenario, persona.id) ? 'true' : 'false'"
+            :aria-disabled="inDemo ? 'true' : undefined"
             @click="togglePersona(index, persona.id)"
             @keydown.enter.prevent="togglePersona(index, persona.id)"
             @keydown.space.prevent="togglePersona(index, persona.id)"

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useWork1Store } from '../../stores/work1'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import W1MetricsAiDraft from './W1MetricsAiDraft.vue'
 
 /* 1.4 价值体系（CBBE 指标评分）— complete Vue slice. Runtime state stays the

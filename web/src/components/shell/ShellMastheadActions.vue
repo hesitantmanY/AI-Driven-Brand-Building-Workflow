@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
   <div class="save-wrap">
     <button class="ghost" id="saveBtn" type="button" @click="openSave">保存</button>
     <div class="save-popup" id="savePopup">
-      <label for="saveName">版本名（留空 = 时间命名）</label>
+      <label for="saveName">版本名（留空 = 只保存，不建版本）</label>
       <input
         type="text"
         id="saveName"

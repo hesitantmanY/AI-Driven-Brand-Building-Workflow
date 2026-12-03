@@ -350,6 +350,9 @@ button.survey-tier-tab:hover {
   margin-top: 12px;
 }
 
+/* 2026-12-02：基底 / :hover / :focus-visible / --primary / --danger 已并入 controls.css。
+   本文件留有意差异：字距 .12em、过渡 120ms、按压是内描边、--small 是 34px 档。旧方案：
+
 .survey-btn {
   display: inline-flex;
   align-items: center;
@@ -377,11 +380,6 @@ button.survey-tier-tab:hover {
   outline-offset: 3px;
 }
 
-.survey-btn:active {
-  outline: 2px solid currentColor;
-  outline-offset: -4px;
-}
-
 .survey-btn--primary {
   border-color: var(--color-ink);
   background: var(--color-ink);
@@ -401,6 +399,17 @@ button.survey-tier-tab:hover {
 button.survey-btn--danger:hover {
   border-color: var(--color-warn);
   background: var(--color-paper-2);
+}
+*/
+
+.survey-btn {
+  letter-spacing: 0.12em;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.survey-btn:active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 .survey-btn--small {

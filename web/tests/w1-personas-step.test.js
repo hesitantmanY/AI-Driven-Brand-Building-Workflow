@@ -109,6 +109,13 @@ describe('W1PersonasStep Vue slice', () => {
     expect(store.data.personas).toHaveLength(3)
     expect(rootChange).toHaveBeenCalled()
 
+    // The newly created persona card opens by default so the user can start
+    // filling it without an extra expand click.
+    const cells = wrapper.findAll('#personaList .w1-persona-cell')
+    expect(cells[2].classes()).toContain('is-open')
+    expect(wrapper.findAll('.persona-card-toggle')[2].text()).toBe('收起详情')
+    expect(cells[2].find('.persona-card-editor').isVisible()).toBe(true)
+
     await wrapper.find('.persona-generate-btn').trigger('click')
     expect(window.Work1.openPersonaGenerator).toHaveBeenCalledTimes(1)
 

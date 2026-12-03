@@ -111,14 +111,16 @@ describe('W3 mining store', () => {
     expect(mining.painMap[0].linkedNeeds).toEqual([])
   })
 
-  it('invalidates LDA on corpus-affecting flags and params, not on includeNegative', () => {
+  it('invalidates LDA on param changes only, never on inclusion flags', () => {
     const { store } = hydrate()
+    // 纳入勾选只影响下一次建模，不得清空已生成主题（2026-12-02 修复）。
     store.setMiningFlag('includeSimulated', false)
-    expect(window.Work3.invalidateLda).toHaveBeenCalledTimes(1)
     store.setMiningFlag('includeNegative', false)
-    expect(window.Work3.invalidateLda).toHaveBeenCalledTimes(1)
+    store.setMiningFlag('includeWork1Open', false)
+    store.setMiningFlag('includeWork1Themes', false)
+    expect(window.Work3.invalidateLda).not.toHaveBeenCalled()
     store.setLdaParam('k', '3')
-    expect(window.Work3.invalidateLda).toHaveBeenCalledTimes(2)
+    expect(window.Work3.invalidateLda).toHaveBeenCalledTimes(1)
     expect(currentSlice.mining.ldaParams.k).toBe(3)
   })
 
@@ -186,7 +188,7 @@ describe('W3 mining Vue slice', () => {
     const checkbox = wrapper.find('.w3-sim-card input[type="checkbox"]')
     await checkbox.setValue(false)
     expect(slice.mining.includeSimulated).toBe(false)
-    expect(window.Work3.invalidateLda).toHaveBeenCalled()
+    expect(window.Work3.invalidateLda).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

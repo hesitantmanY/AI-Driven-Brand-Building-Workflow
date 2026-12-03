@@ -55,7 +55,10 @@
   color: var(--color-ink-2);
 }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons ----------
+   2026-12-02：基底 / :hover / :focus-visible 已并入 controls.css。
+   本文件留有意差异：gap 8px、字距 .12em、过渡 120ms、按压是内描边而非缩放。旧方案：
+
 .metrics-btn {
   display: inline-flex;
   align-items: center;
@@ -82,6 +85,13 @@
 .metrics-btn:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
+}
+*/
+
+.metrics-btn {
+  gap: 8px;
+  letter-spacing: 0.12em;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
 }
 
 .metrics-btn:active {

@@ -246,6 +246,23 @@ const md3 = sandbox.Work3.exportMd();
 ok('Work3.exportMd includes scenarios + identity',
   md3.includes('### 2. 场景细分') && md3.includes('口号X') && md3.includes('### 7. 品牌人格与 Slogan'));
 
+/* ---------- Business type taxonomy (2026-12-03: 产品/服务/平台/内容) ---------- */
+{
+  const w1Default = sandbox.Work1.defaultData();
+  ok('Work1 default businessType = product', w1Default.sbu.businessType === 'product');
+  const typeCase = v => { const s = { sbu: { businessType: v } }; sandbox.Work1.migrateBusinessType(s); return s.sbu.businessType; };
+  ok('migrate1: physical → product', typeCase('physical') === 'product');
+  ok('migrate1: hybrid → service', typeCase('hybrid') === 'service');
+  ok('migrate1: platform/content 保留', typeCase('platform') === 'platform' && typeCase('content') === 'content');
+  ok('migrate1: 未知值 → product', typeCase('nonsense') === 'product');
+  ok('migrate1: 幂等', typeCase('service') === 'service' && typeCase('service') === 'service');
+
+  const w4Default = sandbox.Work4.defaultData();
+  ok('Work4 default businessType = product', w4Default.product.businessType === 'product');
+  const biz4 = v => { const s = { product: { businessType: v } }; sandbox.Work4.migrateBusinessType(s); return s.product.businessType; };
+  ok('migrate4: physical → product / hybrid → service', biz4('physical') === 'product' && biz4('hybrid') === 'service');
+}
+
 /* ---------- Work 4 ---------- */
 ok('Work4 exposes renderTreemap', typeof sandbox.Work4.renderTreemap === 'function');
 ok('Work4 steps no longer include summary（ADR 0008：末步 promotion 直连 Work5）', !sandbox.Work4.steps.some(s=>s.id==='summary') && sandbox.Work4.steps.length === 5);

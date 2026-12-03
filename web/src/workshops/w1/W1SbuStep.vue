@@ -1,12 +1,20 @@
 <script setup>
 import { computed, ref } from 'vue'
-import SelectMenu from '../../components/SelectMenu.vue'
-import ToggleSwitch from '../../components/ToggleSwitch.vue'
+import { SelectMenu } from '../../components/controls'
+import { ToggleSwitch } from '../../components/controls'
+import { useAppStore } from '../../stores/app'
 import { useWork1Store } from '../../stores/work1'
 
 const store = useWork1Store()
+const appStore = useAppStore()
 const root = ref(null)
 const sbu = computed(() => store.data.sbu)
+// Demo cases are read-only: card/chip selectors are bare divs/spans, so the
+// global case lock (native controls only) does not cover them.
+const inDemo = computed(() => {
+  const meta = appStore.root?.meta
+  return !!(meta?.isDemo || meta?.demoCase)
+})
 
 const stageOptions = [
   { value: '', label: '请选择阶段' },
@@ -19,9 +27,10 @@ const scopeOptions = [
   ...regions.map(v => ({ value: v, label: v })),
 ]
 const businessTypes = [
-  { value: 'physical', name: '实体产品', desc: '卖硬件/消费品/工业品，靠 SKU 与库存管理' },
-  { value: 'service', name: '服务', desc: '卖咨询/培训/售后/运营，按时间/项目/订阅计费' },
-  { value: 'hybrid', name: '产品+服务', desc: '硬件+订阅 / 设备+SaaS / 课程+教辅 等组合' },
+  { value: 'product', name: '产品型', desc: '主交付物是有形商品，收入来自商品差价（消费品 / 工业品 / 硬件），看 SKU、渠道与供应链' },
+  { value: 'service', name: '服务型', desc: '主交付物是人的时间与专业能力，收入按客单 / 工时 / 疗程 / 学期计（餐饮 / 医疗 / 教育培训 / 咨询 / 运维）' },
+  { value: 'platform', name: '平台型', desc: '自己不持有商品，连接供需两侧，收入来自抽成 / 会员费 / 广告（交易平台 / SaaS / 渠道平台）' },
+  { value: 'content', name: '内容型', desc: '主交付物是内容与 IP，一次生产多次分发，收入来自版权 / 授权 / 流量（媒体 / 出版 / 影视 / 课程 IP）' },
 ]
 const questions = [
   { key: 'customer', dim: '客户', head: '客户是否不同？', hint: 'B 端 / C 端、整机厂 / 经销商、自有用户 / 客户配套……' },
@@ -57,6 +66,16 @@ const verdict = computed(() => {
 
 function notifyChange() {
   root.value?.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+function toggleCountry(country) {
+  if (inDemo.value) return
+  store.toggleCountry(country)
+}
+
+function chooseBusinessType(value) {
+  if (inDemo.value) return
+  store.setBusinessType(value)
 }
 function setField(key, value) {
   store.setField(key, value)
@@ -145,7 +164,8 @@ function setQuestion(key, value) {
                 :key="country"
                 class="sbu-chip"
                 :class="{ on: (sbu.countries || []).includes(country) }"
-                @click="store.toggleCountry(country)"
+                :aria-disabled="inDemo ? 'true' : undefined"
+                @click="toggleCountry(country)"
               >{{ country }}</span>
             </div>
             <div class="sbu-countries-hint"><span class="dot"></span>{{ countriesHint }}</div>
@@ -184,14 +204,16 @@ function setQuestion(key, value) {
         </div>
         <div class="sbu-grid">
           <div class="sbu-cell-12 sbu-field">
-            <div class="sbu-biz-type" style="display:flex;gap:10px;margin-top:6px">
+            <div class="sbu-biz-type" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
               <div
                 v-for="type in businessTypes"
                 :key="type.value"
                 class="card"
                 :class="{ selected: sbu.businessType === type.value }"
-                style="flex:1;cursor:pointer"
-                @click="store.setBusinessType(type.value)"
+                style="flex:1 1 200px"
+                :style="{ cursor: inDemo ? 'default' : 'pointer' }"
+                :aria-disabled="inDemo ? 'true' : undefined"
+                @click="chooseBusinessType(type.value)"
               >
                 <div style="font-family:var(--font-display);font-size:15px;text-transform:none;letter-spacing:0;color:var(--color-ink)">{{ type.name }}</div>
                 <p class="muted" style="font-size:12px;margin:4px 0 0">{{ type.desc }}</p>

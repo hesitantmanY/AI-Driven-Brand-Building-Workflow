@@ -1,6 +1,9 @@
 /* Workshops 2–4 — apply the soft input template to form fields.
    Table cells keep their dense table inputs; only .field controls are boxed.
-   Checkboxes/radios/ranges keep their native shape. */
+   Checkboxes/radios/ranges keep their native shape.
+
+   2026-12-02：模板本体（描边 / 圆角 / 底色 / hover-focus 光圈）已并入 controls.css，
+   本文件只留 padding 与过渡。旧方案（保留备查）：
 
 :is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
 :is(#steps2, #steps3, #steps4) .field textarea {
@@ -19,4 +22,11 @@
   box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
   background: var(--color-paper);
   outline: none;
+}
+*/
+
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:is(#steps2, #steps3, #steps4) .field textarea {
+  padding: 9px 12px;
+  transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
 }

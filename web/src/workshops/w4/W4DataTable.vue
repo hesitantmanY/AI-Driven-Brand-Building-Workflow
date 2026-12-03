@@ -1,5 +1,5 @@
 <script setup>
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 
 const props = defineProps({
   rows: { type: Array, required: true },

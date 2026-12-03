@@ -326,7 +326,8 @@ export const useWork3Store = defineStore('work3', () => {
     const mining = data.mining
     if (!mining || !['includeSimulated', 'includeNegative', 'includeWork1Open', 'includeWork1Themes'].includes(key)) return false
     mining[key] = !!value
-    if (key !== 'includeNegative') window.Work3?.invalidateLda?.()
+    // 纳入勾选只决定下一次建模的语料范围，不清空已生成的主题/统计；
+    // 否则用户在没改任何内容时取消勾选，「已有主题」MVO 会翻成未完成（2026-12-02 修复）。
     save()
     return true
   }
@@ -507,8 +508,19 @@ export const useWork3Store = defineStore('work3', () => {
     if (!candidate) return false
     candidate.selected = !!selected
     const manual = new Set(data.matrix.manualSelected || [])
-    manual.add(candidate.id)
+    // 只有「手动入选」需要钉住；取消勾选即恢复自动推导，不再记录“手动排除”。
+    if (selected) manual.add(candidate.id)
+    else manual.delete(candidate.id)
     data.matrix.manualSelected = [...manual]
+    save()
+    return true
+  }
+
+  function unpinMatrixSelection(id) {
+    const list = data.matrix?.manualSelected
+    if (!Array.isArray(list) || !list.includes(id)) return false
+    data.matrix.manualSelected = list.filter(x => x !== id)
+    syncMatrixSelection()
     save()
     return true
   }
@@ -572,6 +584,7 @@ export const useWork3Store = defineStore('work3', () => {
     chooseSlogan,
     addSloganOption,
     setMatrixField,
+    unpinMatrixSelection,
     setCandidateScore,
     toggleCandidateSelected,
     setDimensionField,

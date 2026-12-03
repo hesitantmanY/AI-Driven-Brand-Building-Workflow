@@ -9,6 +9,7 @@
       name: '恒锐精密',
       category: '制造 / 专精特新（精密五金件 OEM+自有品牌）',
       stage: '成长期',
+      businessType: 'product',
       scope: '国内',
       countries: ['中国'],
       summary: '东莞 8000 万营收的精密件 OEM 厂，服务汽车变速箱+医疗+消费电子三领域，员工 80 人，30+ 台 CNC 设备，SPC 体系完备，0.005mm 精度。',

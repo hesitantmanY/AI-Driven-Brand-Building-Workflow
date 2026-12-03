@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
-import SelectMenu from '../../components/SelectMenu.vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { SelectMenu } from '../../components/controls'
+import { DeleteBinButton } from '../../components/controls'
 import { useWork1Store } from '../../stores/work1'
 
 /* One W1 customer-persona card. Mounted per persona by the w1-personas bridge
@@ -13,13 +13,14 @@ import { useWork1Store } from '../../stores/work1'
 const props = defineProps({
   personaId: { type: String, default: '' },
   index: { type: Number, default: 0 },
+  defaultOpen: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle'])
 
 const store = useWork1Store()
 const root = ref(null)
-const open = ref(false)
+const open = ref(Boolean(props.defaultOpen))
 
 const persona = computed(() => store.findPersona(props.personaId, props.index) || {})
 const values = computed(() => (Array.isArray(persona.value.values) ? persona.value.values : []))

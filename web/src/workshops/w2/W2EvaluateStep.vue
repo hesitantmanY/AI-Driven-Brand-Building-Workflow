@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import SelectMenu from '../../components/SelectMenu.vue'
+import { SelectMenu } from '../../components/controls'
 import { useWork2Store } from '../../stores/work2'
 
 const store = useWork2Store()

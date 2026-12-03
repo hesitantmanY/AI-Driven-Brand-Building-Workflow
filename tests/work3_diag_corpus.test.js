@@ -265,6 +265,12 @@ function assertInvalidated(name, mining, invalidateCalls){
   }
 }
 
+function assertPreserved(name, mining, invalidateCalls){
+  ok(name + ': 纳入勾选不失效', invalidateCalls === 0 && mining.topics.length === 1 &&
+     mining.stats != null && mining.wordFreqTop.length === 1,
+     `calls=${invalidateCalls} topics=${mining.topics.length} stats=${!!mining.stats}`);
+}
+
 function beginInvalidateSpy(){
   const original = W3.invalidateLda;
   const spy = {
@@ -561,7 +567,7 @@ function resetObs(){
     spy.restore();
     ok('5 includeSimulated 变化: 值已切换', mining.includeSimulated === false,
        `actual=${JSON.stringify(mining.includeSimulated)} expected=false`);
-    assertInvalidated('5 includeSimulated 变化', mining, spy.calls);
+    assertPreserved('5 includeSimulated 变化', mining, spy.calls);
   }
 
   {
@@ -577,7 +583,7 @@ function resetObs(){
     spy.restore();
     ok('5 includeWork1Open 变化: 值已切换', mining.includeWork1Open === false,
        `actual=${JSON.stringify(mining.includeWork1Open)} expected=false`);
-    assertInvalidated('5 includeWork1Open 变化', mining, spy.calls);
+    assertPreserved('5 includeWork1Open 变化', mining, spy.calls);
   }
 
   {
@@ -593,7 +599,7 @@ function resetObs(){
     spy.restore();
     ok('5 includeWork1Themes 变化: 值已切换', mining.includeWork1Themes === false,
        `actual=${JSON.stringify(mining.includeWork1Themes)} expected=false`);
-    assertInvalidated('5 includeWork1Themes 变化', mining, spy.calls);
+    assertPreserved('5 includeWork1Themes 变化', mining, spy.calls);
   }
 
   const paramCases = [

@@ -26,8 +26,19 @@ Work4.SEED_STRUCTURE = () => [
   {name:'线上', children:[{name:'自营',share:20},{name:'第三方平台',share:80}]},
   {name:'线下', children:[{name:'直营',share:30},{name:'经销商',share:50},{name:'KA',share:20}]}
 ];
+// 只比名字与占比：hydrate 会给种子结构补稳定 id（channel_* / channel_group_*），
+// 全等比较会把「带 id 的种子」判成用户自定义，W5 的 4.2 渠道树就会一直画出示例。
+Work4._structureSignature = function(s){
+  return JSON.stringify((Array.isArray(s)?s:[]).map(g=>({
+    name: String(g&&g.name||''),
+    children: (g&&Array.isArray(g.children)?g.children:[]).map(c=>({
+      name: String(c&&c.name||''), share: Number(c&&c.share)
+    }))
+  })));
+};
 Work4.isSeedStructure = function(s){
-  try{ return JSON.stringify(s||[]) === JSON.stringify(Work4.SEED_STRUCTURE()); }catch(_){ return false; }
+  try{ return Work4._structureSignature(s) === Work4._structureSignature(Work4.SEED_STRUCTURE()); }
+  catch(_){ return false; }
 };
 
 Work4.isScaffoldText = function(key, value){
@@ -64,7 +75,7 @@ Work4.defaultData = () => ({
     name:'', description:'', coreDifferentiators:[],
     physicalFeatures:'', serviceOffering:'', technologyMoat:'',
     skus:[], aiResult:'', _aiGenerated:false,
-    businessType:'physical',
+    businessType:'product',
     certifications:'', localization:'', serviceLocalization:'',
     people:'', process:'', physicalEvidence:'',
     // 段落化（2026-08-29 ADR 0004）：segId → {at, source, targetField?}
@@ -241,7 +252,7 @@ Work4.parseStructured = function(rawText, schemaKey){
    → 字段 JSON 容错解析整组填入表单；叙事存 aiResult 自动全部采纳（只读展示）
    ============================================================ */
 Work4.isGlobal  = () => !!state.work4 && state.work4.route.scope !== 'domestic';
-Work4.isService = () => !!state.work4 && ['service','hybrid'].includes(state.work4.product.businessType);
+Work4.isService = () => !!state.work4 && ['service','platform','content'].includes(state.work4.product.businessType);
 Work4.AI_PROMPT_NEEDS = {
   product: ['route', 'sbu', 'markets', 'positioning', 'differentiators'],
   price: ['route', 'sbu', 'markets', 'positioning', 'differentiators', 'product', 'competitors'],
@@ -592,14 +603,16 @@ Work4.syncFromSbu = function(){
   const p = state.work4.product;
   p.name = sbu.name || '';
   p.description = sbu.summary || '';
-  p.businessType = sbu.businessType || 'physical';
+  p.businessType = (typeof Work1 !== 'undefined' && Work1.normalizeBusinessType)
+    ? Work1.normalizeBusinessType(sbu.businessType)
+    : (sbu.businessType || 'product');
 };
 
 // Drive conditional-field visibility in CSS via body attributes.
 Work4.syncBodyAttrs = function(){
   const r=state.work4.route||{}, p=state.work4.product||{};
   document.body.dataset.w4Scope=r.scope||'global';
-  document.body.dataset.w4Biz=p.businessType||'physical';
+  document.body.dataset.w4Biz=p.businessType||'product';
   document.body.dataset.w4Oem=r.oemType||'';
   document.body.dataset.w4Entry=r.entryMode||'';
 };
@@ -675,6 +688,7 @@ Work4.aiHeadRow = function(pKey, opts){
   if(!!p.aiResult){
     const clearBtn = el('button',{class:'ghost small danger', onclick:async e=>{
       if(await Interaction.confirm({title:'清空叙事正文？',message:'清空 AI 起草的叙事正文？表单内容不受影响。此操作不可撤销。',confirmLabel:'清空正文',trigger:e.currentTarget}) && p===state.work4[pKey] && !Work4.caseLocked()){
+        if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('清空叙事正文');
         p.aiResult = '';
         p.adoptedSegments = {};
         autosave(); Work4.rerender(pKey);
@@ -962,7 +976,7 @@ Work4.render.product = function(sec){
   // 修复 2026-08-30：产品名/描述/业务类型原 work4 独有，重复 work1 SBU 步
   // 字段。统一从 work1.sbu 单真源读取，work4 只读展示 + 「去 Work 1 改」链接。
   const sbu = (typeof state !== 'undefined' && state.work1 && state.work1.sbu) || {};
-  const bizLabel = {physical:'实体产品', service:'服务', hybrid:'产品+服务'}[sbu.businessType||'physical'];
+  const bizLabel = {product:'产品型', service:'服务型', platform:'平台型', content:'内容型'}[sbu.businessType] || '产品型';
   // 只读预览块
   const previewBox = el('div', {class:'callout', style:'margin:0 0 14px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap'},
     el('div', {style:'flex:1;min-width:240px'},
@@ -1779,4 +1793,13 @@ Work4.migrateClearScaffolds = function(w4){
 };
 
 Work4.workKey = 'work4';
-Work4.migrations = [Work4.migrateSeedStructure, Work4.migrateKeyPartners, Work4.migrateClearScaffolds];
+// 业务类型枚举迁移（与 work1 同步；旧值 physical→product、hybrid→service）。
+Work4.migrateBusinessType = function(w4){
+  const p = w4 && w4.product;
+  if(!p) return;
+  const legacy = { physical:'product', hybrid:'service' };
+  const next = legacy[p.businessType] || p.businessType;
+  p.businessType = ['product','service','platform','content'].includes(next) ? next : 'product';
+};
+
+Work4.migrations = [Work4.migrateSeedStructure, Work4.migrateKeyPartners, Work4.migrateClearScaffolds, Work4.migrateBusinessType];

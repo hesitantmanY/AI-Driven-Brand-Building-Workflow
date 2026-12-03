@@ -574,6 +574,32 @@ resetRuntime();
   ok('runner/simulated/失败有反馈', toasts.some(x => x.includes('生成模拟语料失败')), fmt(toasts));
 }
 
+/* 5. MBTI generation: 16-type enum + four-letter persistence. */
+{
+  resetRuntime();
+  const st = freshState();
+  st.work3.identity.mbti = 'INFJ';
+  let entry = null;
+  sandbox.API.aiPipeline = opts => { entry = opts; };
+  fireClick(buttonByRegex(renderStep('identity', st), /人格与 Slogan/));
+  const personaUnit = entry.units[0];
+  eq('identity/schema/16型enum', personaUnit.schema.fields.mbti.enum, [
+    'ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP',
+    'ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'
+  ]);
+  eq('identity/normalize/注释剥成四字母', W3.normalizeMbti('ISFJ (守护者型 — 偏温暖、专业、家人感)'), 'ISFJ');
+  eq('identity/normalize/小写转大写', W3.normalizeMbti('enfp'), 'ENFP');
+  eq('identity/normalize/无合法四字母返回空', W3.normalizeMbti('温暖专业型'), '');
+
+  personaUnit.onResult({mbti:'isfj（守护者型）', traits:['温暖','专业']});
+  eq('identity/onResult/归一化落盘', st.work3.identity.mbti, 'ISFJ');
+  eq('identity/onResult/特质照写', st.work3.identity.personalityTraits, ['温暖','专业']);
+
+  personaUnit.onResult({mbti:'温暖专业型', traits:['新特质']});
+  eq('identity/onResult/无合法类型保留旧值', st.work3.identity.mbti, 'ISFJ');
+  eq('identity/onResult/特质仍更新', st.work3.identity.personalityTraits, ['新特质']);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 })().catch(e => {

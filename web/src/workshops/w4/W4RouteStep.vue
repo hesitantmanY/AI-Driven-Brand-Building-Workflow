@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import W4ChoiceGrid from './W4ChoiceGrid.vue'
+import { ChoiceGrid as W4ChoiceGrid } from '../../components/controls'
 import W4PolicyAi from './W4PolicyAi.vue'
 import { useWork4Store } from '../../stores/work4'
 

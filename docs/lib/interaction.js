@@ -234,12 +234,12 @@
       // 产品调用均位于整体工作区替换边界，旧 AI 任务也不能继续写入。
       if(typeof Runner!=='undefined' && Runner.current && Runner.abort)Runner.abort();
     },
-    notice({key,message,actionLabel='重试',onAction}){
+    notice({key,message,actionLabel='重试',onAction,tone=''}){
       if(typeof document==='undefined'||!document.body)return;
       if(vueUi()){
         this.clearNotice(key);
         noticeActions.set(key,onAction||null);
-        window.dispatchEvent(new CustomEvent('interaction:notice-upsert',{detail:{key,message,actionLabel,hasAction:!!onAction}}));
+        window.dispatchEvent(new CustomEvent('interaction:notice-upsert',{detail:{key,message,actionLabel,hasAction:!!onAction,tone}}));
         return;
       }
       if(!noticeHost || noticeHost.isConnected===false){
@@ -248,7 +248,7 @@
         if(main)main.prepend(noticeHost);else document.body.appendChild(noticeHost);
       }
       this.clearNotice(key);
-      const row=el('div',{class:'interaction-notice','data-notice-key':key},el('span',{role:'status'},message));
+      const row=el('div',{class:'interaction-notice alert alert--'+(tone||'info'),'data-notice-key':key},el('span',{role:'status'},message));
       if(onAction){
         const button=el('button',{type:'button',class:'ghost small',onclick:async()=>{
           if(button.disabled)return;button.disabled=true;

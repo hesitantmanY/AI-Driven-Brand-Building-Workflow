@@ -1,0 +1,64 @@
+/* controls/window.css — macOS 窗口卡片皮肤。
+   值取自用户提供的参考稿（2026-11-29）：#f8fbfe 底、8px 圆角、10px 三色圆点；
+   w2.css:44-71 与 w3.css:24-51 是同一套值的早期复制，新使用一律走这里。 */
+
+.ctl-window {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f8fbfe;
+}
+
+.ctl-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+}
+
+.ctl-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctl-window-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ctl-window-dot--red {
+  background: #ff605c;
+}
+
+.ctl-window-dot--yellow {
+  background: #ffbd44;
+}
+
+.ctl-window-dot--green {
+  background: #00ca4e;
+}
+
+.ctl-window-title {
+  margin-left: 6px;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ctl-window-meta {
+  margin-left: auto;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ctl-window-body {
+  padding: 2px 20px 20px;
+}

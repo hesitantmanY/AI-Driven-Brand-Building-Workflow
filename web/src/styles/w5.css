@@ -40,23 +40,13 @@
   gap: 10px;
 }
 
-.w5-btn {
-  min-height: 36px;
-  border-radius: var(--radius-control);
-  transition:
-    transform 120ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    background-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
-}
+/* 2026-12-02：:hover / :focus-visible 与 --primary / --ai-btn 的墨底反白已并入 controls.css
+   （基底不并：W5 按钮的静止态来自核心 button.primary / button.ghost，
+     套上 1px rule 描边会给墨底按钮加边框）。本文件留：36px 高、150ms 过渡、按压缩放。旧方案：
 
 .w5-btn:hover {
   border-color: var(--color-ink);
   background: var(--color-paper-2);
-}
-
-.w5-btn:active {
-  transform: scale(0.97);
 }
 
 .w5-btn:focus-visible {
@@ -76,6 +66,21 @@
   border-color: var(--color-ink);
   background: #000;
   color: var(--color-paper);
+}
+*/
+
+.w5-btn {
+  min-height: 36px;
+  border-radius: var(--radius-control);
+  transition:
+    transform 120ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.w5-btn:active {
+  transform: scale(0.97);
 }
 
 /* Editable long-form surfaces. */

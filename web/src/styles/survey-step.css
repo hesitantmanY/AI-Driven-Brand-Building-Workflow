@@ -24,9 +24,8 @@
      the hovered / focused segment, transparent editable labels on top. */
 
 #steps1 .q-text {
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  /* 旧方案（描边/圆角/底色已并入 controls.css）：
+     border: 2px solid transparent; border-radius: var(--radius-control); background: var(--color-paper-2); */
   padding: 10px 14px;
   margin-bottom: 16px;
   font-family: var(--font-body);
@@ -38,6 +37,8 @@
     box-shadow 300ms var(--ease-out),
     background-color 300ms var(--ease-out);
 }
+
+/* 旧方案（占位符与 hover/focus 光圈已并入 controls.css）：
 
 #steps1 .q-text::placeholder {
   color: var(--color-ink-2);
@@ -52,6 +53,7 @@
   background: var(--color-paper);
   outline: none;
 }
+*/
 
 /* ---------- segmented anchor track (supplied template) ---------- */
 #steps1 .q-anchors {

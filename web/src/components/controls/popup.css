@@ -1,0 +1,230 @@
+/* controls/popup.css — 弹层皮肤（2026-12-02 起：危险操作确认卡）
+
+确认卡结构见 controls/popup.vue：警示图标牌 + 标题/说明 + 竖排全宽按钮，
+破坏性动作在上、取消在下。取自用户给的参考稿，配色/圆角/阴影/字体全部换成系统 token：
+  #dc2626 → --color-warn（焦褐）      #fee2e2 → --color-warn-soft
+  #ffffff → --color-paper            #6b7280 → --color-ink-2
+  Tailwind 阴影 → --shadow-float + 一层大范围柔影
+
+仍在其他地方、待迁入本文件（类名不变，迁移前不要动）：
+  styles/core.css             .modal / .modal-backdrop / .tooltip / .toast（设置/历史/PDF 弹层仍用它）
+  styles/interaction.css      .interaction-message
+  styles/settings-modal.css   设置弹层内容
+  运行时                      .demo-menu-popup / .save-popup / .export-menu-popup
+按钮一律带 button. 前缀：interaction.css 的 button:not(:disabled):hover 是 (0,2,1)，
+光用类名会输掉悬停反馈。本文件必须加载在 interaction.css 之后。
+*/
+
+.ctl-confirm {
+  width: min(420px, calc(100vw - 32px));
+  max-height: 86vh;
+  overflow: auto;
+  padding: 22px 20px 20px;
+  background: var(--color-paper);
+  border-radius: var(--radius-card, 16px);
+  box-shadow:
+    0 18px 40px -12px rgba(26, 26, 26, 0.28),
+    var(--shadow-float, 0 8px 24px rgba(0, 0, 0, 0.1));
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.97);
+  opacity: 0;
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.modal-backdrop.open .ctl-confirm {
+  transform: none;
+  opacity: 1;
+}
+
+@supports (transition-behavior: allow-discrete) {
+  @starting-style {
+    .modal-backdrop.open .ctl-confirm {
+      transform: scale(0.97);
+      opacity: 0;
+    }
+  }
+}
+
+.ctl-confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 2px auto 12px;
+  border-radius: 50%;
+  background: var(--color-warn-soft, rgba(139, 58, 26, 0.1));
+  color: var(--color-warn);
+}
+
+.ctl-confirm-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.ctl-confirm-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-ink);
+}
+
+.ctl-confirm-message {
+  margin: 8px 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ctl-confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+button.ctl-confirm-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control, 10px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
+}
+
+button.ctl-confirm-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* 破坏性主操作：实心 warn；hover 用内阴影压暗，避免引入新色值 */
+button.ctl-confirm-btn--danger {
+  background-color: var(--color-warn);
+  color: var(--color-paper);
+}
+
+button.ctl-confirm-btn--danger:hover {
+  background-color: var(--color-warn);
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.12);
+}
+
+button.ctl-confirm-btn--danger:active {
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.2);
+}
+
+/* 取消键：纸底 + rule 描边 */
+button.ctl-confirm-btn--quiet {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-rule);
+}
+
+button.ctl-confirm-btn--quiet:hover {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-ink);
+}
+
+button.ctl-confirm-btn--quiet:active {
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl-confirm {
+    transition: none;
+  }
+}
+/* ---------- 弹层外壳（设置 / 历史 / PDF；controls/modal.vue） ----------
+   根节点同时带 .modal：settings-modal.css 的 #settingsModal .modal button:not(.modal-close)
+   等既有选择器继续生效。以下全部用双类名压过 core 的 .modal / .modal-close，
+   不依赖文件加载顺序。 */
+
+.modal.ctl-modal {
+  max-width: 680px;
+  max-height: 86vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card, 16px);
+  box-shadow:
+    0 18px 40px -12px rgba(26, 26, 26, 0.28),
+    var(--shadow-float, 0 8px 24px rgba(0, 0, 0, 0.1));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ctl-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.modal .ctl-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.modal-close.ctl-modal-close {
+  float: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.modal-close.ctl-modal-close:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-rule);
+  color: var(--color-ink);
+}
+
+.modal-close.ctl-modal-close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ctl-modal-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 24px;
+}

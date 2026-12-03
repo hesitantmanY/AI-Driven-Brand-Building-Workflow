@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import W1BarChart from '../w1/W1BarChart.vue'
 import W4AiDraft from './W4AiDraft.vue'
-import W4ChoiceGrid from './W4ChoiceGrid.vue'
+import { ChoiceGrid as W4ChoiceGrid } from '../../components/controls'
 import W4DataTable from './W4DataTable.vue'
 import W4Narrative from './W4Narrative.vue'
 import { useWork4Store } from '../../stores/work4'

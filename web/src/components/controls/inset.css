@@ -1,0 +1,117 @@
+/* controls/inset.css — 内凹（neumorphic）表面控件。
+   用户 2026-12-01 提供的参考稿：#ccc 底 + #969696 / #fff 双投影 + 聚焦 scale(1.05)；
+   这里换成纸色与墨 alpha，整行宽字段的 scale 收到 1.01，7px 蓝圈保留。
+   调用方式与 bar.css / tab.css 等 CSS 类控件一致：给「本身就是表面」的元素加 .ctl-inset。
+   带各坊前缀的选择器是压过既有高权重规则的兼容段（.w1-recommendations-vue .rec-list
+   textarea 与 #steps5 .w5-editable 分别是 (0,3,1) / (1,1,0) 级），不是第二套皮肤。
+   这些元素会随 clonePlanHtml 进 PDF，所以 print 段必须把它们还原成纯正文。 */
+
+/* ---- 内凹变体（用户 2026-12-01 给的 neumorphic 参考稿，仍是 textarea 多行）----
+   取「静止内凹、聚焦浮起」的概念；字面色 #ccc / #969696 换成纸色 + 墨 alpha，
+   聚焦 scale(1.05) 收到 1.01——字段是整行宽（约 950px），1.05 会顶出窗口内边距。
+   选择器带上 .w1-recommendations-vue .rec-list 是为了压过 input.css 里 (0,3,1)
+   的软模板条目；只写 .ctl-inset 会被那几条盖掉。7px 蓝圈保留。 */
+.w1-recommendations-vue .rec-list textarea.ctl-inset {
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper-2);
+  box-shadow:
+    inset 2px 5px 10px rgba(26, 26, 26, 0.14),
+    inset -2px -3px 8px rgba(255, 255, 255, 0.9);
+  transition:
+    background-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.w1-recommendations-vue .rec-list textarea.ctl-inset:is(:hover, :focus) {
+  outline: none;
+  border-color: transparent;
+  background-color: var(--color-paper);
+  box-shadow:
+    0 0 0 7px var(--color-input-focus-soft),
+    0 18px 40px rgba(26, 26, 26, 0.12);
+}
+
+.w1-recommendations-vue .rec-list textarea.ctl-inset:focus {
+  transform: scale(1.01);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w1-recommendations-vue .rec-list textarea.ctl-inset {
+    transition: none;
+  }
+
+  .w1-recommendations-vue .rec-list textarea.ctl-inset:focus {
+    transform: none;
+  }
+}
+
+/* ---- W5 正文块的内凹（2026-12-01）。W5 没有 textarea，可编辑区是 W5Editable
+   的 contenteditable；只有正文 8 处带 .ctl-inset，pTable 单元格与 SWOT
+   单行不套（尺寸小，内凹会碎）。chapter-text 原有的 accent 左线由内凹接管。
+   这些类名会跟着 clonePlanHtml 进 PDF，所以 print 必须还原为纯正文。 ---- */
+#steps5 .w5-editable.ctl-inset,
+#steps5 .swot-cell .items.ctl-inset {
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper-2);
+  box-shadow:
+    inset 2px 5px 10px rgba(26, 26, 26, 0.14),
+    inset -2px -3px 8px rgba(255, 255, 255, 0.9);
+  transition:
+    background-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+#steps5 .w5-editable.ctl-inset:is(:hover, :focus),
+#steps5 .swot-cell .items.ctl-inset:is(:hover, :focus-within) {
+  background-color: var(--color-paper);
+  box-shadow:
+    0 0 0 7px var(--color-input-focus-soft),
+    0 18px 40px rgba(26, 26, 26, 0.12);
+}
+
+#steps5 .w5-editable.ctl-inset:focus {
+  transform: scale(1.01);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #steps5 .w5-editable.ctl-inset,
+  #steps5 .swot-cell .items.ctl-inset {
+    transition: none;
+  }
+
+  #steps5 .w5-editable.ctl-inset:focus {
+    transform: none;
+  }
+}
+
+@media print {
+  #steps5 .w5-editable.ctl-inset,
+  #steps5 .swot-cell .items.ctl-inset {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* chapter-text 的引文外观在纸上要还原（2px accent 竖线 + paper 底 + 原内边距）。 */
+  #steps5 .w5-editable.chapter-text.ctl-inset {
+    padding: 14px 18px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-paper);
+  }
+}
+
+/* 面内的字段不再自绘悬停/聚焦：外圈 7px 环已经由 .ctl-inset 承担，
+   内层若再套 inset accent 细框，会在面里形成"选中了一个输入框"的双层观感。
+   只留光标；逐行提示如需再加，也要用面内的轻量标记而不是边框。 */
+#steps5 .ctl-inset .w5-editable:is(:hover, :focus) {
+  background: transparent;
+  box-shadow: none;
+}

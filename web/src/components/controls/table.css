@@ -1,0 +1,44 @@
+/* controls/table.css — 数据表（2026-12-03 从 core.css 迁入）
+   两块 table.data 规则按原顺序保留（后块覆盖字号/内边距），
+   .table-wrap 的复位也在这里。打印规则（#printRoot table.data）留在 core——
+   id 选择器优先级更高，与加载顺序无关。 */
+
+/* ============================================================
+   TABLE — mono 13px, hairline borders
+   ============================================================ */
+table.data{
+  width:100%;border-collapse:collapse;
+  font-family:var(--font-mono);font-size:14px;
+  border:1px solid var(--color-rule);
+  margin:0 0 56px;
+}
+table.data th,table.data td{
+  border-bottom:1px solid var(--color-rule);border-right:1px solid var(--color-rule);
+  padding:14px 16px;text-align:left;vertical-align:top;
+  color:var(--color-ink);
+}
+table.data th{
+  background:var(--color-paper-2);font-weight:500;
+  text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--color-ink-2);
+}
+table.data tr:last-child td{border-bottom:none}
+table.data td:last-child,table.data th:last-child{border-right:none}
+table.data .name{font-weight:500}
+table.data .pos{color:var(--color-ink-2);font-style:normal}
+@media(max-width:760px){
+  table.data{font-size:12px}
+  table.data th,table.data td{padding:10px 8px}
+}
+
+/* 2026-08-31：wrap 有 border，table.data 的 margin-bottom:56px 不塌陷，留在 wrap 内
+   形成「表格底部空白行」；wrap 自带 margin 18px，表自身底边距清零，边框也交给 wrap 避免双线 */
+.table-wrap table.data{margin:0;border:none}
+table.data{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px}
+table.data th,table.data td{border-bottom:1px solid var(--color-rule);border-right:1px solid var(--color-rule);padding:12px 14px;text-align:left;vertical-align:top}
+table.data th{background:var(--color-paper-2);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--color-ink-2)}
+table.data tr:last-child td{border-bottom:none}
+table.data td:last-child,table.data th:last-child{border-right:none}
+table.data input,table.data textarea,table.data select{font-family:var(--font-mono);font-size:13px;border:1px solid transparent;background:transparent;padding:6px 8px}
+table.data input:focus,table.data textarea:focus,table.data select:focus{border-color:var(--color-rule);background:var(--color-paper-2)}
+table.data input[type=number]{text-align:right;width:80px}
+table.data textarea{font-family:var(--font-body);font-style:normal;font-size:14px;min-height:50px;line-height:1.5}

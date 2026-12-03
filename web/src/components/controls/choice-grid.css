@@ -1,0 +1,139 @@
+/* controls/choice-grid.css — 卡片式单选/多选（原生 radio/checkbox 仍是状态源）。
+   2026-12-01 从 w4.css 迁入：组件只接受 options/modelValue；
+   类名保留 w4-choice*（既有测试与 :checked 兄弟选择器按它取皮肤），
+   响应式与 reduced-motion 覆盖仍留在 w4.css（加载更晚，继续生效）。 */
+
+/* Choice cards: native radio/checkbox remains the state source. */
+.w4-choice-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.w4-choice-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.w4-choice-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.w4-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.w4-choice:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.w4-choice:active {
+  transform: scale(0.98);
+}
+
+.w4-choice.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-paper-2);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.w4-choice input {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.w4-choice-check {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-paper);
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);  grid-column: 1;
+  grid-row: 1;
+}
+
+.w4-choice-check::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0.6);
+  opacity: 0;
+  transform-origin: center;
+  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+.w4-choice input:checked + .w4-choice-check {
+  border-color: #2196f3;
+  background: #2196f3;
+}
+
+.w4-choice input:checked + .w4-choice-check::after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+.w4-choice input:focus-visible + .w4-choice-check {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+}
+
+.w4-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  /* 显式落列：隐藏 input 万一回到文档流（拆包/样式缺失），也不会把文案挤进 28px 首列 —— 一字一行的竖排就是这么来的。 */
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.w4-choice-label {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.w4-choice-description {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}

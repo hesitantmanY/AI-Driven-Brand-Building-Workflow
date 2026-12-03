@@ -1,11 +1,12 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import W1PersonaCard from './W1PersonaCard.vue'
 import { useWork1Store } from '../../stores/work1'
 
 const store = useWork1Store()
 const root = ref(null)
 const openPersona = ref(null)
+const pendingOpenId = ref(null)
 
 const scenarios = computed(() => Array.isArray(store.data.scenarios) ? store.data.scenarios : [])
 const personas = computed(() => Array.isArray(store.data.personas) ? store.data.personas : [])
@@ -48,8 +49,14 @@ function addScenario() {
 }
 
 function addPersona() {
-  store.addPersona()
+  const index = store.addPersona()
+  const persona = store.data.personas[index]
+  openPersona.value = index
+  pendingOpenId.value = persona?.id || null
   notifyChange()
+  nextTick(() => {
+    pendingOpenId.value = null
+  })
 }
 
 function openGenerator() {
@@ -112,7 +119,6 @@ function onPersonaToggle(index, open) {
               class="bin-button scenario-remove"
               type="button"
               :aria-label="scenarioDeleteLabel(scenario, index)"
-              :title="scenarioDeleteLabel(scenario, index)"
               :data-tooltip="scenarioDeleteLabel(scenario, index)"
               @click="removeScenario(index, $event)"
             >
@@ -202,6 +208,7 @@ function onPersonaToggle(index, open) {
           <W1PersonaCard
             :persona-id="persona.id || ''"
             :index="index"
+            :default-open="pendingOpenId != null && pendingOpenId === persona.id"
             @toggle="onPersonaToggle(index, $event)"
           />
         </div>

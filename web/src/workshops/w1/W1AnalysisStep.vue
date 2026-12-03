@@ -14,13 +14,6 @@ const root = ref(null)
 const LIKERT5 = ['非常不同意', '不同意', '一般', '同意', '非常同意']
 const DOT_COLORS = ['#1a1a1a', '#3a3a3a', '#7a7a7a', '#bababa', '#e0e0e0']
 
-const ANCHORS = [
-  { id: 'sec-dist', label: 'Likert 题项分布' },
-  { id: 'sec-means', label: '指标均值排名' },
-  { id: 'sec-backfill', label: '自评/实测对照' },
-  { id: 'sec-insights', label: '综合洞察' },
-]
-
 const analysis = computed(() => store.data.analysis || {})
 const survey = computed(() => store.data.survey || {})
 const responses = computed(() => survey.value.responses || [])
@@ -28,10 +21,6 @@ const insights = computed(() => String(analysis.value.insights || ''))
 const openThemes = computed(() => analysis.value.openThemes || [])
 
 const pad = index => String(index + 1).padStart(2, '0')
-
-function jump(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
 
 function onInsightsInput(event) {
   store.setAnalysisInsights(event.target.value)
@@ -126,16 +115,6 @@ const backfillRows = computed(() => {
     <div v-if="!responses.length" class="warning">尚无调研数据，请先运行合成调研。</div>
 
     <template v-else>
-      <nav class="analysis-nav" aria-label="本步节段">
-        <a
-          v-for="anchor in ANCHORS"
-          :key="anchor.id"
-          :href="'#' + anchor.id"
-          class="analysis-jump"
-          @click.prevent="jump(anchor.id)"
-        >{{ anchor.label }}</a>
-      </nav>
-
       <section id="sec-insights" class="plate insight-block analysis-insights-card">
         <span class="plate-label">综合洞察 · INSIGHTS · step 6 结论</span>
         <p class="analysis-note">

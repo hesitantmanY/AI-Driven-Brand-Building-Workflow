@@ -82,6 +82,16 @@ ok('W4 promotion few-shot registered',
 ok('W4 politicalPower few-shot registered',
   AiContext.fewShotText('work4.politicalPower').includes('待官方核验')
   && AiContext.fewShotText('work4.politicalPower').includes('准入许可 / 备案'));
+// W5 的三个 JSON 生成点：形状必须与各自 schema 一致，不能借 work4 的
+ok('W5 SWOT few-shot registered',
+  AiContext.fewShotText('work5.swot').includes('strengths')
+  && AiContext.fewShotText('work5.swot').includes('threats'));
+ok('W5 4C few-shot registered',
+  AiContext.fewShotText('work5.4c').includes('customerValue')
+  && AiContext.fewShotText('work5.4c').includes('communication'));
+ok('W5 4P table few-shot registered',
+  AiContext.fewShotText('work5.4pTable').includes('"core"')
+  && AiContext.fewShotText('work5.4pTable').includes('nums'));
 
 // --- standard section registry (spec table) ---
 ok('work1 sections registered', AiContext.sections('work1').some(s=>s.name==='sbu'));

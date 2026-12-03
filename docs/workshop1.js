@@ -23,9 +23,9 @@ Work1.defaultData = () => ({
     name:'', category:'', stage:'', scope:'', countries:[], summary:'',
     threeQuestions: { customer:false, channel:false, brand:false }, // 业务三问：任一为 true → 独立 SBU
     boundary:'',   // 边界声明：与母公司客户/渠道/品牌/损益四维的隔离点与复用资源
-    // 修复 2026-08-30：业务类型（实体/服务/产品+服务）原本是 work4 独有，
-    // 重复填写。统一在 work1 SBU 步定义，work4 只读消费。
-    businessType:'physical'  // 'physical'|'service'|'hybrid'
+    // 业务类型（产品型/服务型/平台型/内容型）。work1 单真源，work4 只读消费；
+    // 决定 Work 4 的 People/Process/Physical Evidence 等 7P 字段显隐。
+    businessType:'product'  // 'product'|'service'|'platform'|'content'
   },
   //  环境（Step 2 业务基本情况 + Step 3 竞争者 + 我们的资源盘点）
   environment: {
@@ -367,6 +367,7 @@ Work1.clearAdoptedPersonas = async function(trigger){
     message:'将清空当前页面全部 '+personas.length+' 个已采纳画像和 '+scenarios.length+' 个场景。'+
       impact.downstreamScenes+' 个 Work3 场景会取消画像关联；'+impact.responses+' 份历史调研答卷保留但会失去画像指向，对应完成记录会清除。'+
       impact.downstreamScores+' 个 Work3 备选卖点的相关画像子分、旧画像均值缓存和评分断点会清除，人工维度分保留。此操作不可撤销。'})) return false;
+      if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('清空采纳');
   if(state!==workspace || state.meta?.isDemo || state.meta?.demoCase) return false;
   if(state.work1.personas.length!==personas.length || state.work1.scenarios.length!==scenarios.length ||
       !personas.every((p,i)=>state.work1.personas[i]===p) || !scenarios.every((s,i)=>state.work1.scenarios[i]===s)){
@@ -431,6 +432,7 @@ Work1.clearResponses = async function(trigger){
   const answers=s.responses.reduce((n,r)=>n+(r.answers||[]).length,0),done=(s._doneKeys||[]).length;
   if(!await Interaction.confirm({title:'清空回答？',confirmLabel:'清空回答',trigger,
     message:'将清空 '+count+' 份调研答卷、'+answers+' 条答案和 '+done+' 条已完成记录；分析统计、开放题主题与引文、综合洞察会清空，全部指标实测回填归空。问卷题目、指标自评及调研设置保留。此操作不可撤销。'}))return false;
+    if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('清空回答');
   if(state!==workspace || state.meta?.isDemo || state.meta?.demoCase)return false;
   s.responses=[];s._doneKeys=[];s.status='idle';s.progress={done:0,total:0};s.error=null;
   a.likertStats={};a.openThemes=[];a.indicatorMeans=[];a.insights='';Work1.backfillScores();
@@ -592,15 +594,19 @@ Work1.render.sbu = function(sec){
   ));
   updateCountHint(summaryHint, d.summary, 20);
 
-  // 业务类型（修复 2026-08-30：原 work4 独有重复字段，迁到 work1 单真源）
-  if(!d.businessType) d.businessType = 'physical';
-  const bizTypeVals = ['physical','service','hybrid'];
-  const bizTypeCards = el('div', {class:'sbu-biz-type', style:'display:flex;gap:10px;margin-top:6px'});
-  [['physical','实体产品','卖硬件/消费品/工业品，靠 SKU 与库存管理'],
-   ['service','服务','卖咨询/培训/售后/运营，按时间/项目/订阅计费'],
-   ['hybrid','产品+服务','硬件+订阅 / 设备+SaaS / 课程+教辅 等组合']
-  ].forEach(([v,label,desc]) => {
-    const card = el('div', {class:'card'+(d.businessType===v?' selected':''), style:'flex:1;cursor:pointer', onclick:()=>{
+  // 业务类型（2026-12-03 商业模式四类：产品 / 服务 / 平台 / 内容），work1 单真源
+  const bizOpts = [
+    ['product','产品型','主交付物是有形商品，收入来自商品差价（消费品 / 工业品 / 硬件），看 SKU、渠道与供应链'],
+    ['service','服务型','主交付物是人的时间与专业能力，收入按客单 / 工时 / 疗程 / 学期计（餐饮 / 医疗 / 教育培训 / 咨询 / 运维）'],
+    ['platform','平台型','自己不持有商品，连接供需两侧，收入来自抽成 / 会员费 / 广告（交易平台 / SaaS / 渠道平台）'],
+    ['content','内容型','主交付物是内容与 IP，一次生产多次分发，收入来自版权 / 授权 / 流量（媒体 / 出版 / 影视 / 课程 IP）']
+  ];
+  if(!d.businessType) d.businessType = 'product';
+  d.businessType = Work1.normalizeBusinessType(d.businessType);
+  const bizTypeVals = bizOpts.map(o => o[0]);
+  const bizTypeCards = el('div', {class:'sbu-biz-type', style:'display:flex;flex-wrap:wrap;gap:10px;margin-top:6px'});
+  bizOpts.forEach(([v,label,desc]) => {
+    const card = el('div', {class:'card'+(d.businessType===v?' selected':''), style:'flex:1 1 200px;cursor:pointer', onclick:()=>{
       d.businessType = v;
       autosave();
       bizTypeCards.querySelectorAll('.card').forEach((c,i) => {
@@ -2279,6 +2285,7 @@ Work1.rebuildQuestionsFromMetrics = async function(trigger){
   if(!await Interaction.confirm({title:'重建全部指标生成题？',confirmLabel:'重建指标生成题',trigger,
     message:'将删除全部 '+generated.length+' 道指标生成题'+(blankManual.length?(' 和 '+blankManual.length+' 道空白手动题'):'')+'，并按当前测评点重建 '+totalSec+' 道。'+manualCount+' 道手动题及其答案保留。'+
       '旧指标题的 '+impact.answers+' 条答案、相关统计/主题会清除，实测回填重新计算；已完成记录和进度会重置，综合洞察如受影响需重新生成。此操作不可撤销。'})) return false;
+      if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('重建指标生成题');
   if(state!==workspace || state.meta?.isDemo || state.meta?.demoCase)return false;
   s.questions=(s.questions||[]).filter(q=>q.sourceIndicatorId==null && String(q.text||'').trim());
   let added=0;
@@ -2509,7 +2516,7 @@ Work1.render.survey = function(sec){
       onclick:e=>Work1.clearResponses(e.currentTarget)},'清空回答')
   );
   plate.appendChild(actions);
-  if(s.error) plate.appendChild(el('div',{class:'warning'},s.error));
+  if(s.error) plate.appendChild(el('div',{class:'warning warning--error'},s.error));
 };
 Work1.surveyStatus = function(){
   const s=state.work1.survey;
@@ -3105,5 +3112,19 @@ Work1.exportMd = function(){
   return out;
 };
 
-// 2026-09-01 候选 4：迁移注册契约（无迁移，仅声明 workKey）
+// 业务类型枚举与旧值迁移（physical→product，hybrid→service），幂等。
+Work1.BUSINESS_TYPES = ['product','service','platform','content'];
+Work1.normalizeBusinessType = function(value){
+  const legacy = { physical:'product', hybrid:'service' };
+  const next = legacy[value] || value;
+  return Work1.BUSINESS_TYPES.includes(next) ? next : 'product';
+};
+Work1.migrateBusinessType = function(w1){
+  const d = w1 && w1.sbu;
+  if(!d) return;
+  d.businessType = Work1.normalizeBusinessType(d.businessType);
+};
+Work1.migrations = [Work1.migrateBusinessType];
+
+// 2026-09-01 候选 4：迁移注册契约（workKey + migrations）
 Work1.workKey = 'work1';

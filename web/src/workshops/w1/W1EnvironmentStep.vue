@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useWork1Store } from '../../stores/work1'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import W1EnvironmentAiDraft from './W1EnvironmentAiDraft.vue'
 import W1SmileCurve from './W1SmileCurve.vue'
 

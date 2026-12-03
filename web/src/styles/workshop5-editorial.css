@@ -135,8 +135,15 @@
   letter-spacing: -.02em;
 }
 #steps5 .swot-cell .items { font-size: 1rem; line-height: 1.6; display: flex; flex-direction: column; gap: 6px; }
+/* 圆点移到可编辑元素外面：contenteditable 一旦 display:flex，文本会成为匿名 flex
+   子项，Chrome 里点击定位掉到段首（实测点击 60% 处 anchorOffset=0）。
+   可编辑元素必须保持 block，圆点由同级 .item-dot 承担。旧方案：
 #steps5 .swot-cell .item { display: flex; gap: 10px; align-items: flex-start; }
 #steps5 .swot-cell .item::before { content: "·"; color: var(--color-ink-2); flex-shrink: 0; }
+*/
+#steps5 .swot-cell .item-row { display: flex; gap: 10px; align-items: flex-start; }
+#steps5 .swot-cell .item { display: block; min-width: 0; flex: 1 1 auto; }
+#steps5 .swot-cell .item-dot { color: var(--color-ink-2); flex-shrink: 0; }
 #steps5 .swot-cell.s { background: var(--color-paper); }
 #steps5 .swot-cell.w { background: var(--color-paper-2); }
 #steps5 .swot-cell.o { background: var(--color-paper-2); }
@@ -321,9 +328,15 @@
   font-style: normal;
   cursor: text;
 }
+/* 旧方案（被 w5.css 的 #steps5 .w5-editable:empty::before 同特异度盖掉）：
 #steps5 .swot-cell .item-add::before{ content: "＋ 添加"; color: var(--color-ink-2); }
 #steps5 .swot-cell .item-add:focus::before{ content: "＋ "; }
 #steps5 .swot-cell .item-add:hover::before{ color: var(--color-accent); }
+*/
+/* 添加行标签必须挂在「空的可编辑元素」上，并压过 w5.css 的 :empty::before 模板。 */
+#steps5 .swot-cell .item-add.w5-editable:empty::before{ content: "＋ 添加"; color: var(--color-ink-2); }
+#steps5 .swot-cell .item-add.w5-editable:empty:focus::before{ content: "＋ "; }
+#steps5 .swot-cell .item-add.w5-editable:empty:hover::before{ color: var(--color-accent); }
 
 /* ----- plate / 工具区 ----- */
 #steps5 .plate{ background: transparent; padding: 0; border: none; }

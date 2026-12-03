@@ -1,0 +1,765 @@
+/* controls/loader.css — AI 运行态 loader（2026-12-03 从 ai-draft.css 迁入）
+   五种：cup / Newton's cradle（含 W2 orbit）/ domino / square snake / bounce。
+   每种的 reduced-motion 静止态随各自规则一起迁移，顺序 = 原 ai-draft.css。
+   W5 润色任务的 hamster 与毛玻璃任务条仍在 w5.css（#steps5 作用域，属于 W5 专属视觉）；
+   Runner 的 data-*-loader opt-in 契约不变，不要新造第七种 loader。 */
+
+/* Cup loader — supplied template scaled to the button row (2026-11-29).
+   Only the W1 environment AI draft button opts in via data-cup-loader. The
+   100×80 template stage is scaled to 45×36 inside a fixed slot. */
+.ai-cup-slot {
+  position: relative;
+  flex: 0 0 45px;
+  width: 45px;
+  height: 36px;
+}
+
+/* Native-size cup (no transform scaling): a 0.45 scale would render the 1px
+   strokes at 0.45px and wash the whole icon out. Only the horizontal travel
+   is shortened to the 45px slot. */
+.ai-cup-stage {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 45px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.ai-cup {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 25px;
+  height: 18px;
+  background: #ffffff;
+  border: 1px solid #2e2e2e;
+  border-radius: 2px 2px 10px 10px;
+  z-index: 1;
+  transform-origin: center;
+  animation: ai-cup-expansion 6s infinite ease-in-out;
+}
+
+.ai-cup::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: calc(100% - 2px);
+  height: 2px;
+  background: rgba(254, 213, 159, 0.79);
+  border: 1px solid rgba(46, 46, 46, 0.75);
+  border-radius: 50%;
+}
+
+.ai-cup::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: calc(100% - 2px);
+  height: 4px;
+  background: transparent;
+  border: 1px solid #2e2e2e;
+  border-top: none;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.ai-cup-handle {
+  position: absolute;
+  width: 5px;
+  height: 10px;
+  background: #ffffff;
+  border: 1px solid #2e2e2e;
+  right: -5px;
+  top: 2px;
+  border-radius: 2px 10px 20px 2px;
+}
+
+.ai-cup-smoke {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 15px;
+  height: 25px;
+  background: rgba(107, 102, 102, 0.43);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: ai-cup-rise 6s infinite ease-in-out;
+  filter: blur(8px);
+}
+
+.ai-cup-smoke.two {
+  animation-delay: 1s;
+}
+
+.ai-cup-smoke.three {
+  animation-delay: 2s;
+}
+
+@keyframes ai-cup-expansion {
+  0% { width: 25px; transform: translateX(0); }
+  40% { width: 45px; transform: translateX(0); }
+  80% { width: 25px; transform: translateX(20px); }
+  90% { width: 45px; transform: translateX(0); }
+  100% { width: 25px; transform: translateX(0); }
+}
+
+/* Shorter rise than the 120px template so the smoke stays inside the 36px slot. */
+@keyframes ai-cup-rise {
+  0% { transform: translate(-50%, 0) scale(0.4); opacity: 0; }
+  30% { opacity: 0.7; }
+  60% { opacity: 0.4; }
+  100% { transform: translate(-50%, -30px) scale(1); opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  button.ai-draft-btn {
+    padding: 12px 10px 12px 18px;
+  }
+}
+
+/* 消息设置 checkboxes — supplied style (2026-11-29): rounded square, inner
+   outline at rest, blue fill + white tick when checked. Native input restyled
+   with appearance:none, so the JS checkbox semantics stay untouched. */
+.ai-settings-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 250ms var(--ease-out), border-color 250ms var(--ease-out);
+}
+
+.ai-settings-check input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 150ms var(--ease-out);
+}
+
+.ai-settings-check input[type="checkbox"]:checked {
+  background: #2196f3;
+  border-color: #2196f3;
+}
+
+.ai-settings-check input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.ai-settings-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-focus, #1a73e8);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.ai-draft-btn::before,
+  .ai-draft-btn .ai-draft-title,
+  .ai-draft-btn .ai-draft-arrow {
+    transition: none;
+  }
+
+  .ai-cup,
+  .ai-cup-smoke {
+    animation: none;
+  }
+
+  .ai-cup-smoke {
+    opacity: 0.4;
+  }
+
+  .ai-settings-check input[type="checkbox"],
+  .ai-settings-check input[type="checkbox"]::after {
+    transition: none;
+  }
+}
+/* Newton's cradle loader — supplied template (2026-11-29), opt-in via
+   data-cradle-loader="true" (Runner builds the four dots). Sized for the
+   running button row; dots use paper on the ink fill. */
+.ai-draft-left--loader {
+  gap: 12px;
+}
+
+/* W2 2.1 framework loader — supplied orbit loader (2026-11-29), opt-in via
+   data-w2-loader="true". Runner inserts .w2-loader into the running row. */
+.w2-loader {
+  position: relative;
+  width: 2.5em;
+  height: 2.5em;
+  flex: 0 0 2.5em;
+  transform: rotate(165deg);
+}
+
+.w2-loader::before,
+.w2-loader::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 0.25em;
+  transform: translate(-50%, -50%);
+}
+
+.w2-loader::before {
+  animation: w2Before8 2s infinite;
+}
+
+.w2-loader::after {
+  animation: w2After6 2s infinite;
+}
+
+@keyframes w2Before8 {
+  0% {
+    width: 0.5em;
+    box-shadow:
+      1em -0.5em rgba(225, 20, 98, 0.75),
+      -1em 0.5em rgba(111, 202, 220, 0.75);
+  }
+
+  35% {
+    width: 2.5em;
+    box-shadow:
+      0 -0.5em rgba(225, 20, 98, 0.75),
+      0 0.5em rgba(111, 202, 220, 0.75);
+  }
+
+  70% {
+    width: 0.5em;
+    box-shadow:
+      -1em -0.5em rgba(225, 20, 98, 0.75),
+      1em 0.5em rgba(111, 202, 220, 0.75);
+  }
+
+  100% {
+    box-shadow:
+      1em -0.5em rgba(225, 20, 98, 0.75),
+      -1em 0.5em rgba(111, 202, 220, 0.75);
+  }
+}
+
+@keyframes w2After6 {
+  0% {
+    height: 0.5em;
+    box-shadow:
+      0.5em 1em rgba(61, 184, 143, 0.75),
+      -0.5em -1em rgba(233, 169, 32, 0.75);
+  }
+
+  35% {
+    height: 2.5em;
+    box-shadow:
+      0.5em 0 rgba(61, 184, 143, 0.75),
+      -0.5em 0 rgba(233, 169, 32, 0.75);
+  }
+
+  70% {
+    height: 0.5em;
+    box-shadow:
+      0.5em -1em rgba(61, 184, 143, 0.75),
+      -0.5em 1em rgba(233, 169, 32, 0.75);
+  }
+
+  100% {
+    box-shadow:
+      0.5em 1em rgba(61, 184, 143, 0.75),
+      -0.5em -1em rgba(233, 169, 32, 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w2-loader::before,
+  .w2-loader::after {
+    animation: none;
+  }
+}
+
+.newtons-cradle {
+  --uib-size: 26px;
+  --uib-speed: 1.2s;
+  --uib-color: var(--color-paper);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--uib-size);
+  height: var(--uib-size);
+  flex: 0 0 auto;
+}
+
+.newtons-cradle__dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: 25%;
+  transform-origin: center top;
+}
+
+.newtons-cradle__dot::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 25%;
+  border-radius: 50%;
+  background-color: var(--uib-color);
+}
+
+.newtons-cradle__dot:first-child {
+  animation: newtonSwing var(--uib-speed) linear infinite;
+}
+
+.newtons-cradle__dot:last-child {
+  animation: newtonSwing2 var(--uib-speed) linear infinite;
+}
+
+@keyframes newtonSwing {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+
+  25% {
+    transform: rotate(70deg);
+    animation-timing-function: ease-in;
+  }
+
+  50% {
+    transform: rotate(0deg);
+    animation-timing-function: linear;
+  }
+}
+
+@keyframes newtonSwing2 {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: linear;
+  }
+
+  50% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+
+  75% {
+    transform: rotate(-70deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newtons-cradle__dot {
+    animation: none;
+  }
+}
+/* Domino spinner — supplied template (2026-11-29), opt-in via
+   data-domino-loader="true" (W1 analysis insights). The AI draft button's
+   running state is the paper bar, so the bars are ink (the template's white
+   was designed for a dark surface). Eight bars fall left → right. */
+.dominos-spinner {
+  position: relative;
+  width: 120px;
+  height: 40px;
+  flex: 0 0 120px;
+}
+
+.dominos-spinner span {
+  position: absolute;
+  top: 50%;
+  left: var(--left);
+  width: 35px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  animation: dominoFall 1s ease infinite;
+}
+
+.dominos-spinner span:nth-child(1) { --left: 80px; animation-delay: 0.125s; }
+.dominos-spinner span:nth-child(2) { --left: 70px; animation-delay: 0.3s; }
+.dominos-spinner span:nth-child(3) { left: 60px; animation-delay: 0.425s; }
+.dominos-spinner span:nth-child(4) { left: 50px; animation-delay: 0.54s; }
+.dominos-spinner span:nth-child(5) { left: 40px; animation-delay: 0.665s; }
+.dominos-spinner span:nth-child(6) { left: 30px; animation-delay: 0.79s; }
+.dominos-spinner span:nth-child(7) { left: 20px; animation-delay: 0.915s; }
+.dominos-spinner span:nth-child(8) { left: 10px; }
+
+@keyframes dominoFall {
+  50% {
+    opacity: 0.7;
+  }
+
+  75% {
+    transform: rotate(90deg);
+  }
+
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dominos-spinner span {
+    animation: none;
+  }
+}
+/* Five-square snake loader — supplied template (2026-11-29), opt-in via
+   data-square-loader="true" (W1 values). Scaled to the paper running row;
+   the template's dark-orange squares are ink here to match the system. */
+.loadingspinner {
+  --square: 8px;
+  --offset: 10px;
+  --duration: 2.4s;
+  --delay: 0.2s;
+  --timing-function: ease-in-out;
+  --in-duration: 0.4s;
+  --in-delay: 0.1s;
+  --in-timing-function: ease-out;
+  width: calc(3 * var(--offset) + var(--square));
+  height: calc(2 * var(--offset) + var(--square));
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.loadingspinner span {
+  position: absolute;
+  width: var(--square);
+  height: var(--square);
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+
+.loadingspinner .sq1 {
+  left: calc(0 * var(--offset));
+  top: calc(0 * var(--offset));
+  animation:
+    ldrSquare1 var(--duration) var(--delay) var(--timing-function) infinite,
+    ldrFadeIn var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner .sq2 {
+  left: calc(0 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation:
+    ldrSquare2 var(--duration) var(--delay) var(--timing-function) infinite,
+    ldrFadeIn var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner .sq3 {
+  left: calc(1 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation:
+    ldrSquare3 var(--duration) var(--delay) var(--timing-function) infinite,
+    ldrFadeIn var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner .sq4 {
+  left: calc(2 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation:
+    ldrSquare4 var(--duration) var(--delay) var(--timing-function) infinite,
+    ldrFadeIn var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner .sq5 {
+  left: calc(3 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation:
+    ldrSquare5 var(--duration) var(--delay) var(--timing-function) infinite,
+    ldrFadeIn var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+@keyframes ldrSquare1 {
+  0% {
+    left: calc(0 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  8.333% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  100% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes ldrSquare2 {
+  0% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  8.333% {
+    left: calc(0 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  16.67% {
+    left: calc(1 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  25% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  83.33% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  91.67% {
+    left: calc(1 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  100% {
+    left: calc(0 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+}
+
+@keyframes ldrSquare3 {
+  0%, 100% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  16.67% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  25% {
+    left: calc(1 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  33.33% {
+    left: calc(2 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  41.67% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  66.67% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  75% {
+    left: calc(2 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  83.33% {
+    left: calc(1 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  91.67% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes ldrSquare4 {
+  0% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  33.33% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  41.67% {
+    left: calc(2 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  50% {
+    left: calc(3 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+
+  58.33% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  100% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes ldrSquare5 {
+  0% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  50% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  58.33% {
+    left: calc(3 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  66.67% {
+    left: calc(2 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+
+  75% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+
+  100% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes ldrFadeIn {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingspinner span {
+    animation: none;
+  }
+}
+/* Bouncing-balls loader — supplied template (2026-11-29), opt-in via
+   data-bounce-loader="true" (W1 recommendations). Scaled to the running row;
+   ink balls with soft shadows on the paper running bar. The template's shadow
+   nth-child mapping is shifted, so shadows are aligned to their balls here. */
+.bounce-loader {
+  position: relative;
+  width: 56px;
+  height: 24px;
+  flex: 0 0 56px;
+}
+
+.bounce-circle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  left: 15%;
+  transform-origin: 50%;
+  animation: bounceBall 0.5s alternate infinite ease;
+}
+
+.bounce-circle:nth-child(2) {
+  left: 45%;
+  animation-delay: 0.2s;
+}
+
+.bounce-circle:nth-child(3) {
+  left: auto;
+  right: 15%;
+  animation-delay: 0.3s;
+}
+
+.bounce-shadow {
+  position: absolute;
+  width: 8px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  top: 19px;
+  left: 15%;
+  transform-origin: 50%;
+  z-index: -1;
+  filter: blur(1px);
+  animation: bounceShadow 0.5s alternate infinite ease;
+}
+
+.bounce-shadow:nth-child(5) {
+  left: 45%;
+  animation-delay: 0.2s;
+}
+
+.bounce-shadow:nth-child(6) {
+  left: auto;
+  right: 15%;
+  animation-delay: 0.3s;
+}
+
+@keyframes bounceBall {
+  0% {
+    top: 18px;
+    height: 3px;
+    border-radius: 50px 50px 12px 12px;
+    transform: scaleX(1.7);
+  }
+
+  40% {
+    height: 8px;
+    border-radius: 50%;
+    transform: scaleX(1);
+  }
+
+  100% {
+    top: 0;
+  }
+}
+
+@keyframes bounceShadow {
+  0% {
+    transform: scaleX(1.5);
+  }
+
+  40% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scaleX(0.2);
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounce-loader span {
+    animation: none;
+  }
+}

@@ -1,12 +1,18 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
+import { useAppStore } from '../../stores/app'
 import { useWork3Store } from '../../stores/work3'
 import W3PropositionAi from './W3PropositionAi.vue'
 
 const store = useWork3Store()
+const appStore = useAppStore()
 const root = ref(null)
 const dragId = ref('')
+const inDemo = computed(() => {
+  const meta = appStore.root?.meta
+  return !!(meta?.isDemo || meta?.demoCase)
+})
 const proposition = computed(() => store.data.proposition || {})
 const alternatives = computed(() => proposition.value.alternatives || [])
 const positioning = computed(() => proposition.value.positioning || {})
@@ -36,12 +42,14 @@ function notifyChange() {
 }
 
 function onDragStart(event, candidate) {
+  if (inDemo.value) return
   dragId.value = candidate.id
   event.dataTransfer?.setData('text/plain', candidate.id)
 }
 
 function onDrop(event, candidate) {
   event.preventDefault()
+  if (inDemo.value) return
   const id = dragId.value || event.dataTransfer?.getData('text/plain')
   if (!id || id === candidate.id) return
   store.moveCoreValue(id, candidate.id)
@@ -101,7 +109,7 @@ onMounted(() => {
         v-for="(candidate, index) in selected"
         :key="candidate.id"
         class="card w3-core-card"
-        draggable="true"
+        :draggable="inDemo ? 'false' : 'true'"
         @dragstart="onDragStart($event, candidate)"
         @dragover.prevent
         @drop="onDrop($event, candidate)"

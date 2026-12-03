@@ -70,8 +70,10 @@ const median = arr => { if(!arr.length) return 0; const s=[...arr].sort((a,b)=>a
 const mean = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
 const sd = arr => { if(arr.length<2) return 0; const m=mean(arr); return Math.sqrt(mean(arr.map(x=>(x-m)**2))); }
 
-function showToast(msg, ms=1800){
-  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+function showToast(msg, ms=1800, type=''){
+  const t=$('#toast'); t.textContent=msg;
+  t.classList.remove('alert--success','alert--info','alert--warning','alert--error');
+  t.classList.add('alert','alert--'+(['success','info','warning','error'].includes(type)?type:'info'),'show');
   clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove('show'), ms);
 }
 
@@ -184,6 +186,16 @@ function markDirty(){
   const ss=$('#saveStatus');
   if(ss) ss.textContent='未保存 · 有更改';
 }
+let saveRetryTimer=null, saveRetryDelay=0;
+function scheduleSaveRetry(){
+  if(saveRetryTimer) return;
+  saveRetryDelay = saveRetryDelay ? Math.min(saveRetryDelay*3, 60000) : 5000;
+  const ss=$('#saveStatus');
+  if(ss) ss.textContent='未保存 · 保存失败，'+Math.round(saveRetryDelay/1000)+'s 后重试';
+  if(typeof setTimeout!=='function') return;
+  saveRetryTimer=setTimeout(()=>{ saveRetryTimer=null; try{ Promise.resolve(saveNow()).catch(()=>{}); }catch(_){} }, saveRetryDelay);
+}
+function onSaveOk(){ saveRetryDelay=0; if(saveRetryTimer){ try{ clearTimeout(saveRetryTimer); }catch(_){} saveRetryTimer=null; } }
 async function saveNow(){
   // BIZ02：案例浏览（isDemo）为只读，任何路径都不写盘（退出案例会先清标志再保存）。
   if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) return true;
@@ -211,17 +223,18 @@ async function saveNow(){
   try{
     const ok = await Store.save(savingState);
     if(ok){
+    if(typeof onSaveOk==='function')onSaveOk();
       if(savingState!==state)return false;
       dirty=revision!==changeRevision;
       lastServerStamp = (savingState.meta && savingState.meta.savedAt) || null;
       if(dirty){const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 有更改';}
     }else{
-      dirty=true;const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';
+      dirty=true;if(typeof scheduleSaveRetry==='function')scheduleSaveRetry();else{const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';}
     }
     return ok;
   }catch(e){
     /* 保存失败时保持 dirty，状态栏仍显示未保存 */
-    dirty=true;const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';
+    dirty=true;if(typeof scheduleSaveRetry==='function')scheduleSaveRetry();else{const ss=$('#saveStatus');if(ss)ss.textContent='未保存 · 保存失败';}
     return false;
   }
 }

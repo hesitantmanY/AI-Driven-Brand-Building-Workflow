@@ -184,7 +184,8 @@ describe('W3 matrix Vue slice', () => {
     const checkbox = wrapper.find('.w3-ranking-table input[type="checkbox"]')
     await checkbox.setValue(false)
     expect(slice.candidates[0].selected).toBe(false)
-    expect(slice.matrix.manualSelected).toContain('c1')
+    // 两个状态：取消勾选即解除手动钉选，交还扇面自动推导
+    expect(slice.matrix.manualSelected).not.toContain('c1')
     expect(window.Work3.syncMatrixSelection).toHaveBeenCalled()
     wrapper.unmount()
   })
@@ -267,6 +268,21 @@ describe('W3 identity Vue slice', () => {
     expect(useWork3Store(pinia).data.identity.chosenSlogan).toBe('恒温之爱，守护宝宝')
     expect(wrapper.findAll('.w3-alt-choose')[0].text()).toBe('已选定')
     expect(wrapper.findAll('.w3-alt-choose')[1].text()).toBe('选定')
+    wrapper.unmount()
+  })
+
+  it('normalizes a pasted MBTI annotation to four letters on change', async () => {
+    const { slice } = hydrate()
+    window.Work3.normalizeMbti = vi.fn(() => 'ISFJ')
+    const wrapper = mount(W3IdentityStep, { global: { plugins: [pinia] } })
+    await flushPromises()
+
+    const input = wrapper.find('.field input')
+    await input.setValue('ISFJ (守护者型 — 偏温暖、专业、家人感)')
+    await input.trigger('change')
+    expect(window.Work3.normalizeMbti).toHaveBeenCalledWith('ISFJ (守护者型 — 偏温暖、专业、家人感)')
+    expect(slice.identity.mbti).toBe('ISFJ')
+    expect(input.element.value).toBe('ISFJ')
     wrapper.unmount()
   })
 

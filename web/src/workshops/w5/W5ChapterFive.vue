@@ -31,7 +31,7 @@ async function generate(event) {
         >{{ outlook ? '重新生成总结展望' : 'AI 生成总结展望' }}</button>
       </div>
       <W5Editable
-        class="chapter-text"
+        class="chapter-text ctl-inset"
         path="ch5_outlook"
         aria-label="总结与展望"
         placeholder="点击此处输入总结与展望：里程碑、关键风险、长期愿景。"

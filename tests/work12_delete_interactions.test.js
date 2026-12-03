@@ -164,7 +164,10 @@ async function test(name,fn){try{await fn();}catch(e){ok(name,false,e.stack);}}
     ok('删同名市场只清该对象，确认准确说明共享解释保留',s.work2.retained[0].id==='m2'&&s.work2.decision.explanations['同名市场']==='共享解释'&&/共享.*保留/.test(confirmations[0]?.message||''),confirmations[0]?.message);
   });
   await test('W2 axis restore retains focus on the selected axis',async()=>{
-    fresh();const plate=render(W2,'framework'),target=walk(plate).find(n=>n.attrs['aria-label']==='恢复业务竞争力默认模板');
+    const s=fresh();
+    // 先偏离默认模板：模板态下恢复会被「无需恢复」挡下，走不到焦点这一步
+    s.work2.competitiveness.categories[0].name='改过的竞争力维度';
+    const plate=render(W2,'framework'),target=walk(plate).find(n=>n.attrs['aria-label']==='恢复业务竞争力默认模板');
     const oldQuery=document.querySelector;document.querySelector=sel=>sel.startsWith('#steps2')?plate:null;
     await W2.restoreAxisTemplate('competitiveness',target);document.querySelector=oldQuery;
     ok('恢复第二轴后焦点仍在第二轴的模板入口',document.activeElement===target);

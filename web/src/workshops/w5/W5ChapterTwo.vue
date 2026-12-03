@@ -6,9 +6,19 @@ import W5Provenance from './W5Provenance.vue'
 
 const store = useWork5Store()
 const revision = computed(() => store.revision)
+/* 四轴列表要克隆：直接返回 store 里的数组时，append/splice 只在下一次动作
+   触发重渲染时才被带出来（添加/删除"看起来没生效"）。每次 revision 变化换新引用。 */
 const env = computed(() => {
   if (revision.value < 0) return {}
-  return store.data.ch2_environment || {}
+  const src = store.data.ch2_environment || {}
+  const clone = list => Array.isArray(list) ? list.slice() : []
+  return {
+    ...src,
+    strengths: clone(src.strengths),
+    weaknesses: clone(src.weaknesses),
+    opportunities: clone(src.opportunities),
+    threats: clone(src.threats),
+  }
 })
 
 const pestCells = [
@@ -35,6 +45,26 @@ async function generateSwot(event) {
 function addSwot(key, value) {
   if (String(value || '').trim()) store.addSwotItem(key, value)
 }
+
+function readNodeText(node) {
+  const raw = node?.innerText !== undefined ? node.innerText : (node?.textContent || '')
+  return String(raw).replace(/\r\n?/g, '\n').replace(/\n+$/g, '').trim()
+}
+
+/* 回车即处理，不产生换行：添加行 → 建条目并清空、保持焦点；已有条目 → 提交，
+   清空后提交等于删除（setSwotItem 对空值走 splice）。 */
+function commitSwotEnter(key, index, event) {
+  const node = event.currentTarget
+  const value = readNodeText(node)
+  if (index == null) {
+    if (value) store.addSwotItem(key, value)
+    node.textContent = ''
+    node.focus()
+    return
+  }
+  store.setSwotItem(key, index, value)
+  if (!value) node.blur()
+}
 </script>
 
 <template>
@@ -54,7 +84,7 @@ function addSwot(key, value) {
           <div class="pest-letter">{{ letter }}</div>
           <div class="pest-label">{{ label }}</div>
           <W5Editable
-            class="pest-text"
+            class="pest-text ctl-inset"
             :path="`ch2_environment.${key}`"
             :aria-label="label"
             placeholder="点击此处输入…"
@@ -80,26 +110,30 @@ function addSwot(key, value) {
             <span class="letter">{{ letter }}</span>
             <span>{{ label }}</span>
           </div>
-          <div class="items">
-            <W5Editable
-              v-for="(item, index) in env[key] || []"
-              :key="`${key}:${index}`"
-              class="item"
-              :path="`ch2_environment.${key}.${index}`"
-              :aria-label="`${label}第 ${index + 1} 条`"
-              :model-value="item"
-              @update:model-value="value => store.setSwotItem(key, index, value)"
-            />
-            <W5Editable
-              :key="`add:${key}`"
-              class="item item-add"
-              :path="`ch2_environment.${key}.__add`"
-              :aria-label="`添加${label}`"
-              placeholder=""
-              model-value=""
-              :live="false"
-              @commit="value => addSwot(key, value)"
-            />
+          <div class="items ctl-inset">
+            <div v-for="(item, index) in env[key] || []" :key="`${key}:${index}`" class="item-row">
+              <span class="item-dot" aria-hidden="true">·</span>
+              <W5Editable
+                class="item"
+                :path="`ch2_environment.${key}.${index}`"
+                :aria-label="`${label}第 ${index + 1} 条`"
+                :model-value="item"
+                @update:model-value="value => store.setSwotItem(key, index, value)"
+                @keydown.enter.prevent="commitSwotEnter(key, index, $event)"
+              />
+            </div>
+            <div class="item-row item-add-row" :key="`add:${key}`">
+              <W5Editable
+                class="item item-add"
+                :path="`ch2_environment.${key}.__add`"
+                :aria-label="`添加${label}`"
+                placeholder=""
+                model-value=""
+                :live="false"
+                @commit="value => addSwot(key, value)"
+                @keydown.enter.prevent="commitSwotEnter(key, null, $event)"
+              />
+            </div>
           </div>
         </div>
       </div>

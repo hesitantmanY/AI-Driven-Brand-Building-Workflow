@@ -28,7 +28,6 @@ function onClick(event) {
     class="bin-delete"
     :class="{ 'bin-delete--sm': small }"
     :aria-label="label"
-    :title="label"
     :data-tooltip="label"
     @click="onClick"
   >

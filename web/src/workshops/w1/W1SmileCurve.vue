@@ -33,7 +33,7 @@ const FALLBACK_NODES = [
 ]
 
 const meta = window.__gbw?.getState?.()?.meta || {}
-const inDemo = !!(meta.isDemo && meta.demoCase)
+const inDemo = !!(meta.isDemo || meta.demoCase)
 
 const hasUserCurve = computed(() => {
   const chain = env.value.valueChain
@@ -175,6 +175,7 @@ watch(() => env.value.valueChain, chain => {
 })
 
 function onPointerDown(index, event) {
+  if (inDemo) return
   event.preventDefault()
   dragging.value = true
   dragIndex.value = index

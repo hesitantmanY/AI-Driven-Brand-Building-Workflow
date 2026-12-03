@@ -237,6 +237,7 @@ const History = {
         confirmLabel:'加载并覆盖',trigger
       });
       if(!confirmed) return false;
+      if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') await Archive.checkpoint('加载历史版本');
       this._setOperation({kind:'load',id,phase:'request'});
       const restored=await Archive.restore(id,{withMeta:true});
       if(!Interaction.validSnapshot(restored?.snapshot)) throw new Error('服务端未返回有效版本信息');

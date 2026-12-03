@@ -1,0 +1,106 @@
+/* controls/disclosure.css — 折叠面板（2026-12-01 自 w3.css 迁入）。
+   隐藏 checkbox + 右/下 chevron；类名保留 w3-docs*（App.syncCaseLock 的 demo 豁免
+   与既有测试按它取）。动画 0.5s，reduced-motion 下静止。 */
+
+/* 3.2 代表性文档：supplied chevron toggle template (2026-11-29).
+   Hidden checkbox + right/down chevrons; the body is toggled by the change handler. */
+.w3-docs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  user-select: none;
+}
+
+.w3-docs-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  cursor: pointer;
+}
+
+.w3-docs-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.w3-docs-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: #a5a5b0;
+}
+
+.w3-docs-icon .chevron-right,
+.w3-docs-icon .chevron-down {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.w3-docs-icon svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+.w3-docs-icon .chevron-right {
+  animation: w3-chevron-return 0.5s;
+}
+
+.w3-docs-icon .chevron-down {
+  display: none;
+  animation: w3-chevron-fill 0.5s;
+}
+
+.w3-docs-toggle input:checked ~ .w3-docs-icon .chevron-right {
+  display: none;
+}
+
+.w3-docs-toggle input:checked ~ .w3-docs-icon .chevron-down {
+  display: inline-flex;
+}
+
+@keyframes w3-chevron-fill {
+  0% {
+    transform: rotate(-90deg) scale(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: rotate(0deg) scale(1.2);
+  }
+}
+
+@keyframes w3-chevron-return {
+  0% {
+    transform: rotate(90deg) scale(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: rotate(0deg) scale(1.2);
+  }
+}
+
+.w3-docs-body {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w3-docs-icon .chevron-right,
+  .w3-docs-icon .chevron-down {
+    animation: none;
+  }
+}

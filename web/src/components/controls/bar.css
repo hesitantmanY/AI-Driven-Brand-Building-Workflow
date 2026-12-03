@@ -1,0 +1,61 @@
+/* controls/bar.css — 进度条 / 工具条（2026-12-03 从 core.css 迁入）
+   包含：.runner-bar 家族、.summary-bar 家族、.progress-bar 家族，
+   以及他们各自的 reduced-motion 收尾（必须排在基础规则之后，顺序不能倒）。
+   仍在原处：interaction.css 的 .summary-bar{min-width:0;flex-wrap:wrap}（与 masthead 同组）、
+   core 的 #printRoot 隐藏规则（id 优先级，与顺序无关）。 */
+
+/* ============================================================
+   RUNNER BAR — 生成状态条（就地显示，任务结束后自动消失）
+   track = 2px hairline; fill = ink, scaleX 进度。
+   indeterminate = 单次请求（无 total）时的滑动动画。
+   ============================================================ */
+.runner-bar{
+  display:flex;flex-direction:column;gap:7px;
+  margin-top:12px;max-width:420px;
+}
+.runner-bar-track{
+  height:2px;background:var(--color-rule);overflow:hidden;
+}
+.runner-bar-fill{
+  height:100%;width:100%;
+  background:var(--color-ink);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 200ms var(--ease-out);
+}
+.runner-bar-fill.indeterminate{
+  width:40%;transform:none;
+  animation:runner-slide 1.1s linear infinite;
+}
+@keyframes runner-slide{
+  from{transform:translateX(-100%)}
+  to{transform:translateX(350%)}
+}
+.runner-bar-text{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--color-ink-2);line-height:1.4;
+}
+.summary-bar{
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--color-rule);
+  display:flex;gap:28px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;
+  text-transform:uppercase;letter-spacing:.16em;color:var(--color-ink-2);
+  font-weight:500;
+}
+.summary-bar span.clickable{cursor:pointer;border-bottom:1px dotted var(--color-ink-2)}
+.summary-bar span.clickable:hover{color:var(--color-ink);border-color:var(--color-ink)}
+.summary-bar strong{color:var(--color-ink);font-weight:500;text-transform:none;letter-spacing:0;font-size:14px;font-family:var(--font-body)}
+#saveStatus{margin-left:auto}
+#sumBackend{color:var(--color-warn)}
+.progress-bar{height:2px;background:var(--color-rule);overflow:hidden;margin:14px 0}
+.progress-bar>div{height:100%;width:100%;background:var(--color-ink);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 320ms var(--ease-out);will-change:transform}
+@media (prefers-reduced-motion: reduce){
+  .progress-bar>div{transition:none}
+  /* 生成进度条：滑动动画被压缩后是死条，改用透明度脉冲（同属允许的交叉淡化）。 */
+  .ai-draft-progress-fill.indeterminate,
+  .runner-bar-fill.indeterminate{
+    animation:runner-pulse 1.4s ease-in-out infinite !important;
+    transform:none;
+  }
+}
+@keyframes runner-pulse{0%,100%{opacity:1}50%{opacity:.3}}

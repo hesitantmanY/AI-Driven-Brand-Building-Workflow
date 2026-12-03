@@ -85,6 +85,7 @@ beforeEach(() => {
     MAX_INDS: 2,
     defaultData,
     missingTemplateCats: vi.fn(() => []),
+    categoriesMatchTemplate: vi.fn(() => false),
     fillMissingCats: vi.fn(),
     restoreAxisTemplate: vi.fn(),
     removeCriterion: vi.fn(),
@@ -214,6 +215,44 @@ describe('W2 framework Vue slice', () => {
     const restore = wrapper.findAll('[data-w2="restore-axis"]')[0]
     await restore.trigger('click')
     expect(window.Work2.restoreAxisTemplate).toHaveBeenCalledWith('attractiveness', restore.element)
+    wrapper.unmount()
+  })
+
+  it('disables axis restore while the axis is already the default 4×2 template', async () => {
+    hydrate()
+    window.Work2.categoriesMatchTemplate = vi.fn(() => true)
+    const wrapper = mount(W2FrameworkStep, { global: { plugins: [pinia] } })
+
+    const restore = wrapper.findAll('[data-w2="restore-axis"]')
+    expect(restore).toHaveLength(2)
+    restore.forEach(button => {
+      expect(button.attributes('disabled')).toBeDefined()
+      expect(button.attributes('title')).toContain('已经是默认 4×2 模板')
+    })
+    wrapper.unmount()
+  })
+
+  it('checks the template against the reactive categories so a rename re-enables restore', async () => {
+    const { store } = hydrate()
+    // 只模拟「是否仍是模板」这个结论：比对逻辑本身在 legacy 侧已有 95 项断言覆盖
+    window.Work2.categoriesMatchTemplate = vi.fn(
+      (axis, cats) => String(cats?.[0]?.name || '').trim() === '经济',
+    )
+    const wrapper = mount(W2FrameworkStep, { global: { plugins: [pinia] } })
+
+    expect(window.Work2.categoriesMatchTemplate).toHaveBeenCalledWith(
+      'attractiveness',
+      store.data.attractiveness.categories,
+    )
+    expect(wrapper.findAll('[data-w2="restore-axis"]')[0].attributes('disabled')).toBeDefined()
+
+    const callsBefore = window.Work2.categoriesMatchTemplate.mock.calls.length
+    store.data.attractiveness.categories[0].name = '宏观经济与支付力'
+    await flushPromises()
+    await wrapper.vm.$nextTick()
+
+    expect(window.Work2.categoriesMatchTemplate.mock.calls.length).toBeGreaterThan(callsBefore)
+    expect(wrapper.findAll('[data-w2="restore-axis"]')[0].attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })
 })

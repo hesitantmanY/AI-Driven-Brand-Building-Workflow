@@ -114,5 +114,30 @@ const real = W5.compose4P();
 ok('真实用户内容仍进入 compose4P',
   real.price.includes('德国购买力强') && real.place.includes('品牌站 100%'), JSON.stringify(real));
 
+
+/* ---- 种子结构 + hydrate 补的稳定 id：仍要能被认成种子 ----
+   hydrate 会给每个组/渠道补 id（channel_group_* / channel_*），旧的全等比较
+   因此永远判 false，W5 的 4.2 渠道树会把示例结构画给每个用户。 */
+{
+  const seed = W4.SEED_STRUCTURE();
+  ok('裸种子 → isSeedStructure true', W4.isSeedStructure(seed) === true);
+
+  const withIds = seed.map((g, gi) => ({
+    ...g, id: `channel_group_${gi}`,
+    children: g.children.map((c, ci) => ({ ...c, id: `channel_${gi}_${ci}` })),
+  }));
+  ok('带 id 的种子 → 仍判种子', W4.isSeedStructure(withIds) === true);
+  ok('带 id 的种子 → W5 视为空结构（渠道树不画）',
+    JSON.stringify(W5.effectivePlaceStructure(withIds)) === '[]');
+
+  const edited = JSON.parse(JSON.stringify(withIds));
+  edited[0].children[0].share = 40;
+  ok('改过占比 → 不再判种子', W4.isSeedStructure(edited) === false);
+
+  const extended = JSON.parse(JSON.stringify(withIds));
+  extended[1].children.push({ name: '快闪店', share: 10, id: 'channel_x' });
+  ok('加过渠道 → 不再判种子', W4.isSeedStructure(extended) === false);
+}
+
 console.log(`\n${pass} pass / ${fail} fail`);
 process.exit(fail === 0 ? 0 : 1);

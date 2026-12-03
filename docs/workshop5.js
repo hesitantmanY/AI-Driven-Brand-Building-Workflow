@@ -48,15 +48,16 @@ Work5.effectivePlaceStructure = function(structure){
 /* Strip only the exact auto-generated scaffolds that older W4 versions wrote.
    Any edited or extended block fails the anchored pattern and is preserved. */
 Work5._stripImportedScaffolds = function(text,key){
+  // 条目可能是 runtime 的 "- " 也可能是 W5 normalizeBullets 之后的 "· "，两种都要认。
   let out=String(text==null?'':text);
   const pricePatterns=[
-    /(?:^|\n)PPP 校准：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场可支配收入（PPP\/IMF 数据）、与母国市场的价差建议 1-2 句话谈。可点步首「AI 起草」生成。(?=\n|$)/g,
-    /(?:^|\n)数字与尾数：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场的吉庆数字、\.99\/\.95 习惯、是否含税、增值税惯例填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
-    /(?:^|\n)汇率敏感度：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场本币稳定性、汇损风险、对冲策略填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
-    /(?:^|\n)竞品价格信息：【自动从 Work 1 竞品表预填，可编辑覆盖】\n(?:- [^\n]+\n?)+(?=\n|$)/g,
+    /(?:^|\n)[ \t]*PPP 校准：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场可支配收入（PPP\/IMF 数据）、与母国市场的价差建议 1-2 句话谈。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)[ \t]*数字与尾数：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场的吉庆数字、\.99\/\.95 习惯、是否含税、增值税惯例填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)[ \t]*汇率敏感度：【自动从 Work 2 · [^\n]+ 预填】\n请结合该市场本币稳定性、汇损风险、对冲策略填 1-2 句话。可点步首「AI 起草」生成。(?=\n|$)/g,
+    /(?:^|\n)[ \t]*竞品价格信息：【自动从 Work 1 竞品表预填，可编辑覆盖】\n(?:[·\-]\s+[^\n]+\n?)+(?=\n|$)/g,
   ];
   const placePatterns=[
-    /(?:^|\n)渠道结构：\n- 线上: 自营 20%、第三方平台 80%\n- 线下: 直营 30%、经销商 50%、KA 20%(?=\n|$)/g,
+    /(?:^|\n)[ \t]*渠道结构：\n[·\-]\s*线上: 自营 20%、第三方平台 80%\n[·\-]\s*线下: 直营 30%、经销商 50%、KA 20%(?=\n|$)/g,
   ];
   (key==='price'?pricePatterns:key==='place'?placePatterns:[]).forEach(re=>{ out=out.replace(re,''); });
   return out.replace(/\n{3,}/g,'\n\n').trim();
@@ -92,7 +93,7 @@ Work5.renderStep = function(id){
   sec.innerHTML='';
   if(Work5._syncFailure){
     const failure=Work5._syncFailure;
-    sec.appendChild(el('div',{class:'warning',id:'w5SyncStatus',role:'status'},
+    sec.appendChild(el('div',{class:'warning warning--error',id:'w5SyncStatus',role:'status'},
       failure.applied?'内容已更新但未保存':'未同步最新上游成果',
       el('span',{},failure.message),
       el('button',{class:'ghost small',onclick:()=>failure.applied?Interaction.retrySave('w5-sync',()=>{Work5._syncFailure=null;Work5.rerender('plan');}):Work5.autoSync()},failure.applied?'重试保存':'重试同步')));
@@ -339,6 +340,7 @@ Work5._noContext = function(button, message){
 };
 Work5.ensureOverwrite = async function(hasContent, label){
   if(!hasContent) return true;
+  if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('覆盖策划书章节');
   return Interaction.confirm({title:'覆盖'+label+'？',message:'「'+label+'」已有内容，本次导入/汇总只覆盖这些章节字段，其他策划书内容会保留。覆盖后不能通过临时撤销恢复。',confirmLabel:'导入并覆盖',trigger:document.activeElement});
 };
 
@@ -1206,9 +1208,9 @@ Work5._run=async function(button, label, fn){
   }
 };
 // ai_context（2026-08-27 全局机制）：稳定前缀在前，共享 digest。
-Work5._msgs=function(sys, user, needs){
+Work5._msgs=function(sys, user, needs, fewShot){
   if(typeof AiContext!=='undefined' && AiContext.buildPrompt){
-    return AiContext.buildPrompt({workId:'work5', sections:needs||['sbu','positioning'], system:sys, instruction:user});
+    return AiContext.buildPrompt({workId:'work5', sections:needs||['sbu','positioning'], system:sys, instruction:user, fewShot:fewShot||null});
   }
   return [{role:'system',content:sys},{role:'user',content:user}];
 };
@@ -1255,7 +1257,7 @@ Work5._genSwot=async function(signal){
     +'\n选择理由：'+(((state.work2||{}).decision&&state.work2.decision.tier1&&state.work2.decision.tier1.rationale)||'')
     +'\n\n价值主张：'+(((state.work3||{}).proposition||{}).chosenValueText||'')
     +(pains.length?('\n客户痛点：\n'+pains.slice(0,8).map(p=>'['+(p.type||'')+'] '+(p.pain||'')).join('\n')):'');
-  const r=await API.callJson(Work5._msgs(sys, user, ['sbu','positioning']),{signal,
+  const r=await API.callJson(Work5._msgs(sys, user, ['sbu','positioning'], 'work5.swot'),{signal,
     schema:{type:'object', fields:{strengths:{type:'array'}, weaknesses:{type:'array'}, opportunities:{type:'array'}, threats:{type:'array'}}}});
   if(signal?.aborted || state!==workspace || Work5.caseLocked())return false;
   if(r){
@@ -1401,7 +1403,7 @@ Work5._gen4C=async function(signal,onlyEmpty=false){
   const m=state.work5.ch4_mix;
   const sys='你是营销顾问。把 4P 转为 4C：Customer Value 来自 Product、Customer Cost 来自 Price（含时间/心理成本）、Convenience 来自 Place、Communication 来自 Promotion（双向沟通而非单向推送）。输出 JSON: {"customerValue":"","customerCost":"","convenience":"","communication":""}。每项 3-5 行要点，每行一个要点；不要标题、不要 markdown 装饰、不要编号、不得改变事实与数字。'+Work5._humanRule;
   const user=`Product: ${m.product}\nPrice: ${m.price}\nPlace: ${m.place}\nPromotion: ${m.promotion}`;
-  const r=await API.callJson(Work5._msgs(sys, user, ['ch4_mix']),{signal,
+  const r=await API.callJson(Work5._msgs(sys, user, ['ch4_mix'], 'work5.4c'),{signal,
     schema:{type:'object', required:['customerValue','customerCost','convenience','communication'],
       fields:{customerValue:{type:'string'}, customerCost:{type:'string'}, convenience:{type:'string'}, communication:{type:'string'}}}});
   if(signal?.aborted || state!==workspace || Work5.caseLocked())return false;
@@ -1553,7 +1555,7 @@ Work5.aiSummary4P=async function(button){
     const workspace=state;
     const sys='你是策划书编辑。把营销组合 4P 各要素总结为表格行，输出 JSON: {"product":{"core":"核心策略一句话（不超过 30 字）","actions":"关键举措，最多 3 行，每行以 · 开头","nums":"关键数字或依据，没有则写 —"},"price":{...},"place":{...},"promotion":{...}} 四个键同构。不得改变事实与数字。'+Work5._humanRule;
     const user=keys.map(k=>k+': '+m[k]).join('\n\n');
-    const r=await API.callJson(Work5._msgs(sys, user, ['ch4_mix']),{signal,
+    const r=await API.callJson(Work5._msgs(sys, user, ['ch4_mix'], 'work5.4pTable'),{signal,
       schema:{type:'object', fields:{product:{type:'object'}, price:{type:'object'}, place:{type:'object'}, promotion:{type:'object'}}}});
     if(signal?.aborted || state!==workspace || Work5.caseLocked())return false;
     if(r){

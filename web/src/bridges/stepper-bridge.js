@@ -1,5 +1,5 @@
 import { createApp, ref } from 'vue'
-import StepperRail from '../components/StepperRail.vue'
+import { StepperRail } from '../components/controls'
 import { enhanceSelects } from './select-bridge'
 import { groupSbu, enhanceCountHints } from './sbu-bridge'
 import { enhanceToggles } from './toggle-bridge'

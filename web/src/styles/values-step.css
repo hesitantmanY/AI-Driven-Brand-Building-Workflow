@@ -27,9 +27,8 @@
   flex: 1 1 160px;
   min-width: 140px;
   padding: 7px 10px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  /* 旧方案（描边/圆角/底色已并入 controls.css）：
+     border: 2px solid transparent; border-radius: var(--radius-control); background: var(--color-paper-2); */
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--color-ink);
@@ -38,6 +37,8 @@
     box-shadow 300ms var(--ease-out),
     background-color 300ms var(--ease-out);
 }
+
+/* 旧方案（占位符与 hover/focus 光圈已并入 controls.css）：
 
 .values-tag-input::placeholder {
   color: var(--color-ink-2);
@@ -52,6 +53,7 @@
   background: var(--color-paper);
   outline: none;
 }
+*/
 
 .values-axes {
   display: grid;

@@ -45,6 +45,12 @@ for(const brand of BRANDS){
   const w4 = loaded.work4;
   const w5 = loaded.work5;
 
+  // 业务类型（2026-12-03 商业模式四类）：案例必须显式声明，不得依赖默认值。
+  const expectedType = { 'douya-mama':'product', 'xiaohuo-ji':'service', 'wenqu-shuyuan':'service', 'hengrui-zao':'product', 'maohaizi-house':'service' }[brand];
+  assert(brand + ': work1 sbu 业务类型显式 = ' + expectedType,
+    loaded.work1.sbu.businessType === expectedType,
+    String(loaded.work1.sbu.businessType));
+
   assert(brand + ': work4 有案例渠道数据（onlineSelf 非空）',
     Array.isArray(w4.place.onlineSelf) && w4.place.onlineSelf.length > 0,
     JSON.stringify(w4.place && w4.place.onlineSelf));

@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import SelectMenu from '../components/SelectMenu.vue'
+import { SelectMenu } from '../components/controls'
 
 /* Settings provider select — replace the native dark popup with the custom
    SelectMenu and show the supplied checkbox-template check next to the

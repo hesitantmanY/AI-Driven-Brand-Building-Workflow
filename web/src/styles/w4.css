@@ -147,136 +147,53 @@
   resize: vertical;
 }
 
-/* Choice cards: native radio/checkbox remains the state source. */
-.w4-choice-grid {
-  display: grid;
+/* 渠道分组（2026-12-01）：长文本渠道名不适合两列 chip 流。
+   单列分组卡 + 行内紧凑 chip + 行内添加框，消除列高差留下的大洞。 */
+.w4-field-grid--stack {
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-.w4-choice-grid--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.w4-choice-grid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.w4-choice {
-  position: relative;
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  padding: 15px 16px;
+.w4-tag-field {
+  margin-top: 0;
+  padding: 14px 16px;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background: var(--color-paper);
-  color: var(--color-ink);
-  cursor: pointer;
-  transition:
-    transform 140ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
 }
 
-.w4-choice:hover {
-  border-color: var(--color-ink);
-  background: var(--color-paper-2);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+.w4-field .w4-tag-editor {
+  margin: 2px 0 0;
 }
 
-.w4-choice:active {
-  transform: scale(0.98);
+.w4-field .w4-tag-chip {
+  gap: 6px;
+  max-width: 100%;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.w4-choice.is-selected {
-  border-color: var(--color-accent);
-  background: var(--color-paper-2);
-  box-shadow: inset 3px 0 0 var(--color-accent);
+/* 覆盖 .w4-field .sbu-input 的 width:100%（同特异度，这里靠后） */
+.w4-field .w4-tag-input {
+  width: auto;
+  flex: 0 1 240px;
+  min-width: 160px;
+  align-self: flex-start;
+  /* 与 chip 同高：48px 的表单高度会在行内与 36px 的 chip 打架 */
+  min-height: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.w4-choice input {
-  position: absolute;
-  left: 16px;
-  top: 15px;
-  z-index: 2;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.w4-choice-check {
-  position: relative;
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 6px;
-  background: var(--color-paper);
-  transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out);
-}
-
-.w4-choice-check::after {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 3px;
-  width: 5px;
-  height: 10px;
-  border: solid #ffffff;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg) scale(0.6);
-  opacity: 0;
-  transform-origin: center;
-  transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
-}
-
-.w4-choice input:checked + .w4-choice-check {
-  border-color: #2196f3;
-  background: #2196f3;
-}
-
-.w4-choice input:checked + .w4-choice-check::after {
-  transform: rotate(45deg) scale(1);
-  opacity: 1;
-}
-
-.w4-choice input:focus-visible + .w4-choice-check {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
-}
-
-.w4-choice-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.w4-choice-label {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.w4-choice-description {
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--color-ink-2);
-}
+/* 2026-12-02：基底 / :hover / :focus-visible / --small / --danger 已并入 controls.css。
+   本文件留有意差异：过渡含 transform 120ms、按压缩放 scale(0.97)。旧方案：
 
 .w4-btn {
   display: inline-flex;
@@ -306,10 +223,6 @@
   background: var(--color-paper-2);
 }
 
-.w4-btn:active {
-  transform: scale(0.97);
-}
-
 .w4-btn:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -330,6 +243,22 @@ button.w4-btn--danger:hover {
   border-color: var(--color-warn);
   background: var(--color-paper-2);
   color: var(--color-warn);
+}
+*/
+
+.w4-btn {
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: none;
+  transition:
+    transform 120ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.w4-btn:active {
+  transform: scale(0.97);
 }
 
 .w4-upstream {
@@ -492,19 +421,21 @@ button.w4-btn--danger:hover {
 .w4-cell-input {
   width: 100%;
   min-width: 0;
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
+  /* 旧方案（描边/圆角/底色已并入 controls.css）：
+     border: 2px solid transparent; border-radius: var(--radius-control); background: var(--color-paper-2); */
   padding: 9px 12px;
-  background: var(--color-paper-2);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
+  /* 表格内密度更高，过渡比 controls.css 的 300ms 模板快一档（有意差异） */
   transition:
     border-color 200ms var(--ease-out),
     box-shadow 200ms var(--ease-out),
     background-color 200ms var(--ease-out);
 }
+
+/* 旧方案（hover/focus 光圈已并入 controls.css）：
 
 .w4-cell-input:hover,
 .w4-cell-input:focus {
@@ -513,6 +444,7 @@ button.w4-btn--danger:hover {
   box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
   background: var(--color-paper);
 }
+*/
 
 .w4-check {
   display: inline-flex;

@@ -160,6 +160,29 @@ beforeEach(() => {
 })
 
 describe('W5 Vue plan shell', () => {
+  it('applies the inset skin only to the long-form body blocks', async () => {
+    const router = makeRouter()
+    await router.push('/?w=5&s=plan')
+    await router.isReady()
+    const wrapper = mount(W5Plan, { global: { plugins: [pinia, router] } })
+    await flushPromises()
+
+    // 内凹只允许落在四类正文块上（four-text 等在 v-for 里会展开，不硬编码总数）
+    const inset = wrapper.findAll('.ctl-inset')
+    expect(inset.length).toBeGreaterThan(0)
+    expect(inset.every(n => {
+      const cls = n.classes().join(' ')
+      return /(chapter-text|four-text|stp-text|pest-text)/.test(cls) || /(^|\s)items(\s|$)/.test(cls)
+    })).toBe(true)
+    // 表格单元格与 SWOT 单行不套内凹（尺寸小，会碎）
+    expect(wrapper.findAll('.w5-cell-edit').length).toBeGreaterThan(0)
+    expect(wrapper.findAll('.w5-cell-edit.ctl-inset')).toHaveLength(0)
+    expect(wrapper.findAll('.swot-cell .item.ctl-inset')).toHaveLength(0)
+    // SWOT 与 PEST 同一方案：四个象限各一块内凹面（套在容纳条目的 .items 上）
+    expect(wrapper.findAll('.swot-cell .items.ctl-inset')).toHaveLength(4)
+    wrapper.unmount()
+  })
+
   it('renders five chapters, toolbar, readiness, old MVO card, and PDF-compatible blocks', async () => {
     const router = makeRouter()
     await router.push('/?w=5&s=plan')
@@ -216,6 +239,28 @@ describe('W5 Vue plan shell', () => {
     await addEditor.trigger('blur')
     expect(store.data.ch2_environment.strengths).toEqual(['供应链稳定', '新优势'])
     expect(addEditor.element.textContent).toBe('')
+    wrapper.unmount()
+  })
+
+  it('adds on Enter in the SWOT add editor and deletes on Enter after clearing an item', async () => {
+    const router = makeRouter()
+    await router.push('/')
+    await router.isReady()
+    const store = useWork5Store(pinia)
+    const wrapper = mount(W5Plan, { global: { plugins: [pinia, router] } })
+    await flushPromises()
+
+    const addEditor = wrapper.find('[data-w5-path="ch2_environment.strengths.__add"]')
+    addEditor.element.textContent = '新优势'
+    await addEditor.trigger('keydown', { key: 'Enter' })
+    expect(store.data.ch2_environment.strengths).toEqual(['供应链稳定', '新优势'])
+    expect(addEditor.element.textContent).toBe('')
+
+    // 已有条目：清空后回车 = 删除（不再依赖失焦）
+    const first = wrapper.find('[data-w5-path="ch2_environment.strengths.0"]')
+    first.element.textContent = ''
+    await first.trigger('keydown', { key: 'Enter' })
+    expect(store.data.ch2_environment.strengths).toEqual(['新优势'])
     wrapper.unmount()
   })
 

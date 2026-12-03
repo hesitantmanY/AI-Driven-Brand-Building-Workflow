@@ -79,6 +79,15 @@
         overwrite: !!overwrite
       }));
     },
+    // 操作前自动备份：同名覆盖，每个操作只占一个槽位，不挤占时间快照。
+    async checkpoint(reason){
+      const name = '自动备份 · ' + String(reason || '操作前');
+      try {
+        return await this.create({ name, overwrite: true });
+      } catch (_) {
+        return null; // 备份失败不阻断用户操作，保存失败会由 dirty/重试兜住
+      }
+    },
     // POST /api/snapshots/{id}/rename?project_id=default → snapshot meta
     async rename(id, name, {overwrite=false, copy=false} = {}){
       return snapshotMeta(await _req('POST', '/api/snapshots/' + encodeURIComponent(id) + '/rename?project_id=default', {

@@ -36,9 +36,9 @@
 }
 
 /* 矩阵结论卡 — 2.3 的分析结论（无明星 = 战略取舍，不代填）。
-   参考用户给出的 macOS window 模板（2026-11-29）：浅蓝纸底 + 8px 圆角 +
-   三色圆点工具条；模板的 190×254 固定尺寸改为整行宽、高度随内容。
-   内容仍保留 accent kicker + display 结论句 + mono 脚注。 */
+   2026-12-01 收口：chrome（浅蓝底/8px 圆角/三色圆点/标题栏）改由控件层
+   MacWindow 提供，本文件只留结论卡的排版；meta 移进标题栏右侧。
+   旧方案：
 .w2-verdict-card {
   overflow: hidden;
   border-radius: 8px;
@@ -77,6 +77,12 @@
   gap: 8px;
   padding: 2px 20px 16px;
 }
+*/
+.w2-verdict-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .w2-verdict-head {
   display: flex;
@@ -93,6 +99,7 @@
   color: var(--color-accent);
 }
 
+/* 旧方案（meta 已移进 MacWindow 标题栏，改用 .ctl-window-meta）：
 .w2-verdict-meta {
   margin-left: auto;
   font-family: var(--font-mono);
@@ -100,6 +107,7 @@
   letter-spacing: 0.12em;
   color: var(--color-ink-2);
 }
+*/
 
 .w2-verdict {
   margin: 0;
@@ -128,6 +136,10 @@
 .w2-indicator .bin-delete {
   margin-inline: auto;
 }
+
+/* 2026-12-02：按钮基底（盒子/paper 底/mono 11px）、:hover、:focus-visible、
+   --primary、--danger、--small 已并入 controls.css。本文件留有意差异：
+   字距 .08em、过渡 140ms、禁用档位 .42。旧方案：
 
 .w2-btn {
   display: inline-flex;
@@ -161,11 +173,6 @@
   outline-offset: 3px;
 }
 
-.w2-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
 .w2-btn--small {
   min-height: 32px;
   padding: 5px 10px;
@@ -182,6 +189,33 @@
   border-color: var(--color-ink);
   background: #000;
   color: var(--color-paper);
+}
+
+.w2-btn--danger {
+  border-color: var(--color-warn);
+  background: var(--color-paper);
+  color: var(--color-warn);
+}
+
+button.w2-btn--danger:hover {
+  border-color: var(--color-warn);
+  background: var(--color-paper-2);
+}
+*/
+
+.w2-btn {
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: none;
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.w2-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 button.w2-converge.running,
@@ -266,6 +300,8 @@ button.w2-ai-score.running:hover {
   background: transparent;
 }
 
+/* 旧方案（--danger 静止态与 hover 已并入 controls.css）：
+
 .w2-btn--danger {
   border-color: var(--color-warn);
   background: var(--color-paper);
@@ -276,6 +312,7 @@ button.w2-btn--danger:hover {
   border-color: var(--color-warn);
   background: var(--color-paper-2);
 }
+*/
 
 .w2-btn--add {
   margin-top: 10px;
@@ -435,14 +472,15 @@ button.w2-btn--danger:hover {
   width: 70px;
   min-height: 34px;
   padding: 5px 8px;
-  border: 1px solid var(--color-rule);
-  border-radius: 7px;
-  background: var(--color-paper-2);
+  /* 旧方案（描边/圆角/底色与 hover-focus 光圈已并入 controls.css 紧凑变体）：
+     border: 1px solid var(--color-rule); border-radius: 7px; background: var(--color-paper-2); */
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 11px;
   text-align: right;
 }
+
+/* 旧方案（hover/focus 已并入 controls.css 紧凑变体）：
 
 .w2-weight input:hover,
 .w2-weight input:focus {
@@ -451,6 +489,7 @@ button.w2-btn--danger:hover {
   outline: none;
   box-shadow: 0 0 0 3px var(--color-input-focus-soft);
 }
+*/
 
 .w2-indicator {
   margin-top: 12px;
@@ -611,12 +650,13 @@ button.w2-btn--danger:hover {
 .w2-persona-weight input {
   width: 70px;
   padding: 5px 7px;
-  border: 1px solid var(--color-rule);
-  border-radius: 7px;
-  background: var(--color-paper-2);
+  /* 旧方案（描边/圆角/底色与 hover-focus 光圈已并入 controls.css 紧凑变体）：
+     border: 1px solid var(--color-rule); border-radius: 7px; background: var(--color-paper-2); */
   font-family: var(--font-mono);
   text-align: right;
 }
+
+/* 旧方案（hover/focus 已并入 controls.css 紧凑变体）：
 
 .w2-persona-weight input:hover,
 .w2-persona-weight input:focus {
@@ -625,6 +665,7 @@ button.w2-btn--danger:hover {
   outline: none;
   box-shadow: 0 0 0 3px var(--color-input-focus-soft);
 }
+*/
 
 .w2-converge-ai {
   margin-top: 12px;

@@ -1,4 +1,7 @@
 <template>
+  <!-- Interaction notices teleport into this slot so they stay above the workshop
+       sections (Teleport appends to its target; the runtime path prepends into main). -->
+  <div id="workspaceNoticesSlot"></div>
   <section class="workshop active" data-workshop="1" id="work1">
     <div id="steps1"></div>
   </section>

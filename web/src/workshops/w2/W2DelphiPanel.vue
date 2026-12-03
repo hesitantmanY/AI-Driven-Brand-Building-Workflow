@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import { useWork2Store } from '../../stores/work2'
 import W2RecruitmentAi from './W2RecruitmentAi.vue'
 

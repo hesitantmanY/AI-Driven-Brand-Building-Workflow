@@ -88,27 +88,27 @@ async function removeRisk(index, risk, event) {
     <div class="rec-list">
       <article v-for="item in ITEMS" :key="item.key" class="rec-item">
         <div class="hallmark-num">{{ item.num }}</div>
-        <div class="hallmark-mid">
-          <div class="rec-head">
-            <span class="rec-time">{{ item.time }}</span>
-            <span class="rec-title">{{ item.title }}</span>
+        <section class="sbu-card rec-card">
+          <div class="sbu-card-head">
+            <h3>{{ item.title }}</h3>
+            <span class="sbu-card-meta">{{ item.time }}</span>
           </div>
           <textarea
-            class="sbu-textarea rec-textarea"
+            class="sbu-textarea rec-textarea ctl-inset"
             rows="4"
             :value="recommendations[item.key] || ''"
             :placeholder="item.ph"
+            :aria-label="item.title"
             @input="onField(item.key, $event)"
           ></textarea>
-        </div>
+        </section>
       </article>
 
       <article class="rec-item rec-item--risks">
         <div class="hallmark-num">04</div>
-        <div class="hallmark-mid">
-          <div class="rec-head">
-            <span class="rec-time">关键风险</span>
-            <span class="rec-title">关键风险 / 假设</span>
+        <section class="sbu-card rec-card">
+          <div class="sbu-card-head">
+            <h3>关键风险 / 假设</h3>
           </div>
           <div class="chip-row rec-chip-row">
             <span v-for="(risk, index) in risks" :key="`risk-${index}-${risk}`" class="chip">
@@ -125,11 +125,12 @@ async function removeRisk(index, risk, event) {
               class="values-tag-input"
               type="text"
               placeholder="输入后回车添加"
+              aria-label="添加关键风险或假设"
               @keydown.enter="onRiskEnter($event)"
               @blur="commitRisk($event)"
             />
           </div>
-        </div>
+        </section>
       </article>
     </div>
   </div>

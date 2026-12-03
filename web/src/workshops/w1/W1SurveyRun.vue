@@ -160,7 +160,6 @@ onMounted(() => {
         type="button"
         class="survey-btn survey-btn--danger"
         aria-label="清空调研回答"
-        title="清空调研回答"
         data-tooltip="清空调研回答"
         @click="clearResponses"
       >清空回答</button>

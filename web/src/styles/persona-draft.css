@@ -39,14 +39,15 @@
 }
 
 .persona-draft-overlay .pd-input {
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  /* 旧方案（描边/圆角/底色已并入 controls.css）：
+     border: 2px solid transparent; border-radius: var(--radius-control); background: var(--color-paper-2); */
   padding: 9px 12px;
   color: var(--color-ink);
   font-family: var(--font-body);
   transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
 }
+
+/* 旧方案（hover/focus 光圈已并入 controls.css）：
 
 .persona-draft-overlay .pd-input:hover,
 .persona-draft-overlay .pd-input:focus {
@@ -55,6 +56,7 @@
   box-shadow: 0 0 0 7px var(--color-input-focus-soft);
   background: var(--color-paper);
 }
+*/
 
 /* ---------- blocks / cards ---------- */
 .persona-draft-overlay .pd-block {

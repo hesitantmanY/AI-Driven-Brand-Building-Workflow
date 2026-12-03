@@ -57,6 +57,13 @@ const SavePanel = {
     try{
       const persisted=await saveNow();
       if(persisted!==true) throw new Error('当前内容尚未持久化，请重试');
+      // 留空 = 只保存当前档案，不新建版本。版本只在命名保存/操作前自动备份时产生。
+      if(!name){
+        this._setBusy(false); this.cancel();
+        $('#saveBtn')?.focus();
+        showToast('已保存（未创建版本）');
+        return null;
+      }
       stage='创建历史版本';
       this._stage('创建历史版本…');
       let overwrite=false, copy=false;

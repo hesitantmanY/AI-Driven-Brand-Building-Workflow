@@ -447,7 +447,8 @@ Work3.render.scenarios = function(sec){
 };
 
 /* ---------- 2. 卖点挖掘 ---------- */
-/* 语料/参数变化后，上次 LDA 结果不再代表当前 corpus；立即失效，避免旧统计/构成被当现状。 */
+/* 语料内容/LDA 参数变化后，上次结果不再代表当前 corpus，立即失效。
+   注意：include* 纳入勾选不走这里——它只影响下一次建模，不得清空已生成主题。 */
 Work3.invalidateLda = function(){
   const m=state.work3.mining;
   m.ldaResult=null; m.stats=null; m.topics=[]; m.wordFreqTop=[]; m.corpusComposition=null;
@@ -476,6 +477,7 @@ Work3.clearCorpus = async function(source,trigger){
     ? `将删除当前 Work3 手动添加或导入的 ${real} 条真实语料。${sim} 条模拟语料会保留，当前${m.includeSimulated!==false?'仍参与建模':'未参与建模'}；Work1 开放题/主题不会删除，仍按各自勾选状态参与建模。`
     : `将删除 ${sim} 条模拟语料；${real} 条本地真实语料会保留。Work1 开放题/主题不会删除，仍按各自勾选状态参与建模。`;
   if(!await Interaction.confirm({title:'清空'+target+'？',message:message+' 旧 LDA 结果将失效，主题关联将清除；此操作不可撤销。',confirmLabel:'清空'+target,trigger}))return false;
+  if(typeof Archive!=='undefined' && Archive.checkpoint) await Archive.checkpoint('清空' + target);
   if(w!==state.work3||state.meta?.isDemo||state.meta?.demoCase)return false;
   const key=local?'documents':'simulatedDocuments',count=(m[key]||[]).length;
   m[key]=[]; Work3.invalidateLda(); Work3.deleteChanged('mining');
@@ -557,7 +559,7 @@ Work3.render.mining = function(sec){
     head.appendChild(el('span',{class:'plate-label'},`模拟语料（画像生成 ${simCount} 条）`));
     head.appendChild(el('span',{class:'tag'},'模拟'));
     head.appendChild(el('label',{style:{display:'flex',gap:'6px','align-items':'center','font-family':'var(--font-body)','text-transform':'none','letter-spacing':0,'font-size':'13px'}},
-      el('input',{type:'checkbox',checked:m.includeSimulated!==false,onchange:e=>{m.includeSimulated=e.target.checked;Work3.invalidateLda();autosave();Work3.rerender('mining');}}),
+      el('input',{type:'checkbox',checked:m.includeSimulated!==false,onchange:e=>{m.includeSimulated=e.target.checked;autosave();Work3.rerender('mining');}}),
       '建模时包含模拟语料（默认勾选，可取消）'));
     head.appendChild(el('button',{class:'ghost small danger',onclick:e=>Work3.clearCorpus('simulated',e.currentTarget)},'清空模拟语料'));
     simCard.appendChild(head);
@@ -575,10 +577,10 @@ Work3.render.mining = function(sec){
 
   // 包含 Work 1 勾选 + LDA 参数（折叠高级区）
   const inc1=el('label',{style:{display:'flex',gap:'8px','align-items':'center','font-family':'var(--font-body)','text-transform':'none','letter-spacing':0}},
-    el('input',{type:'checkbox',checked:m.includeWork1Open,onchange:e=>{m.includeWork1Open=e.target.checked;Work3.invalidateLda();autosave();Work3.rerender('mining')}}),
+    el('input',{type:'checkbox',checked:m.includeWork1Open,onchange:e=>{m.includeWork1Open=e.target.checked;autosave();Work3.rerender('mining')}}),
     '包含 Work 1 开放题答案');
   const inc2=el('label',{style:{display:'flex',gap:'8px','align-items':'center','font-family':'var(--font-body)','text-transform':'none','letter-spacing':0}},
-    el('input',{type:'checkbox',checked:m.includeWork1Themes,onchange:e=>{m.includeWork1Themes=e.target.checked;Work3.invalidateLda();autosave();Work3.rerender('mining')}}),
+    el('input',{type:'checkbox',checked:m.includeWork1Themes,onchange:e=>{m.includeWork1Themes=e.target.checked;autosave();Work3.rerender('mining')}}),
     '包含 Work 1 主题文本');
   plate.appendChild(el('div',{class:'row',style:{'max-width':'560px'}}, inc1, inc2));
 
@@ -612,7 +614,7 @@ Work3.render.mining = function(sec){
   aiBox.appendChild(mid);
   plate.appendChild(aiBox);
 
-  if(m.ldaError) plate.appendChild(el('div',{class:'warning'},m.ldaError));
+  if(m.ldaError) plate.appendChild(el('div',{class:'warning warning--error'},m.ldaError));
 
   // LDA 结果区（只读呈现）
   if(m.stats){
@@ -1400,7 +1402,7 @@ Work3.render.matrix = function(sec){
       const c=state.work3.candidates.find(x=>x.id===id);
       if(!c) return;
       c.selected=!c.selected;
-      if(!manual.has(id)) manual.add(id);
+      if(c.selected) manual.add(id); else manual.delete(id);
       state.work3.matrix.manualSelected=[...manual];
       autosave(); Work3.rerender('matrix'); App.updateSummary();
     }
@@ -1432,7 +1434,7 @@ Work3.render.matrix = function(sec){
         cb.style.width='auto';
         cb.addEventListener('change',()=>{
           const c=state.work3.candidates.find(x=>x.id===p.id); c.selected=cb.checked;
-          if(!manual.has(p.id)) manual.add(p.id);
+          if(c.selected) manual.add(p.id); else manual.delete(p.id);
           state.work3.matrix.manualSelected=[...manual];
           autosave(); Work3.rerender('matrix');
         });
@@ -1788,6 +1790,14 @@ Work3.updatePositioning = function(){
 };
 
 /* ---------- 6. 人格与 Slogan ---------- */
+// MBTI 生成契约：模型只能返回 16 型之一（schema enum）；落盘统一归一化成四字母，
+// 兼容手动模式/粘贴带来的「ISFJ (守护者型 — …)」注释写法。
+Work3.MBTI_TYPES = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP',
+                    'ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+Work3.normalizeMbti = function(value){
+  const hit = String(value||'').toUpperCase().match(/\b[EI][SN][TF][JP]\b/);
+  return hit ? hit[0] : '';
+};
 Work3.runIdentityPipeline = function(idBtn, container, cfg){
   const id=state.work3.identity;
   const p=state.work3.proposition;
@@ -1795,13 +1805,13 @@ Work3.runIdentityPipeline = function(idBtn, container, cfg){
   if(idGenerated) state.work3._pipeIdentity=[];   // 重新生成：清断点完整重跑
     const units=[
       {key:'id:persona',label:'品牌人格',jsonMode:true,
-        schema:{type:'object', required:['mbti'], fields:{mbti:{type:'string'}, traits:{type:'array'}}},
+        schema:{type:'object', required:['mbti'], fields:{mbti:{type:'string', enum:Work3.MBTI_TYPES}, traits:{type:'array'}}},
         buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,
           system:'你是品牌人格顾问。根据价值主张与目标客群，推荐一个 MBTI 类型与 3-5 个人格特质关键词。',
           instruction:'SBU:'+state.work1.sbu.name+'\n价值主张:'+(p.chosenValueText||'')+'\n目标客群:'+(p.positioning.audience||'')+
-            '\n输出: {"mbti":"","traits":[""]}',
+            '\n输出: {"mbti":"<16 型之一，如 ISFJ>","traits":[""]}',
           fewShot:cfg.fewShot}),
-        onResult:r=>{ if(!r)return; if(r.mbti) id.mbti=r.mbti; if(Array.isArray(r.traits)) id.personalityTraits=r.traits; autosave(); }},
+        onResult:r=>{ if(!r)return; const mbti=Work3.normalizeMbti(r.mbti); if(mbti) id.mbti=mbti; if(Array.isArray(r.traits)) id.personalityTraits=r.traits; autosave(); }},
       {key:'id:slogan',label:'Slogan',jsonMode:true,
         schema:{type:'object', required:['slogans'], fields:{slogans:{type:'array'}}},
         buildPrompt:()=>AiContext.buildPrompt({workId:'work3',sections:cfg.sections,

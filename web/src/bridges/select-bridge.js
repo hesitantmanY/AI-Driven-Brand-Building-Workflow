@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import SelectMenu from '../components/SelectMenu.vue'
+import { SelectMenu } from '../components/controls'
 
 /* Replace native selects in the migrated workshop step with the custom menu.
    The native <select> stays in the DOM (hidden) so runtime onchange handlers,

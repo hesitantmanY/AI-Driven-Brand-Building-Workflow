@@ -7,9 +7,7 @@ vi.mock('../src/services/shell-bootstrap', () => ({
 }))
 import { createPinia, setActivePinia } from 'pinia'
 import ShellView from '../src/views/ShellView.vue'
-import StepperRail from '../src/components/StepperRail.vue'
-import SelectMenu from '../src/components/SelectMenu.vue'
-import ToggleSwitch from '../src/components/ToggleSwitch.vue'
+import { StepperRail, SelectMenu, ToggleSwitch } from '../src/components/controls'
 import { installCtaBridge } from '../src/bridges/cta-bridge'
 import W1SbuStep from '../src/workshops/w1/W1SbuStep.vue'
 import { useWork1Store } from '../src/stores/work1'
@@ -235,6 +233,52 @@ describe('M1 shell bridge', () => {
     expect(store.data.sbu.summary).not.toBe('')
     expect(wrapper.find('.sbu-count-hint .count-check').exists()).toBe(true)
     wrapper.unmount()
+  })
+
+  it('W1SbuStep keeps business type and country chips read-only in demo cases', async () => {
+    window.Work1 = {
+      REGIONS: ['国内', '北美'],
+      REGION_COUNTRIES: { '国内': [], '北美': ['美国', '加拿大'] },
+    }
+    window.autosave = vi.fn()
+    const store = useWork1Store(pinia)
+    store.hydrate({
+      sbu: {
+        name: '演示品牌', category: '演示品类', stage: '成长期', scope: '北美',
+        countries: ['美国'], summary: '演示案例的 SBU 概述，至少二十个字，用于只读锁回归测试。',
+        threeQuestions: { customer: true, channel: false, brand: false },
+        boundary: '演示案例边界说明，至少三十个字，用于只读锁回归测试，不允许被修改。',
+        businessType: 'service',
+      },
+    })
+    useAppStore(pinia).hydrate({ meta: { isDemo: true, demoCase: 'xiaohuo-ji' } })
+    const wrapper = mount(W1SbuStep, { global: { plugins: [pinia] } })
+
+    const cards = wrapper.findAll('.sbu-biz-type .card')
+    expect(cards[0].attributes('aria-disabled')).toBe('true')
+    await cards[0].trigger('click')
+    expect(store.data.sbu.businessType).toBe('service')
+    expect(cards[0].classes()).not.toContain('selected')
+    expect(cards[1].classes()).toContain('selected')
+
+    const canada = wrapper.findAll('.sbu-chip').find(node => node.text() === '加拿大')
+    await canada.trigger('click')
+    expect(store.data.sbu.countries).toEqual(['美国'])
+
+    wrapper.unmount()
+    useAppStore(pinia).hydrate({ meta: { isDemo: false, demoCase: null } })
+  })
+
+  it('normalizes legacy business types on hydrate and rejects unknown values', () => {
+    const store = useWork1Store(pinia)
+    store.hydrate({ sbu: { businessType: 'hybrid' } })
+    expect(store.data.sbu.businessType).toBe('service')
+    store.hydrate({ sbu: { businessType: 'physical' } })
+    expect(store.data.sbu.businessType).toBe('product')
+    store.setBusinessType('content')
+    expect(store.data.sbu.businessType).toBe('content')
+    store.setBusinessType('legacy-unknown')
+    expect(store.data.sbu.businessType).toBe('product')
   })
 
   it('W1 store filters countries and updates questions', () => {

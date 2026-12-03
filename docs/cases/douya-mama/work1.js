@@ -9,6 +9,7 @@
       name: '豆芽妈妈',
       category: '母婴洗护（婴幼儿洗浴+护肤+护臀）',
       stage: '成长期',
+      businessType: 'product',
       scope: '国内',
       countries: ['中国'],
       summary: '杭州豆芽母婴用品有限公司，专注 0-3 岁婴幼儿洗护，淘宝 5 年老店，8 人团队，年营收 1200 万，复购率 38%。',

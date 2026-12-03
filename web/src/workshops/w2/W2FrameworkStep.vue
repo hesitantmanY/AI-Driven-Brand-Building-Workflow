@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import { useWork2Store } from '../../stores/work2'
 import W2FrameworkAi from './W2FrameworkAi.vue'
 import W2DelphiPanel from './W2DelphiPanel.vue'
@@ -113,6 +113,11 @@ function fillMissing(axis, event) {
 
 function restoreAxis(axis, event) {
   window.Work2?.restoreAxisTemplate?.(axis, event.currentTarget)
+}
+
+/* 读 data.value 而不是 state，Vue 才能追踪指标增删改名并刷新禁用态。 */
+function isDefaultTemplate(axis) {
+  return !!window.Work2?.categoriesMatchTemplate?.(axis, data.value?.[axis]?.categories || [])
 }
 
 function missingLabel(axis) {
@@ -424,6 +429,8 @@ function missingLabel(axis) {
             type="button"
             class="w2-btn w2-btn--danger"
             data-w2="restore-axis"
+            :disabled="isDefaultTemplate(axis.key)"
+            :title="isDefaultTemplate(axis.key) ? '本轴已经是默认 4×2 模板，无需恢复' : '恢复' + axis.label + '默认模板'"
             @click="restoreAxis(axis.key, $event)"
           >
             恢复默认 4×2 模板

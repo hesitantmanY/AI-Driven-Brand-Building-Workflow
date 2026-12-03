@@ -89,8 +89,9 @@ describe('W2 decision Vue slice', () => {
     hydrate()
     const wrapper = mount(W2DecisionStep, { global: { plugins: [pinia] } })
 
-    expect(wrapper.find('.w2-verdict-card').exists()).toBe(true)
-    expect(wrapper.findAll('.w2-verdict-tools .w2-verdict-dot')).toHaveLength(3)
+    expect(wrapper.find('.w2-verdict-card.ctl-window').exists()).toBe(true)
+    expect(wrapper.findAll('.w2-verdict-card .ctl-window-dots .ctl-window-dot')).toHaveLength(3)
+    expect(wrapper.find('.w2-verdict-card .ctl-window-meta').text()).toBe('自动推导 · 随切分线更新')
     expect(wrapper.find('.w2-verdict').text()).toContain('明星市场：德国、荷兰')
     wrapper.unmount()
   })

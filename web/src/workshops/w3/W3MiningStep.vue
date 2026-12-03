@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
-import SelectMenu from '../../components/SelectMenu.vue'
+import { DeleteBinButton } from '../../components/controls'
+import { SelectMenu } from '../../components/controls'
 import { useWork3Store } from '../../stores/work3'
-import W3DocsDisclosure from './W3DocsDisclosure.vue'
+import { Disclosure as W3DocsDisclosure } from '../../components/controls'
 import W3MiningFreqChart from './W3MiningFreqChart.vue'
 import W3MiningPainAi from './W3MiningPainAi.vue'
 import W3MiningSimAi from './W3MiningSimAi.vue'
@@ -244,7 +244,7 @@ function toggleFlag(key, event) {
 
     <W3MiningPainAi />
 
-    <div v-if="mining.ldaError" class="warning">{{ mining.ldaError }}</div>
+    <div v-if="mining.ldaError" class="warning warning--error">{{ mining.ldaError }}</div>
 
     <template v-if="mining.stats">
       <hr class="rule" />
@@ -307,8 +307,10 @@ function toggleFlag(key, event) {
         </div>
         <W3DocsDisclosure
           v-if="(topic.representative_docs || []).length"
-          :docs="topic.representative_docs"
-        />
+          summary="代表性文档"
+        >
+          <p v-for="(doc, index) in topic.representative_docs" :key="index" class="quote">{{ doc }}</p>
+        </W3DocsDisclosure>
       </div>
     </template>
 

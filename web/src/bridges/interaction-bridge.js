@@ -16,8 +16,8 @@ export function installInteractionBridge() {
 
   const runtimeShowToast = window.showToast
   window.__gbwInteractionVue = true
-  window.showToast = (message, ms = 1800) => {
-    window.dispatchEvent(new CustomEvent('gbw:toast', { detail: { message, ms } }))
+  window.showToast = (message, ms = 1800, type = '') => {
+    window.dispatchEvent(new CustomEvent('gbw:toast', { detail: { message, ms, type } }))
   }
 
   activeTeardown = () => {

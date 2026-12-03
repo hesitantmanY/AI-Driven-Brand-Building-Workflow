@@ -66,8 +66,9 @@ describe('shared hover contract', () => {
   })
 
   it('defines the supplied W3 representative-docs chevron template', () => {
+    // 2026-12-01 起模板在控件层（controls/disclosure.css），类名仍是 w3-docs*
     const css = fs.readFileSync(
-      path.resolve(__dirname, '../src/styles/w3.css'),
+      path.resolve(__dirname, '../src/components/controls/disclosure.css'),
       'utf8',
     )
 
@@ -111,7 +112,7 @@ describe('shared hover contract', () => {
 
   it('defines the supplied W2 2.1 orbit loader', () => {
     const css = fs.readFileSync(
-      path.resolve(__dirname, '../src/styles/ai-draft.css'),
+      path.resolve(__dirname, '../src/components/controls/loader.css'),
       'utf8',
     )
 
@@ -144,11 +145,17 @@ describe('shared hover contract', () => {
     )
 
     expect(css).toMatch(/\.w4-cell-input[^{]*\{[^}]*border:\s*2px solid transparent/s)
-    expect(css).toMatch(/\.w4-choice:hover[^{]*\{[^}]*border-color:\s*var\(--color-ink\)/s)
-    expect(css).toMatch(/\.w4-choice:active[^{]*\{[^}]*transform:\s*scale\(0\.98\)/s)
-    expect(css).toMatch(/\.w4-choice input:checked \+ \.w4-choice-check/s)
-    expect(css).toMatch(/\.w4-choice-check::after[^{]*\{[^}]*transform:\s*rotate\(45deg\) scale\(0\.6\)/s)
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/s)
+
+    // 选择卡皮肤 2026-12-01 起在控件层；类名仍是 w4-choice*
+    const choice = fs.readFileSync(
+      path.resolve(__dirname, '../src/components/controls/choice-grid.css'),
+      'utf8',
+    )
+    expect(choice).toMatch(/\.w4-choice:hover[^{]*\{[^}]*border-color:\s*var\(--color-ink\)/s)
+    expect(choice).toMatch(/\.w4-choice:active[^{]*\{[^}]*transform:\s*scale\(0\.98\)/s)
+    expect(choice).toMatch(/\.w4-choice input:checked \+ \.w4-choice-check/s)
+    expect(choice).toMatch(/\.w4-choice-check::after[^{]*\{[^}]*transform:\s*rotate\(45deg\) scale\(0\.6\)/s)
   })
 
   it('keeps W4 AI loaders and running copy visible on the ink fill', () => {
@@ -188,7 +195,7 @@ describe('shared hover contract', () => {
 
   it('uses the supplied animated check template across W1-W5 without replacing native inputs', () => {
     const css = fs.readFileSync(
-      path.resolve(__dirname, '../src/styles/template-checkbox.css'),
+      path.resolve(__dirname, '../src/components/controls/checkbox.css'),
       'utf8',
     )
     const main = fs.readFileSync(
@@ -201,10 +208,10 @@ describe('shared hover contract', () => {
     )
 
     expect(main).toMatch(/import '\.\/styles\/index\.css'/)
-    expect(styles).toMatch(/@import '\.\/template-checkbox\.css';\s*$/m)
+    expect(styles).toMatch(/@import '\.\.\/components\/controls\/checkbox\.css';\s*$/m)
     expect(css).toMatch(/:is\(#steps1, #steps2, #steps3, #steps4, #steps5\)\s+input\[type="checkbox"\]:not\(\.toggle-input\):not\(\.w3-docs-check\)/s)
-    expect(css).toMatch(/border:\s*3px solid #beddd0/s)
-    expect(css).toMatch(/background:\s*#2dc38c/s)
+    expect(css).toMatch(/border:\s*3px solid var\(--color-check-edge\)/s)
+    expect(css).toMatch(/background:\s*var\(--color-check-fill\)/s)
     expect(css).toMatch(/@keyframes templateCheckWipeDown/s)
     expect(css).toMatch(/@keyframes templateCheckWipeUp/s)
     expect(css).toMatch(/left:\s*50%;\s*top:\s*50%;/s)

@@ -31,19 +31,22 @@
    soft template (higher specificity wins). */
 .w1-recommendations-vue .rec-list textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  /* 内边距与过渡已交给 controls/input.css 的 .ctl-inset-field 变体（2026-12-01）：
+     padding: 10px 12px;
+     transition:
+       border-color 300ms var(--ease-out),
+       box-shadow 300ms var(--ease-out),
+       background-color 300ms var(--ease-out);
+     */
+  /* 旧方案（描边/圆角/底色已并入 controls.css）：
+     border: 2px solid transparent; border-radius: var(--radius-control); background: var(--color-paper-2); */
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.65;
   color: var(--color-ink);
-  transition:
-    border-color 300ms var(--ease-out),
-    box-shadow 300ms var(--ease-out),
-    background-color 300ms var(--ease-out);
 }
+
+/* 旧方案（占位符与 hover/focus 光圈已并入 controls.css）：
 
 .w1-recommendations-vue .rec-list textarea::placeholder {
   color: var(--color-ink-2);
@@ -58,6 +61,7 @@
   background: var(--color-paper);
   outline: none;
 }
+*/
 
 .rec-chip-row {
   margin-top: 6px;

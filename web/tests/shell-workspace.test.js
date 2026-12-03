@@ -42,5 +42,7 @@ describe('shell workspace and notices Vue slices', () => {
     expect(document.getElementById('steps1')).not.toBeNull()
     expect(document.getElementById('steps5')).not.toBeNull()
     expect(document.getElementById('workArea').dataset.vueOwned).toBe('true')
+    // notices 的落点在 5 个 workshop 之前（Teleport 只会 append 到目标里）
+    expect(document.getElementById('workArea').firstElementChild.id).toBe('workspaceNoticesSlot')
   })
 })

@@ -242,14 +242,17 @@
 .persona-tag-input {
   min-width: 160px;
   flex: 1 1 160px;
-  border: 2px solid transparent !important;
-  border-radius: var(--radius-control) !important;
-  background: var(--color-paper-2) !important;
+  /* 旧方案（描边/圆角/底色已并入 controls.css 的升级块，仍带 !important）：
+     border: 2px solid transparent !important;
+     border-radius: var(--radius-control) !important;
+     background: var(--color-paper-2) !important; */
   padding: 8px 10px;
   font-family: var(--font-body);
   font-size: 14px;
   transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
 }
+
+/* 旧方案（hover/focus 光圈已并入 controls.css 的升级块）：
 
 .persona-tag-input:hover,
 .persona-tag-input:focus {
@@ -258,6 +261,7 @@
   background: var(--color-paper) !important;
   outline: none;
 }
+*/
 
 .persona-editor-meta {
   grid-column: 1 / -1;

@@ -140,7 +140,8 @@ describe('W3 scenarios Vue slice', () => {
     hydrate()
     const { wrapper } = await mountStep()
 
-    expect(wrapper.findAll('.w3-context-tools .w3-context-dot')).toHaveLength(3)
+    expect(wrapper.find('.w3-context-card.ctl-window').exists()).toBe(true)
+    expect(wrapper.findAll('.w3-context-card .ctl-window-dots .ctl-window-dot')).toHaveLength(3)
     expect(wrapper.find('.w3-context-kicker').text()).toBe('UPSTREAM CONTEXT')
     expect(wrapper.text()).toContain('智能温度控制器')
     expect(wrapper.text()).toContain('瑞典、荷兰')
@@ -185,6 +186,18 @@ describe('W3 scenarios Vue slice', () => {
     expect(wrapper.findAll('.w3-context-cell .ghost.small')).toHaveLength(0)
     expect(wrapper.find('.warning').exists()).toBe(false)
     expect(wrapper.text()).toContain('— 未设置')
+    wrapper.unmount()
+  })
+
+  it('keeps persona chips read-only in demo cases', async () => {
+    const { slice } = hydrate()
+    useAppStore(pinia).hydrate({ meta: { isDemo: true, demoCase: 'douya-mama' } })
+    const { wrapper } = await mountStep()
+
+    const chips = wrapper.findAll('.w3-scenario-personas .chip')
+    expect(chips[1].attributes('aria-disabled')).toBe('true')
+    await chips[1].trigger('click')
+    expect(slice.scenarios[0].personaIds).toEqual(['p1'])
     wrapper.unmount()
   })
 

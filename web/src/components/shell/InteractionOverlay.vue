@@ -1,12 +1,32 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import ConfirmCard from '../controls/popup.vue'
+import { AlertIcon } from '../controls'
+
+const TONES = ['success', 'info', 'warning', 'error']
+const ERROR_PATTERN = /失败|错误|无法|不可|未能|出错|异常|不支持|未就绪|损坏|拒绝/
+const WARNING_PATTERN = /请先|请填写|需要先|注意|警告|未保存|尚未|缺少|未通过|未完成|请复核|风险|冲突/
+const SUCCESS_PATTERN = /^已|成功|完成/
+
+// 单一入口判定语义档：显式 type 优先，其次按文案推断，兜底 info。
+function resolveTone(message, explicit) {
+  const type = String(explicit || '').toLowerCase()
+  if (TONES.includes(type)) return type
+  const text = String(message || '')
+  if (ERROR_PATTERN.test(text)) return 'error'
+  if (WARNING_PATTERN.test(text)) return 'warning'
+  if (SUCCESS_PATTERN.test(text)) return 'success'
+  return 'info'
+}
 
 const dialog = ref(null)
 const undos = ref([])
 const notices = ref([])
-const noticeTarget = document.querySelector('main') ? 'main' : 'body'
+const noticeTarget = document.querySelector('#workspaceNoticesSlot')
+  ? '#workspaceNoticesSlot'
+  : (document.querySelector('main') ? 'main' : 'body')
 const tip = reactive({ visible: false, text: '', left: '12px', top: '12px', maxWidth: '320px' })
-const toast = reactive({ message: '', visible: false })
+const toast = reactive({ message: '', tone: 'info', visible: false })
 
 let dialogSeq = 0
 let dialogPanel = null
@@ -133,10 +153,12 @@ function onUndoFocusOut(item, event) {
 
 function onNoticeUpsert(event) {
   const detail = event.detail || {}
+  const tone = resolveTone(detail.message, detail.tone)
   const existing = notices.value.find(item => item.key === detail.key)
   if (existing) {
     Object.assign(existing, {
       message: detail.message || '',
+      tone,
       actionLabel: detail.actionLabel || '',
       hasAction: !!detail.hasAction,
       busy: false,
@@ -145,6 +167,7 @@ function onNoticeUpsert(event) {
     notices.value.push({
       key: detail.key,
       message: detail.message || '',
+      tone,
       actionLabel: detail.actionLabel || '',
       hasAction: !!detail.hasAction,
       busy: false,
@@ -171,10 +194,21 @@ async function runNoticeAction(item) {
 function showTip(event) {
   const detail = event.detail || {}
   tip.text = detail.text || ''
-  tip.left = detail.left || '12px'
-  tip.top = detail.top || '12px'
   tip.maxWidth = detail.maxWidth || '320px'
   tip.visible = !!detail.text
+  if (!tip.visible) return
+  const anchor = detail.anchor || {}
+  // 位置必须等文案渲染后再量：clamp 用的宽度/高度是 tip 实际尺寸，
+  // 拿 maxWidth（≈整行宽）去 clamp 会把 left 永远压到 12px。
+  nextTick(() => {
+    const probe = document.getElementById('interactionTargetTip')
+    const width = probe?.offsetWidth || 0
+    const height = probe?.offsetHeight || 0
+    const top = Number(anchor.top) || 0
+    const bottom = Number(anchor.bottom) || 0
+    tip.left = `${Math.max(12, Math.min(Number(anchor.left) || 0, document.documentElement.clientWidth - width - 12))}px`
+    tip.top = `${bottom + height + 12 < window.innerHeight ? bottom + 6 : Math.max(8, top - height - 6)}px`
+  })
 }
 
 function hideTip() {
@@ -184,6 +218,7 @@ function hideTip() {
 function showToast(event) {
   const detail = event.detail || {}
   toast.message = String(detail.message || '')
+  toast.tone = resolveTone(toast.message, detail.type)
   toast.visible = true
   if (toastTimer) clearTimeout(toastTimer)
   toastTimer = setTimeout(() => { toast.visible = false }, Math.max(0, Number(detail.ms) || 1800))
@@ -198,14 +233,11 @@ function onGlobalPointer(event) {
   const rect = target.getBoundingClientRect()
   const maxWidth = Math.max(120, document.documentElement.clientWidth - 24)
   const text = target.getAttribute('data-tooltip') || ''
-  const probe = document.getElementById('interactionTargetTip')
-  const height = probe?.offsetHeight || 0
   window.dispatchEvent(new CustomEvent('interaction:tip-show', {
     detail: {
       text,
       maxWidth: `${maxWidth}px`,
-      left: `${Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - maxWidth - 12))}px`,
-      top: `${rect.bottom + height + 12 < window.innerHeight ? rect.bottom + 6 : Math.max(8, rect.top - height - 6)}px`,
+      anchor: { left: rect.left, top: rect.top, bottom: rect.bottom },
     },
   }))
 }
@@ -262,53 +294,21 @@ onBeforeUnmount(() => {
     class="modal-backdrop open interaction-dialog"
     @click.self="finishDialog(null)"
   >
-    <div
-      :id="dialog.id"
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      :aria-labelledby="`${dialog.id}-title`"
-      :aria-describedby="`${dialog.id}-message`"
-      tabindex="-1"
-    >
-      <button
-        type="button"
-        class="modal-close"
-        :aria-label="`关闭${dialog.title}`"
-        :title="`关闭${dialog.title}`"
-        @click="finishDialog(null)"
-      >
-        ×
-      </button>
-      <h2 :id="`${dialog.id}-title`">{{ dialog.title }}</h2>
-      <p :id="`${dialog.id}-message`" class="interaction-message">{{ dialog.message }}</p>
-      <div class="actions">
-        <button
-          v-for="action in dialog.actions"
-          :key="String(action.value)"
-          type="button"
-          class="small"
-          :class="action.danger ? 'danger' : 'ghost'"
-          :data-default-action="action.value == null ? 'true' : 'false'"
-          @click="finishDialog(action.value)"
-        >
-          {{ action.label }}
-        </button>
-      </div>
-    </div>
+    <ConfirmCard :dialog="dialog" @pick="finishDialog" />
   </div>
 
   <aside v-if="undos.length" id="undoNotices" class="undo-notices" aria-label="删除撤销">
     <div
       v-for="item in undos"
       :key="item.id"
-      class="undo-notice"
+      class="undo-notice alert alert--info"
       :data-undo-id="item.id"
       @pointerenter="pauseUndo(item.id)"
       @pointerleave="resumeUndo(item.id)"
       @focusin="pauseUndo(item.id)"
       @focusout="onUndoFocusOut(item, $event)"
     >
+      <AlertIcon tone="info" />
       <span role="status">已删除{{ item.type }}：{{ item.name }} · </span>
       <button
         type="button"
@@ -324,7 +324,15 @@ onBeforeUnmount(() => {
 
   <Teleport :to="noticeTarget">
     <aside id="interactionNotices" class="interaction-notices" aria-live="polite">
-      <div v-for="item in notices" :key="item.key" class="interaction-notice" :data-notice-key="item.key">
+      <div
+        v-for="item in notices"
+        :key="item.key"
+        class="interaction-notice alert"
+        :class="'alert--' + item.tone"
+        :role="item.tone === 'error' || item.tone === 'warning' ? 'alert' : 'status'"
+        :data-notice-key="item.key"
+      >
+        <AlertIcon :tone="item.tone" />
         <span role="status">{{ item.message }}</span>
         <button
           v-if="item.hasAction"
@@ -349,7 +357,14 @@ onBeforeUnmount(() => {
     {{ tip.text }}
   </div>
 
-  <div id="toast" class="toast" :class="{ show: toast.visible }" role="status" aria-live="polite">
-    {{ toast.message }}
+  <div
+    id="toast"
+    class="toast alert"
+    :class="['alert--' + toast.tone, { show: toast.visible }]"
+    :role="toast.tone === 'error' || toast.tone === 'warning' ? 'alert' : 'status'"
+    aria-live="polite"
+  >
+    <AlertIcon :tone="toast.tone" />
+    <span>{{ toast.message }}</span>
   </div>
 </template>

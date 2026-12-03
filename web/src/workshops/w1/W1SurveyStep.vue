@@ -1,7 +1,8 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import { useWork1Store } from '../../stores/work1'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { useAppStore } from '../../stores/app'
+import { DeleteBinButton } from '../../components/controls'
 import W1SurveyRun from './W1SurveyRun.vue'
 
 /* 1.5 合成消费者调研 — complete Vue slice: question designer + run module.
@@ -9,7 +10,14 @@ import W1SurveyRun from './W1SurveyRun.vue'
    through Pinia actions; deletion keeps Work1.removeQuestion (impact confirm,
    answer/stat cleanup, undo); generate/rebuild keep the runtime service. */
 const store = useWork1Store()
+const appStore = useAppStore()
 const root = ref(null)
+// Demo cases are read-only; native inputs are locked by syncCaseLock, but
+// HTML5 drag reorder bypasses it.
+const inDemo = computed(() => {
+  const meta = appStore.root?.meta
+  return !!(meta?.isDemo || meta?.demoCase)
+})
 
 const LIKERT5 = ['非常不同意', '不同意', '一般', '同意', '非常同意']
 
@@ -74,6 +82,7 @@ function removeQuestion(index, event) {
 
 /* Native HTML5 drag-and-drop reorder (same semantics as the runtime list). */
 function onDragStart(index, event) {
+  if (inDemo.value) return
   dragIndex.value = index
   dragging.value = index
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
@@ -84,7 +93,7 @@ function onDrop(targetIndex, event) {
   const from = dragIndex.value
   dragIndex.value = null
   dragging.value = -1
-  if (from == null || from === targetIndex) return
+  if (inDemo.value || from == null || from === targetIndex) return
   if (store.moveSurveyQuestion(from, targetIndex)) notifyChange()
 }
 
@@ -113,7 +122,6 @@ function onDragEnd() {
             type="button"
             class="survey-btn survey-btn--danger survey-btn--small"
             aria-label="重建全部指标生成题"
-            title="重建全部指标生成题"
             data-tooltip="重建全部指标生成题"
             @click="rebuildQuestions"
           >重建全部题目</button>
@@ -131,7 +139,7 @@ function onDragEnd() {
           :key="question.id || index"
           class="q-card"
           :class="{ dragging: dragging === index }"
-          draggable="true"
+          :draggable="inDemo ? 'false' : 'true'"
           @dragstart="onDragStart(index, $event)"
           @dragover.prevent
           @drop.prevent="onDrop(index, $event)"

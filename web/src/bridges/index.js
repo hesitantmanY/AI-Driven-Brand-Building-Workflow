@@ -26,8 +26,10 @@ export function installBridges() {
   installShellSummaryBridge()
   installShellMastheadBridge()
   installShellModalsBridge()
-  installInteractionBridge()
+  // 必须在 workspace bridge 之后：InteractionOverlay 把 notices Teleport 进 main，
+  // 而 shell-workspace bridge 的 mountInto 会先清空 host.innerHTML，先装就把它抹掉了。
   installShellWorkspaceBridge()
+  installInteractionBridge()
   const updateStepperOffset = installStepperBridge()
   installCtaBridge()
   installProviderSelectBridge()

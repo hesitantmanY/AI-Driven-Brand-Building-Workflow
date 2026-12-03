@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import ToggleSwitch from '../components/ToggleSwitch.vue'
+import { ToggleSwitch } from '../components/controls'
 
 /* Replace the runtime 不/是 segmented controls in the SBU 业务三问 card with
    a toggle switch. The two hidden buttons keep their runtime click handlers

@@ -151,6 +151,16 @@ function freshState(){
     st.work4.product.businessType = 'service';
     const prodSvc = W4.stepSpecs('product');
     ok('product(service)：含 People/Process/PE', ['people','process','physicalEvidence'].every(k => prodSvc.some(s => s.key === k)));
+    // platform / content 同为非实体交付，7P 扩展同样出现
+    for(const t of ['platform','content']){
+      st.work4.product.businessType = t;
+      const prodT = W4.stepSpecs('product');
+      ok('product(' + t + ')：含 People/Process/PE', ['people','process','physicalEvidence'].every(k => prodT.some(s => s.key === k)));
+    }
+    // 产品型不出现 7P 扩展
+    st.work4.product.businessType = 'product';
+    const prodProd = W4.stepSpecs('product');
+    ok('product(product)：不含 People/Process/PE', !['people','process','physicalEvidence'].some(k => prodProd.some(s => s.key === k)));
     // place 本地渠道关系（xc:true）：仅出海
     st.work4.route.scope = 'domestic';
     ok('place(domestic)：无 本地渠道关系', !W4.stepSpecs('place').some(s => s.key === 'localChannelRelations'));

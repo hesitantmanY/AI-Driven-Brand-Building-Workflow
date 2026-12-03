@@ -1,3 +1,77 @@
+/* controls/tab.css — 顶部五坊 tab / 子步 tab / 自动-手动 segment（2026-12-03 迁入）
+   来源：styles/chrome.css 的 active-state 块（原位置在前）+ styles/tabs.css 全文件。
+   层叠约定：chrome 块必须排在本文件最前——它与 tabs.css 里的同特异性规则
+   （.mode-switch button 等）靠"后加载者胜"，倒序会改选中态配色。
+   滑块（.tabs-slidebar/.subtabs-slidebar/.mode-slidebar）与 :has() 悬停预览整体在此。 */
+
+/* Top workshop tabs */
+.tab.active,
+.tab.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.tab.active .tab-num {
+  color: var(--color-accent);
+}
+
+.tab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.tab.active:hover {
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+}
+
+/* Step subtabs */
+.subtab.active,
+.subtab.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.subtab.active .sub-num {
+  color: var(--color-accent);
+}
+
+.subtab:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.subtab.active:hover {
+  background: var(--color-paper-2);
+  color: var(--color-accent);
+}
+
+/* API auto/manual mode switch */
+.mode-switch {
+  border-color: var(--color-rule);
+}
+
+.mode-switch button {
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  border-right-color: var(--color-rule);
+}
+
+.mode-switch button:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.mode-switch button.active,
+.mode-switch button.active:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
 /* Top workshop tabs — sliding segmented pill (2026-11-28).
    Structure follows the supplied template (segmented wrap + sliding indicator
    + hover preview); colours stay editorial. The template's dark/light toggle

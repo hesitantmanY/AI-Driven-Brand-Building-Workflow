@@ -218,10 +218,10 @@ async function main(){
       if(failure.startsWith('save')){assert.equal(f.calls.filter(call=>call.method==='create').length,0); assert.equal(f.context.dirty,true); assert.match(f.$('#savePopup').textContent,/保存当前内容失败/);} else assert.match(f.$('#savePopup').textContent,/创建历史版本失败/);
     });
   }
-  await check('save waits for persistence and prevents duplicate submission',async()=>{
+  await check('save waits for persistence, creates no version for an empty name',async()=>{
     const f=fixture(); f.saveGate=deferred(); f.SavePanel.open(); f.$('#saveName').value=''; const pending=f.SavePanel.commit(); await settle(); await f.SavePanel.commit(); f.SavePanel.cancel();
     assert.equal(f.calls.filter(call=>call.method==='save').length,1); assert.equal(f.calls.filter(call=>call.method==='create').length,0); assert.equal(f.$('#saveName').disabled,true); assert(f.$('#savePopup').classList.contains('open'));
-    f.saveGate.resolve(true); await pending; assert.equal(f.calls.filter(call=>call.method==='create').length,1); assert.equal(f.calls.find(call=>call.method==='create').opts.name,''); assert.equal(f.toasts.at(-1),'已存档：时间版本');
+    f.saveGate.resolve(true); await pending; assert.equal(f.calls.filter(call=>call.method==='create').length,0); assert.equal(f.toasts.at(-1),'已保存（未创建版本）'); assert(!f.$('#savePopup').classList.contains('open'));
   });
   await check('A15 delete confirms exact irreversible snapshot scope; cancel preserves workspace',async()=>{
     const f=fixture(); const original=clone(f.context.state); await f.History.open(); await f.action('delete').emit('click');

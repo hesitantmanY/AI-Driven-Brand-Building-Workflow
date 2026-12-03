@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 
 const props = defineProps({
   partners: { type: Array, required: true },

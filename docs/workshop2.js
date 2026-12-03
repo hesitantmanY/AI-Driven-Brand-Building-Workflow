@@ -39,6 +39,22 @@ Work2.defaultTemplate = function(axis){
   }));
 };
 
+/* 本轴指标是否已经就是默认 4×2 模板：按名称比对，忽略顺序、id、权重与锚点。
+   命中时「恢复默认」只会重建同一份文案，却会连带清掉锚点、手改权重、已打评分
+   和 Delphi 状态 —— 纯损失，所以按钮应当禁用。
+   categories 由调用方传入：Vue 模板侧要经响应式的 data.value 读取才会被追踪。 */
+Work2.categoriesMatchTemplate = function(axis, categories){
+  const tpl = Work2.INDICATOR_TEMPLATE[axis] || [];
+  const cur = Array.isArray(categories) ? categories : [];
+  if(cur.length !== tpl.length) return false;
+  const norm = pairs => pairs.map(([name, inds]) => name + '|' + [...inds].sort().join(',')).sort().join('||');
+  const asPairs = cur.map(c => [String(c?.name || '').trim(), (c?.indicators || []).map(i => String(i?.name || '').trim())]);
+  return norm(asPairs) === norm(tpl);
+};
+Work2.axisMatchesTemplate = function(axis){
+  return Work2.categoriesMatchTemplate(axis, state?.work2?.[axis]?.categories || []);
+};
+
 Work2.afterRemoval = function(step){
   autosave();Work2.rerender(step);
   if(typeof App!=='undefined' && typeof App.updateSummary==='function')App.updateSummary();
@@ -140,6 +156,7 @@ Work2.restartRecruitment = async function(trigger){
   const workspace=state,d=state.work2.delphi;
   if(!await Interaction.confirm({title:'清空招聘与赋权记录？',confirmLabel:'清空并重新招聘',trigger,
     message:'将清空 '+d.recruitment.perspectives.length+' 个招聘视角和 '+(d.personas||[]).length+' 条 persona 赋权记录，以及旧收敛记录、总结和断点。当前两级指标、存储权重及市场评分保留，后续需重新招聘、赋权和收敛。此操作不可撤销。'}))return false;
+    if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('清空招聘与赋权');
   if(state!==workspace||state.meta?.isDemo||state.meta?.demoCase)return false;
   d.recruitment.perspectives=[];Work2.invalidateDelphi(true);Work2.afterRemoval('framework');Work2.focusAction('framework','AI 招聘：该听哪 5 个视角');return true;
 };
@@ -149,6 +166,8 @@ Work2.restoreAxisTemplate = async function(axis,trigger){
   if(state.meta?.isDemo||state.meta?.demoCase)return false;
   const workspace=state;
   const axisLabel = axis==='attractiveness'?'市场吸引力':'业务竞争力';
+  // 已经是模板时不弹确认也不重建：重建会换掉全部 id，连带清掉锚点/权重/评分。
+  if(Work2.axisMatchesTemplate(axis)){ showToast('「'+axisLabel+'」已经是默认 4×2 模板，无需恢复'); return false; }
   const cur = state.work2[axis].categories||[];
   const filled = cur.length,ids=cur.flatMap(c=>(c.indicators||[]).map(i=>i.id));
   const impact=Work2.catImpact({indicators:cur.flatMap(c=>c.indicators||[])});
@@ -158,6 +177,7 @@ Work2.restoreAxisTemplate = async function(axis,trigger){
     '本轴 '+ids.length+' 个二级指标和 '+impact.scored+' 格已打评分会删除；模板不会恢复被删除的自填内容。',
     '权重需要重定：persona 赋权、收敛记录、总结和断点会重置为未运行。另一轴的指标、锚点、存储权重与评分保留。此操作不可撤销。'].join('\n');
   if(!await Interaction.confirm({title:'恢复「'+axisLabel+'」默认模板？',message:msg,confirmLabel:'恢复默认模板',trigger})) return false;
+  if(typeof Archive!=='undefined' && typeof Archive.checkpoint==='function') Archive.checkpoint('恢复指标模板');
   if(state!==workspace||state.meta?.isDemo||state.meta?.demoCase)return false;
   state.work2[axis].categories = Work2.defaultTemplate(axis);
   Work2.clearIndicatorReferences(ids);Work2.invalidateDelphi(true);state.work2.delphi.status='idle';
@@ -401,7 +421,7 @@ Work2.migrateWork2 = function(old){
   const migrated = {
     ...old,
     candidates: (old.markets||[]).slice(3).map(m=>({id:m.id, name:m.name, reason:m.notes||'', source:'user'})),
-    screening: { criteria: [] },
+    screening: { criteria: Array.isArray(old.screening?.criteria) ? old.screening.criteria.slice() : [] },
     retained: (old.markets||[]).slice(0,3),
     attractiveness: { categories: Work2.bucketIndicatorsByCategory(old.attractiveness?.indicators||[], 'attractiveness') },
     competitiveness: { categories: Work2.bucketIndicatorsByCategory(old.competitiveness?.indicators||[], 'competitiveness') },
@@ -525,7 +545,7 @@ Work2.mvo = {
   framework: () => ({
     checks: [
       {label:'候选市场 ≥5 个且有入选理由', test:()=>state.work2.candidates.length>=5 && state.work2.candidates.every(c=>(c.reason||'').trim().length>3)},
-      {label:'筛选标准 ≥3 个', test:()=>state.work2.screening.criteria.length>=3},
+      {label:'筛选标准 ≥3 个', test:()=>state.work2.screening.criteria.filter(c=>String(c?.name||'').trim()).length>=3},
       {label:'保留了 3 个市场', test:()=>state.work2.retained.length===3},
       // 锚点三档缺一不可（打分时三档全用）；空白字符串/纯空格都不算数。
       // 2026-09-12：原检查只看 high 真值——'   ' 能过、mid/low 缺失也能过，MVO 假通过。
@@ -765,7 +785,11 @@ Work2.render.framework = function(sec){
         : '本轴 4 个一级维度都在；点了只提示无需补齐，不会调 AI',
       onclick:e=>Work2.fillMissingCats(axis, e.currentTarget, footRow)},
       missingCats.length ? 'AI 补齐一级：'+missingCats.map(t=>t[0]).join(' / ') : 'AI 补齐缺失的一级'));
-    footRow.appendChild(el('button',{class:'small ghost danger delete-control','aria-label':'恢复'+axisLabel+'默认模板',title:'恢复'+axisLabel+'默认模板','data-tooltip':'恢复'+axisLabel+'默认模板',
+    const atTemplate = Work2.axisMatchesTemplate(axis);
+    footRow.appendChild(el('button',{class:'small ghost danger delete-control','aria-label':'恢复'+axisLabel+'默认模板',
+      title: atTemplate ? '本轴已经是默认 4×2 模板，无需恢复' : '恢复'+axisLabel+'默认模板',
+      'data-tooltip': atTemplate ? '本轴已经是默认 4×2 模板，无需恢复' : '恢复'+axisLabel+'默认模板',
+      disabled: atTemplate,
       onclick:e=>Work2.restoreAxisTemplate(axis,e.currentTarget)},'恢复默认 4×2 模板'));
     plate.appendChild(footRow);
   });
@@ -1527,4 +1551,19 @@ Work2.exportMd = function(){
 
 // 2026-09-01 候选 4：迁移注册契约（v2 重构 + Delphi 权重回填）
 Work2.workKey = 'work2';
-Work2.migrations = [Work2.migrateWork2, Work2.migrateDelphiWeights];
+/* 筛选标准归一化：v1 是字符串数组，v2 是 {id,name,source,kind} 对象，两种形态在
+   真实存档和全部 5 份 demo 案例里都还在。不转换的话表格读 c.name 全 undefined，
+   2.1 显示成几行空白，而 MVO 只看条数 → 空行也报「已完成」；W2 的 Markdown 导出
+   同样会写出 "- undefined"。幂等：已是对象的条目只补缺失的 id/kind，不动名称。 */
+Work2.migrateCriteria = function(w2){
+  const list = w2 && w2.screening && w2.screening.criteria;
+  if(!Array.isArray(list)) return w2;
+  w2.screening.criteria = list.map(c => {
+    if(typeof c === 'string') return { id: uid('crit'), name: c.trim(), source: '', kind: 'user' };
+    if(!c || typeof c !== 'object') return { id: uid('crit'), name: '', source: '', kind: 'user' };
+    return { ...c, id: c.id || uid('crit'), name: c.name || '', source: c.source || '', kind: c.kind || 'user' };
+  });
+  return w2;
+};
+
+Work2.migrations = [Work2.migrateWork2, Work2.migrateCriteria, Work2.migrateDelphiWeights];

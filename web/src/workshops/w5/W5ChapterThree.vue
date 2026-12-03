@@ -62,7 +62,7 @@ async function importPositioning(event) {
             <span>{{ en }}</span>
           </div>
           <W5Editable
-            class="stp-text"
+            class="stp-text ctl-inset"
             :path="`ch3_strategy.${key}`"
             :aria-label="en"
             placeholder="点击此处输入…"

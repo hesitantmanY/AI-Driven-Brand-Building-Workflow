@@ -31,7 +31,7 @@ async function retrySync() {
 
 <template>
   <div class="w5-plan">
-    <div v-if="syncFailure" id="w5SyncStatus" class="warning w5-sync-warning" role="status">
+    <div v-if="syncFailure" id="w5SyncStatus" class="warning warning--error w5-sync-warning" role="status">
       <strong>{{ syncFailure.applied ? '内容已更新但未保存' : '未同步最新上游成果' }}</strong>
       <span>{{ syncFailure.message }}</span>
       <button type="button" class="ghost small w5-btn" @click="retrySync">

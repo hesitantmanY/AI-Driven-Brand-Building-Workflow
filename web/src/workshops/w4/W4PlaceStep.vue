@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import W4AiDraft from './W4AiDraft.vue'
 import W4ChannelChart from './W4ChannelChart.vue'
 import W4Narrative from './W4Narrative.vue'
@@ -103,17 +103,17 @@ function removeChannel(groupIndex, childIndex, event) {
           <h4>线上渠道</h4>
         </div>
       </div>
-      <div class="w4-field-grid">
+      <div class="w4-field-grid w4-field-grid--stack">
         <label
           v-for="field in onlineFields"
           :key="field.key"
-          class="w4-field"
+          class="w4-field w4-tag-field"
           :class="field.className"
         >
           <span>{{ field.label }}</span>
           <W4TagEditor
             :items="place[field.key]"
-            placeholder="输入渠道后回车添加"
+            placeholder="添加渠道…"
             type="线上渠道"
             :revision="store.revision"
             @add="value => addTag(field.key, value)"
@@ -140,17 +140,17 @@ function removeChannel(groupIndex, childIndex, event) {
           <h4>线下渠道</h4>
         </div>
       </div>
-      <div class="w4-field-grid">
+      <div class="w4-field-grid w4-field-grid--stack">
         <label
           v-for="field in offlineFields"
           :key="field.key"
-          class="w4-field"
+          class="w4-field w4-tag-field"
           :class="field.className"
         >
           <span>{{ field.label }}</span>
           <W4TagEditor
             :items="place[field.key]"
-            placeholder="输入渠道后回车添加"
+            placeholder="添加渠道…"
             type="线下渠道"
             :revision="store.revision"
             @add="value => addTag(field.key, value)"

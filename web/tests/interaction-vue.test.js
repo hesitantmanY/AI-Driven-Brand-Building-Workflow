@@ -93,7 +93,9 @@ describe('Interaction Vue overlay', () => {
     const dialog = document.querySelector('.interaction-dialog')
     expect(dialog).not.toBeNull()
     expect(document.querySelector('main').inert).toBe(true)
-    await dialog.querySelectorAll('button')[2].click()
+    const remove = Array.from(dialog.querySelectorAll('button')).find(button => button.textContent.trim() === '删除')
+    expect(remove).toBeTruthy()
+    remove.click()
     expect(await result).toBe(true)
     await nextTick()
     expect(document.querySelector('main').inert).toBe(false)
@@ -139,15 +141,69 @@ describe('Interaction Vue overlay', () => {
 
     const tipTarget = document.createElement('button')
     tipTarget.setAttribute('data-tooltip', '说明文本')
+    tipTarget.getBoundingClientRect = () => ({ left: 500, top: 100, right: 700, bottom: 140, width: 200, height: 40 })
     document.body.appendChild(tipTarget)
-    tipTarget.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }))
-    await nextTick()
-    expect(document.getElementById('interactionTargetTip').hidden).toBe(false)
-    expect(document.getElementById('interactionTargetTip').textContent).toContain('说明文本')
+    Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 1200 })
+    try {
+      tipTarget.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }))
+      await nextTick()
+      await nextTick()
+      const tipEl = document.getElementById('interactionTargetTip')
+      expect(tipEl.hidden).toBe(false)
+      expect(tipEl.textContent).toContain('说明文本')
+      // 位置跟按钮走，不能被 maxWidth clamp 压到左边缘（12px）。
+      expect(tipEl.style.left).toBe('500px')
+      expect(tipEl.style.top).toBe('146px')
+    } finally {
+      delete document.documentElement.clientWidth
+    }
 
     window.showToast('已保存')
     await nextTick()
     expect(document.getElementById('toast').textContent).toContain('已保存')
     expect(document.getElementById('toast').classList.contains('show')).toBe(true)
+  })
+
+  it('classifies the alert tone from the message and honors an explicit type', async () => {
+    cleanupBridge = installInteractionBridge()
+    await nextTick()
+
+    window.showToast('已保存')
+    await nextTick()
+    expect(document.getElementById('toast').className).toContain('alert--success')
+
+    window.showToast('保存失败')
+    await nextTick()
+    const toast = document.getElementById('toast')
+    expect(toast.className).toContain('alert--error')
+    expect(toast.getAttribute('role')).toBe('alert')
+    expect(toast.querySelector('svg.alert-icon')).not.toBeNull()
+
+    window.showToast('正在同步', 1800, 'info')
+    await nextTick()
+    expect(document.getElementById('toast').className).toContain('alert--info')
+  })
+
+  it('carries the notice tone through the runtime service', async () => {
+    cleanupBridge = installInteractionBridge()
+    const interaction = installRuntimeInteraction(window.state)
+    await nextTick()
+
+    interaction.notice({ key: 'stale', message: '内容已更新但未保存。', tone: 'warning' })
+    await nextTick()
+    const notice = document.querySelector('.interaction-notice')
+    expect(notice.className).toContain('alert--warning')
+    expect(notice.getAttribute('role')).toBe('alert')
+    expect(notice.querySelector('svg.alert-icon')).not.toBeNull()
+    interaction.clearNotice('stale')
+  })
+
+  it('installs the interaction overlay after the workspace bridge so the notices host survives', () => {
+    const source = fs.readFileSync(path.resolve(__dirname, '../src/bridges/index.js'), 'utf8')
+    const workspace = source.indexOf('installShellWorkspaceBridge()')
+    const interaction = source.indexOf('installInteractionBridge()')
+    expect(workspace).toBeGreaterThan(-1)
+    expect(interaction).toBeGreaterThan(-1)
+    expect(interaction).toBeGreaterThan(workspace)
   })
 })

@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
-import SelectMenu from '../../components/SelectMenu.vue'
+import { DeleteBinButton, MacWindow, SelectMenu } from '../../components/controls'
 import { useWork2Store } from '../../stores/work2'
 import W2DecisionAi from './W2DecisionAi.vue'
 import W2MatrixChart from './W2MatrixChart.vue'
@@ -83,21 +82,16 @@ function removeObservation(index) {
 <template>
   <div ref="root" class="w2-decision">
     <div v-if="!points.length" class="w2-warning">请先完成候选市场与评分。</div>
-    <section v-else-if="points.length >= 2" class="w2-verdict-card">
-      <div class="w2-verdict-tools" aria-hidden="true">
-        <span class="w2-verdict-dot w2-verdict-dot--red"></span>
-        <span class="w2-verdict-dot w2-verdict-dot--yellow"></span>
-        <span class="w2-verdict-dot w2-verdict-dot--green"></span>
-      </div>
+    <MacWindow v-else-if="points.length >= 2" class="w2-verdict-card">
+      <template #meta>自动推导 · 随切分线更新</template>
       <div class="w2-verdict-body">
         <div class="w2-verdict-head">
           <span class="w2-verdict-kicker">矩阵结论 · MATRIX VERDICT</span>
-          <span class="w2-verdict-meta">自动推导 · 随切分线更新</span>
         </div>
         <p class="w2-verdict">{{ verdictText }}</p>
         <div class="w2-verdict-foot">供三档决策卡 / 策划书引用</div>
       </div>
-    </section>
+    </MacWindow>
 
     <W2DecisionAi />
 

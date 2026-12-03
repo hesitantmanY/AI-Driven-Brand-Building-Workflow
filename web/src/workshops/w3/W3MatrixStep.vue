@@ -1,13 +1,19 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
+import { useAppStore } from '../../stores/app'
 import { useWork3Store } from '../../stores/work3'
 import W3MatrixChart from './W3MatrixChart.vue'
 import W3MatrixMigrationAi from './W3MatrixMigrationAi.vue'
 import W3MatrixScoreAi from './W3MatrixScoreAi.vue'
 
 const store = useWork3Store()
+const appStore = useAppStore()
 const root = ref(null)
+const inDemo = computed(() => {
+  const meta = appStore.root?.meta
+  return !!(meta?.isDemo || meta?.demoCase)
+})
 const candidates = computed(() => store.data.candidates || [])
 const dimensions = computed(() => store.data.dimensions || { desirability: [], implementability: [] })
 const matrix = computed(() => store.data.matrix || {})
@@ -25,6 +31,10 @@ const cuts = computed(() => {
   return { xCut: 0, yCut: 0 }
 })
 const sortedPoints = computed(() => [...points.value].sort((a, b) => (b.x + b.y) - (a.x + a.y)))
+const manualIds = computed(() => {
+  void store.revision
+  return new Set(store.data.matrix?.manualSelected || [])
+})
 const outside = computed(() => points.value.filter(point => !window.Work3?.isInSector?.(point.x, point.y)))
 const analyses = computed(() => store.data.migration?.analyses || [])
 
@@ -93,9 +103,19 @@ function toggleSelected(id, selected) {
 }
 
 function onChartSelect(id) {
+  if (inDemo.value) return
   const candidate = store.data.candidates?.[candidateIndex(id)]
   if (!candidate) return
   toggleSelected(id, !candidate.selected)
+}
+
+function manualTitle(point) {
+  return '手动入选：扇面/切线调整不会改动这一行；点击恢复自动推导（取消勾选也可）'
+}
+
+function unpinManual(id) {
+  store.unpinMatrixSelection(id)
+  notifyChange()
 }
 
 function onRowSelect(point, event) {
@@ -206,7 +226,7 @@ onMounted(() => {
       </label>
       <label class="field">
         <span>带宽 w ({{ matrix.sectorWidth }})</span>
-        <input type="range" min="0.5" max="3" step="0.1" :value="matrix.sectorWidth" @change="setSectorWidth" />
+        <input type="range" min="0.5" max="3" step="0.1" :value="matrix.sectorWidth" @input="setSectorWidth" @change="setSectorWidth" />
       </label>
       <p class="hint">最优 = 第一象限（切分线内）∩ 均衡带 |合意性−可实施性| ≤ w</p>
     </div>
@@ -248,12 +268,18 @@ onMounted(() => {
               <label class="w3-check w3-inline-check">
                 <input type="checkbox" :checked="!!point.selected" @change="onRowSelect(point, $event)" />
               </label>
+              <button v-if="manualIds.has(point.id)" type="button" class="w3-manual-mark"
+                :title="manualTitle(point)"
+                @click.stop="unpinManual(point.id)">{{ point.selected ? '手动' : '手动排除' }}</button>
             </td>
             <td class="hint">{{ suggestion(point) }}</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p v-if="manualIds.size" class="hint w3-manual-hint">
+      其中 {{ manualIds.size }} 行是手动入选：扇面与切线调整不会改动它们；点击「手动」或取消勾选即可恢复自动推导。
+    </p>
 
     <template v-if="outside.length">
       <hr class="rule" />

@@ -362,6 +362,20 @@ registerFewShot('work4.politicalPower', [
   '持续合规',
   '· <运营期合规事项与核验渠道>（待官方核验）'
 ].join('\n'));
+// work5 的 JSON 生成点。不能复用 work4.*：那边教的是 W4 输入结构（skus /
+// channelPricing …），W5 要的是表格行与 4C 四键，形状不同，喂错比不喂更糟。
+registerFewShot('work5.swot', [
+  '期望 JSON 形状（每项 3-5 条，每条 ≤20 字的具体短标签，不写空话）：',
+  '{"strengths":["<可验证的优势事实>","<如 自有工厂，品控稳定>"],"weaknesses":["<可验证的劣势事实>"],"opportunities":["<外部机会>"],"threats":["<外部威胁>"]}'
+].join('\n'));
+registerFewShot('work5.4c', [
+  '期望 JSON 形状（四个键都是字符串；每项 3-5 行，每行一个要点，行首 ·）：',
+  '{"customerValue":"· <客户获得的价值>\\n· <第二点>","customerCost":"· <含时间成本与心理成本>","convenience":"· <购买与使用便利>","communication":"· <双向沟通而非单向推送>"}'
+].join('\n'));
+registerFewShot('work5.4pTable', [
+  '期望 JSON 形状（四个键同构；core ≤30 字一句，actions ≤3 行且每行以 · 开头，nums 写数字或 —）：',
+  '{"product":{"core":"<核心策略一句话>","actions":"· <举措>\\n· <举措>","nums":"<数字或依据，没有则写 —>"},"price":{"core":"","actions":"","nums":"—"},"place":{"core":"","actions":"","nums":""},"promotion":{"core":"","actions":"","nums":""}}'
+].join('\n'));
 
  // ---------- 标准上下文节注册表 ----------
  // getter 内做字段级截断（规格表）；相关上下文必给、无关不给。

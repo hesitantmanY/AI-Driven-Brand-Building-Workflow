@@ -134,5 +134,56 @@ sandbox.state.work2.scoring['m2'] = null;  // 稀疏/脏结构不炸
 ok('hasAnyScore tolerates null market buckets',
   W2.hasAnyScore() === true);
 
+/* ---- 筛选标准：字符串形态（v1 存档与全部 5 份 demo 案例）必须归一化成对象 ----
+   不转换时表格读 c.name 全 undefined → 2.1 显示成几行空白，而 MVO 只看条数，
+   空行也报「已完成」。 */
+{
+  const legacy = { screening: { criteria: ['市场规模 ≥ 100 万目标人群', ' 客单价 ≥ 150 元 ', ''] } };
+  W2.migrateCriteria(legacy);
+  const list = legacy.screening.criteria;
+  ok('字符串标准 → 对象且保留文本（trim 前导空格）',
+    list.length === 3 && list[0].name === '市场规模 ≥ 100 万目标人群' &&
+    list[1].name === '客单价 ≥ 150 元' && list[0].kind === 'user' && !!list[0].id,
+    JSON.stringify(list));
+  ok('空白字符串也生成合法行（渲染不炸）', list[2].name === '' && !!list[2].id);
+  const before = JSON.stringify(list);
+  W2.migrateCriteria(legacy);
+  ok('migrateCriteria 幂等（第二次零变更）', JSON.stringify(legacy.screening.criteria) === before);
+
+  const partial = { screening: { criteria: [{ name: '已命名', source: 'IMF' }, { id: 'c2', name: 'B', kind: 'ai' }] } };
+  W2.migrateCriteria(partial);
+  ok('缺 id 的对象条目补 id，名称/来源/已有 kind 一律不动',
+    partial.screening.criteria[0].name === '已命名' && partial.screening.criteria[0].source === 'IMF' &&
+    !!partial.screening.criteria[0].id && partial.screening.criteria[0].kind === 'user' &&
+    partial.screening.criteria[1].id === 'c2' && partial.screening.criteria[1].kind === 'ai',
+    JSON.stringify(partial.screening.criteria));
+  ok('无 screening 的切片原样返回（不新建结构）',
+    JSON.stringify(W2.migrateCriteria({ delphi: {} })) === JSON.stringify({ delphi: {} }));
+}
+{
+  const v1with = JSON.parse(JSON.stringify(v1));
+  v1with.screening = { criteria: ['旧标准一', '旧标准二', '旧标准三'] };
+  const out = W2.migrateWork2(v1with);
+  ok('migrateWork2 不再把 v1 的筛选标准清成空数组',
+    Array.isArray(out.screening.criteria) && out.screening.criteria.length === 3 &&
+    out.screening.criteria[0] === '旧标准一', JSON.stringify(out.screening.criteria));
+  const chained = W2.migrateCriteria(out);
+  ok('migrateWork2 + migrateCriteria 串起来后标准可读',
+    chained.screening.criteria.every(c => c && typeof c === 'object' && String(c.name).startsWith('旧标准')));
+}
+
+/* ---- MVO 判内容不判条数 ---- */
+{
+  sandbox.state = { work2: W2.defaultData() };
+  const check = W2.mvo.framework().checks.find(c => /筛选标准/.test(c.label));
+  ok('筛选标准检查存在', !!check);
+  sandbox.state.work2.screening.criteria = [
+    { id: 'c1', name: '', source: '' }, { id: 'c2', name: '   ', source: '' }, { id: 'c3', name: '有名的一条', source: '' },
+  ];
+  ok('三条里有两条是空白 → 不通过（旧检查只看 length 会假通过）', check.test() === false);
+  sandbox.state.work2.screening.criteria = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];
+  ok('三条都有名称 → 通过', check.test() === true);
+}
+
 console.log(`\n${pass} pass / ${fail} fail`);
 process.exit(fail ? 1 : 0);

@@ -12,6 +12,13 @@ const isObject = value => !!value && typeof value === 'object' && !Array.isArray
 const newId = prefix => prefix + '_' + Math.random().toString(36).slice(2, 10)
 const text = value => String(value == null ? '' : value)
 
+const BUSINESS_TYPES = ['product', 'service', 'platform', 'content']
+const LEGACY_BUSINESS_TYPES = { physical: 'product', hybrid: 'service' }
+function normalizeBusinessType(value) {
+  const next = LEGACY_BUSINESS_TYPES[value] || value
+  return BUSINESS_TYPES.includes(next) ? next : 'product'
+}
+
 const TABLE_DEFAULTS = {
   tiers: { name: '', targetSegment: '', price: null, unit: '', hero: false, notes: '' },
   channelPricing: { channel: '', priceAdjustment: '', rationale: '' },
@@ -137,7 +144,7 @@ function normalize(slice) {
   product.coreDifferentiators = tagArray(product.coreDifferentiators)
   product.skus = normalizeRows(product.skus, 'skus')
   product._aiGenerated = !!product._aiGenerated
-  if (!['physical', 'service', 'hybrid'].includes(product.businessType)) product.businessType = 'physical'
+  product.businessType = normalizeBusinessType(product.businessType)
   if (!isObject(product.adoptedSegments)) product.adoptedSegments = {}
 
   if (!isObject(slice.price)) slice.price = {}
@@ -231,7 +238,7 @@ export const useWork4Store = defineStore('work4', () => {
     let changed = false
     const name = text(sbu.name)
     const description = text(sbu.summary)
-    const businessType = ['service', 'hybrid'].includes(sbu.businessType) ? sbu.businessType : 'physical'
+    const businessType = normalizeBusinessType(sbu.businessType)
     if (data.product.name !== name) { data.product.name = name; changed = true }
     if (data.product.description !== description) { data.product.description = description; changed = true }
     if (data.product.businessType !== businessType) { data.product.businessType = businessType; changed = true }

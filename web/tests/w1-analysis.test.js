@@ -101,18 +101,18 @@ describe('W1 analysis step (Vue)', () => {
     hydrateAnalysis({ responses: [] })
     const wrapper = mountAnalysis()
     expect(wrapper.find('.warning').text()).toContain('尚无调研数据')
-    expect(wrapper.find('.analysis-nav').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('renders the nav, insights editor, distribution rows and mean bars', () => {
+  it('renders the insights editor, distribution rows and mean bars without section jump links', () => {
     hydrateAnalysis({
       questions: [likertQuestion('q1', 'Q1 文本', 's1'), likertQuestion('q2', 'Q2 文本', 's2')],
       analysis: { likertStats: statsFixture(), insights: '已有洞察', indicatorMeans: [{ label: '低点', value: 3.2 }, { label: '高点', value: 4.6 }] },
     })
     const wrapper = mountAnalysis()
 
-    expect(wrapper.findAll('.analysis-jump')).toHaveLength(4)
+    expect(wrapper.find('.analysis-nav').exists()).toBe(false)
+    expect(wrapper.find('.analysis-jump').exists()).toBe(false)
     expect(wrapper.find('.analysis-insights').element.value).toBe('已有洞察')
 
     expect(wrapper.findAll('.analysis-q')).toHaveLength(2)

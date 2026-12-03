@@ -227,7 +227,6 @@ onBeforeUnmount(() => {
           class="pd-close"
           type="button"
           aria-label="关闭画像生成面板"
-          title="关闭画像生成面板"
           data-tooltip="关闭画像生成面板"
           @click="close(true)"
         >×</button>
@@ -275,7 +274,6 @@ onBeforeUnmount(() => {
           class="pd-close"
           type="button"
           aria-label="关闭画像预览面板"
-          title="关闭画像预览面板"
           data-tooltip="关闭画像预览面板"
           @click="close(true)"
         >×</button>
@@ -401,7 +399,6 @@ onBeforeUnmount(() => {
           class="ghost small danger delete-control"
           type="button"
           aria-label="清空已采纳画像和场景"
-          title="清空已采纳画像和场景"
           data-tooltip="清空已采纳画像和场景"
           @click="clearAdopted"
         >清空采纳</button>

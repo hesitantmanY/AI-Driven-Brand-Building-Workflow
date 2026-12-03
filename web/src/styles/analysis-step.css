@@ -1,44 +1,11 @@
 /* 1.6 数据分析与回填 — complete Vue slice (2026-11-29).
-   Reuses the editorial plate/label chrome; adds the soft section nav, the
-   Vue hundred-field / tick-row charts and the soft AI insight card. */
+   Reuses the editorial plate/label chrome and the Vue hundred-field /
+   tick-row charts plus the soft AI insight card. */
 
 .w1-analysis-vue {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.analysis-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 16px;
-}
-
-.analysis-jump {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 5px 14px;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-control);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
-}
-
-.analysis-jump:hover {
-  border-color: var(--color-ink);
-  background: var(--color-paper-2);
-}
-
-.analysis-jump:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
 }
 
 .analysis-insights-card {
@@ -151,6 +118,10 @@ table.analysis-table td {
 }
 
 /* ---------- open-theme AI button ---------- */
+/* 2026-12-02：基底 / :hover / :focus-visible / --small 已并入 controls.css
+   （与 metrics / survey 同一套皮肤）。本文件留有意差异：字距 .12em、过渡 120ms、
+   按压是内描边而非缩放。旧方案：
+
 .analysis-btn {
   display: inline-flex;
   align-items: center;
@@ -178,15 +149,21 @@ table.analysis-table td {
   outline-offset: 3px;
 }
 
-.analysis-btn:active {
-  outline: 2px solid currentColor;
-  outline-offset: -4px;
-}
-
 .analysis-btn--small {
   min-height: 32px;
   padding: 6px 12px;
   font-size: 10px;
+}
+*/
+
+.analysis-btn {
+  letter-spacing: 0.12em;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.analysis-btn:active {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 @media (max-width: 1100px) {
@@ -197,7 +174,6 @@ table.analysis-table td {
 
 /* Operational chrome — not part of the printed deliverable. */
 @media print {
-  .analysis-nav,
   .analysis-ai,
   .analysis-btn {
     display: none !important;

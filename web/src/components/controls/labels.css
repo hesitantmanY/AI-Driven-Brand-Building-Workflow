@@ -1,0 +1,71 @@
+/* controls/labels.css — 标签 / chip / 徽标（2026-12-03 从 core.css + soft.css 迁入）
+   包含 .tag/.badge/.mono/.muted/.plate-label/.chip/.sbu-chip 及其重复定义，
+   顺序 = 原 core.css 中的出现顺序；末尾的 soft 圆角组原来加载在 core 之后（8px 胜出），
+   所以必须留在本文件最后。类名不变（PDF 导出按类名取内容）。
+   仍在原处：chrome.css 的 .sbu-chip.on 选中态（chrome active-states 组）、
+   interaction.css 的 .chip button.danger/delete-control（与 partner-chip/button.danger 同组）、
+   各坊文件里的语义 tag。 */
+
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.16em;padding:4px 10px;
+  border:1px solid var(--color-rule);color:var(--color-ink-2);background:var(--color-paper);
+}
+.tag.maroon{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink)}
+.tag.soft{background:var(--color-paper-2);border-color:var(--color-rule);color:var(--color-ink)}
+.badge{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--color-ink-2);font-weight:500}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--color-ink-2)}
+.insight-block .plate-label{color:var(--color-accent)}
+.plate-label{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--color-ink-2);
+}
+.sbu-chips{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--color-rule);padding:6px 0 10px}
+.sbu-chip{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;padding:6px 12px;border:1px solid var(--color-ink);
+  color:var(--color-ink);
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  display:inline-flex;align-items:center;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;padding:4px 10px;
+  border:1px solid var(--color-rule);color:var(--color-ink);
+}
+.plate-label{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--color-ink-2);
+  text-transform:uppercase;margin-bottom:12px;display:block;
+  font-weight:500;
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:500;
+  padding:6px 12px;background:var(--color-paper-2);border:1px solid var(--color-rule);color:var(--color-ink);
+}
+.chip button{
+  border:none;background:transparent;color:var(--color-ink-2);cursor:pointer;padding:0;
+  font-size:16px;line-height:1;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
+  transition:color 120ms var(--ease-out);
+}
+.chip button:hover{color:var(--color-warn);background:transparent}
+.chip button::after{display:none}
+.sbu-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 2px}
+.sbu-chip{
+  display:inline-block;font-family:var(--font-body);font-size:14px;line-height:1;
+  padding:8px 14px;border:1px solid var(--color-rule);background:var(--color-paper);
+  color:var(--color-ink);cursor:pointer;border-radius:0;-webkit-user-select:none;user-select:none;
+  transition:all 160ms var(--ease-out);
+}
+.sbu-chip:hover{border-color:var(--color-ink);color:var(--color-ink)}
+.sbu-chip.on{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink)}
+
+.chip,
+.sbu-chip,
+.tag,
+.subtab-badge,
+.demo-menu-item {
+  border-radius: 8px;
+}

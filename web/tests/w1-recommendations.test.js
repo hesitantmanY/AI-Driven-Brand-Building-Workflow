@@ -238,4 +238,34 @@ describe('W1 recommendations AI draft island', () => {
     expect(wrapper.find('.ai-draft-title').text()).toBe('重新生成建议')
     wrapper.unmount()
   })
+
+  it('heads each horizon card with the project card head, not window chrome', () => {
+    hydrateRecommendations()
+    const wrapper = mountStep()
+
+    expect(wrapper.findAll('.rec-list .sbu-card.rec-card')).toHaveLength(4)
+    expect(wrapper.findAll('.ctl-window')).toHaveLength(0)
+    expect(wrapper.findAll('.sbu-card-head h3').map(n => n.text())).toEqual([
+      '短期行动', '中期行动', '长期行动', '关键风险 / 假设',
+    ])
+    expect(wrapper.findAll('.sbu-card-meta').map(n => n.text())).toEqual([
+      '短期（0–6 个月）', '中期（6–18 个月）', '长期（18 个月+）',
+    ])
+    // 卡片头已经承载标题与时间范围，正文上方不再重复一行
+    expect(wrapper.find('.rec-head').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('keeps every horizon field a named multi-line textarea with the inset skin', () => {
+    hydrateRecommendations({ recommendations: recSlice({ short: '页面突出成分表和检测报告' }) })
+    const wrapper = mountStep()
+
+    const areas = wrapper.findAll('textarea.ctl-inset')
+    expect(areas).toHaveLength(3)
+    // 内凹变体必须落在 textarea 上（多行、可折行），不是单行 input
+    expect(wrapper.findAll('input.ctl-inset')).toHaveLength(0)
+    expect(areas[0].attributes('aria-label')).toBe('短期行动')
+    expect(areas[0].element.value).toBe('页面突出成分表和检测报告')
+    wrapper.unmount()
+  })
 })

@@ -1,0 +1,127 @@
+/* controls/input.css — 文本控件皮肤（2026-12-02 自 styles/controls.css 拆出）
+
+静止：2px 透明描边 + --radius-control + paper-2 底；
+hover/focus：蓝边 + 7px 光圈 + paper 底；另含占位符、W2 权重列的 3px 紧凑变体、
+对抗 core.css #steps1 专则的 !important 升级站点。
+选择器一律逗号列表，不用 :is() 合并（:is() 按整组最高优先级计算，会改掉被覆盖的皮肤）。
+加载位置：styles/index.css 中紧跟 soft.css，早于所有 workshop 文件。
+运行时不涉及：原生 input/select 仍是唯一状态源。
+*/
+
+/* ══════════════════════════════════════════════════════════════
+   1. 文本控件 soft 模板
+   静止：2px 透明描边 + 控件圆角 + paper-2 底
+   hover/focus：蓝边 + 7px 光圈 + paper 底
+   用 background-color 而不是 background 简写：ai-settings 的原生
+   select 靠 background-image 画 chevron，简写会把箭头擦掉。
+   ══════════════════════════════════════════════════════════════ */
+
+/* W1 及跨坊复用的基类（原 soft.css） */
+.sbu-input,
+.sbu-select,
+.sbu-textarea,
+/* W1 1.5 合成调研题干（原 survey-step.css） */
+#steps1 .q-text,
+/* W1 1.7 价值要素 chip 输入（原 values-step.css） */
+.values-tag-input,
+/* W1 1.8 策略建议三段（原 recommendations-step.css） */
+.w1-recommendations-vue .rec-list textarea,
+/* W1 1.3 生成器抽屉（原 persona-draft.css） */
+.persona-draft-overlay .pd-input,
+/* W1 环境步表格（原 environment.css） */
+.env-table textarea.cell-grow,
+/* W3 表格与标签（原 w3.css） */
+table.data.w3-pain-table input,
+table.data.w3-pain-table textarea,
+table.data.w3-score-table input,
+table.data.w3-candidates-table input,
+table.data.w3-candidates-table textarea,
+.w3-tag-input,
+/* W4 表格单元格（原 w4.css；在 table.data 里仍被核心表格规则盖住，与合并前一致） */
+.w4-cell-input,
+/* W2–W4 步骤内 .field 的原生控件（原 workshop-fields.css） */
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:is(#steps2, #steps3, #steps4) .field textarea,
+/* 设置弹层（原 settings-modal.css） */
+#settingsModal .field input:not([type="range"]):not([type="checkbox"]),
+#settingsModal .field select,
+/* 「消息设置」面板的原生 select 兜底（原 ai-settings.css） */
+.ai-settings .ai-settings-group > select {
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: var(--color-paper-2);
+}
+
+.sbu-input:is(:hover, :focus),
+.sbu-select:is(:hover, :focus),
+.sbu-textarea:is(:hover, :focus),
+#steps1 .q-text:is(:hover, :focus),
+.values-tag-input:is(:hover, :focus),
+.w1-recommendations-vue .rec-list textarea:is(:hover, :focus),
+.persona-draft-overlay .pd-input:is(:hover, :focus),
+.env-table textarea.cell-grow:is(:hover, :focus),
+table.data.w3-pain-table input:is(:hover, :focus),
+table.data.w3-pain-table textarea:is(:hover, :focus),
+table.data.w3-score-table input:is(:hover, :focus),
+table.data.w3-candidates-table input:is(:hover, :focus),
+table.data.w3-candidates-table textarea:is(:hover, :focus),
+.w3-tag-input:is(:hover, :focus),
+.w4-cell-input:is(:hover, :focus),
+:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:hover, :focus),
+:is(#steps2, #steps3, #steps4) .field textarea:is(:hover, :focus),
+#settingsModal .field input:not([type="range"]):not([type="checkbox"]):is(:hover, :focus),
+#settingsModal .field select:is(:hover, :focus),
+.ai-settings .ai-settings-group > select:is(:hover, :focus) {
+  outline: none;
+  border-color: var(--color-input-focus, #4a9dec);
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
+  background-color: var(--color-paper);
+}
+
+/* 占位符：模板区把字体改回正文体后要重新压淡，否则空字段看起来像已填内容。
+   （.sbu-input 的同款规则仍在 core.css，未动。） */
+#steps1 .q-text::placeholder,
+.values-tag-input::placeholder,
+.w1-recommendations-vue .rec-list textarea::placeholder {
+  color: var(--color-ink-2);
+  opacity: 0.6;
+  font-style: normal;
+}
+
+/* ---- 紧凑变体：权重列是有色描边的小格子（不是 2px 透明模板），
+      光圈只用 3px，7px 会顶到相邻单元格。（原 w2.css 两处） ---- */
+
+.w2-weight input,
+.w2-persona-weight input {
+  border: 1px solid var(--color-rule);
+  border-radius: 7px;
+  background-color: var(--color-paper-2);
+}
+
+.w2-weight input:is(:hover, :focus),
+.w2-persona-weight input:is(:hover, :focus) {
+  outline: none;
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px var(--color-input-focus-soft);
+  background-color: var(--color-paper);
+}
+
+/* ---- 升级站点：这两处对抗 core.css 里 #steps1 的 id 专则，
+      沿用原有的 !important，不能降级成普通声明 ---- */
+
+.persona-tag-input,
+#steps1 .scenario-card input[type="text"],
+#steps1 .scenario-card textarea {
+  border: 2px solid transparent !important;
+  border-radius: var(--radius-control) !important;
+  background-color: var(--color-paper-2) !important;
+}
+
+.persona-tag-input:is(:hover, :focus),
+#steps1 .scenario-card input[type="text"]:is(:hover, :focus),
+#steps1 .scenario-card textarea:is(:hover, :focus) {
+  outline: none;
+  border-color: var(--color-input-focus) !important;
+  box-shadow: 0 0 0 7px var(--color-input-focus-soft) !important;
+  background-color: var(--color-paper) !important;
+}

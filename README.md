@@ -29,6 +29,13 @@
 | IV | 营销组合（5 步） | 出海路径、产品/价格/渠道/促销表单、渠道树和媒介预算 |
 | V | 策划书（1 步） | 5 章长文档、SWOT/4C、4P 摘要、预算图和 Markdown/PDF 导出 |
 
+五个工作坊不是一条单向流水线：Work1 的指标、画像与洞察直供 Work3 的价值主张；Work2 的三档市场建议、Work1 的环境与建议跳过中间环节直供 Work5；Work3 的卖点、定位与人格进入 Work4 的营销组合，4P 与预算再汇入 Work5 成稿。
+
+<p align="center">
+  <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，三条跨坊直供（指标画像洞察→Work3，卖点定位人格→Work4，4P 与预算→Work5），另有市场决策与环境建议直供 Work5"></a>
+  <br><sub>工作坊流向 · 顺序推进 + 三条跨坊直供</sub>
+</p>
+
 ## 核心方法
 
 ### 实现方法

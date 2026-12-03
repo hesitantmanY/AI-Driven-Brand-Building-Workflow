@@ -17,6 +17,17 @@
   --color-accent-soft:  #f6f6f6;
   --color-accent-ink:   #ffffff;
   --color-warn:         #8b3a1a;
+  --color-warn-soft:    rgba(139,58,26,.1);
+  /* 警告档（alert 卡的 warning 语义；比 warn 锈红更偏琥珀，用来区分"需注意"与"已出错"） */
+  --color-caution:      #a06b00;
+  --color-caution-soft: rgba(200,140,20,.14);
+  --color-caution-ink:  #7a5200;
+  /* 勾选模板（28px 擦入式，W1–W5 + 设置弹层共用） */
+  --color-check-edge:       #beddd0;
+  --color-check-edge-hover: #8bcdb4;
+  --color-check-fill:       #2dc38c;
+  --color-check-fill-hi:    #62eab8;
+  --color-check-glow:       #cef1e4;
   --color-focus:        #2c5fb3;
   --color-input-focus:  #4a9dec;
   --color-input-focus-soft: rgba(74,157,236,.2);

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
-import SelectMenu from '../../components/SelectMenu.vue'
+import { DeleteBinButton } from '../../components/controls'
+import { SelectMenu } from '../../components/controls'
 import { useWork3Store } from '../../stores/work3'
 import W3CandidatesAi from './W3CandidatesAi.vue'
 

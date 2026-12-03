@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import DeleteBinButton from '../../components/DeleteBinButton.vue'
+import { DeleteBinButton } from '../../components/controls'
 import { useWork3Store } from '../../stores/work3'
 import W3IdentityAi from './W3IdentityAi.vue'
 import W3TagEditor from './W3TagEditor.vue'
@@ -12,6 +12,12 @@ const slogans = computed(() => identity.value.sloganOptions || [])
 
 function notifyChange() {
   root.value?.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+function normalizeMbti() {
+  const raw = String(identity.value.mbti || '')
+  const normalized = window.Work3?.normalizeMbti?.(raw) || ''
+  if (normalized && normalized !== raw) store.setIdentityMbti(normalized)
 }
 
 function removeSlogan(index, event) {
@@ -53,7 +59,7 @@ function deleteSloganLabel(slogan, index) {
     <h4>品牌人格</h4>
     <label class="field">
       <span>MBTI 类型</span>
-      <input :value="identity.mbti || ''" @input="store.setIdentityMbti($event.target.value)" />
+      <input :value="identity.mbti || ''" @input="store.setIdentityMbti($event.target.value)" @change="normalizeMbti" />
     </label>
     <div class="field">
       <span>人格特质关键词</span>

@@ -134,6 +134,34 @@ ok('每轴一个「+ 一级维度」按钮', buttons(plate, '+ 一级维度').le
 ok('每轴一个「恢复默认 4×2 模板」按钮', buttons(plate, '恢复默认 4×2 模板').length === 2);
 ok('每个一级维度都有删除按钮', buttons(plate, '删除整个一级').length === 8);
 
+/* ---- 「已经是默认 4×2 模板」→ 恢复按钮禁用（恢复只会换 id，纯损失）---- */
+{
+  const restoreBtns = buttons(plate, '恢复默认 4×2 模板');
+  ok('两轴都还是默认模板 → 恢复按钮 disabled',
+    restoreBtns.length === 2 && restoreBtns.every(b => b.attrs.disabled === ''),
+    JSON.stringify(restoreBtns.map(b => b.attrs.disabled)));
+  ok('禁用态的 title 说明无需恢复',
+    restoreBtns.every(b => /已经是默认 4×2 模板/.test(b.attrs.title || '')),
+    JSON.stringify(restoreBtns.map(b => b.attrs.title)));
+  const tpl = W2.defaultTemplate('attractiveness');
+  ok('categoriesMatchTemplate：默认模板 → true', W2.categoriesMatchTemplate('attractiveness', tpl) === true);
+  ok('categoriesMatchTemplate：顺序打乱仍 true',
+    W2.categoriesMatchTemplate('attractiveness', tpl.slice().reverse()) === true);
+  ok('categoriesMatchTemplate：一级内部二级顺序打乱仍 true',
+    W2.categoriesMatchTemplate('attractiveness',
+      tpl.map(c => ({ ...c, indicators: c.indicators.slice().reverse() }))) === true);
+  ok('categoriesMatchTemplate：改一个二级名 → false',
+    W2.categoriesMatchTemplate('attractiveness',
+      tpl.map((c, i) => i === 0 ? { ...c, indicators: c.indicators.map((x, j) => j === 0 ? { ...x, name: '我的指标' } : x) } : c)) === false);
+  ok('categoriesMatchTemplate：少一个一级 → false',
+    W2.categoriesMatchTemplate('attractiveness', tpl.slice(0, 3)) === false);
+  ok('categoriesMatchTemplate：空轴 → false（空轴仍要能恢复）',
+    W2.categoriesMatchTemplate('attractiveness', []) === false);
+  ok('categoriesMatchTemplate：锚点/权重已改但名称同模板 → 仍 true（按钮禁用看名称）',
+    W2.categoriesMatchTemplate('attractiveness',
+      tpl.map(c => ({ ...c, weight: 0.4, indicators: c.indicators.map(i => ({ ...i, rubric: { high: '写了锚点', mid: '', low: '' } })) }))) === true);
+}
+
 /* ---- 最终权重图：0–1 归一化权重、两位小数（与 persona 赋权表同口径，不用百分比）---- */
 ok('Delphi done → 两轴各画一张最终权重条形图',
   barCalls.length === 2 && barCalls.every(b => b.opts.unit === '' && b.opts.decimals === 2),
@@ -198,16 +226,36 @@ ok('空轴恢复的确认文案说明可直接改名', /本轴现在是空的/.t
 ok('恢复后给了 toast', /已恢复「市场吸引力」默认 4×2 模板/.test(toasts.join('|')), toasts.join('|'));
 
 restored[0].indicators[0].rubric.high = '市场规模 > 5 亿';
-confirmMsgs.length = 0;
+confirmMsgs.length = 0; toasts.length = 0;
+const idsBefore = restored.map(c => c.id).join(',');
 await W2.restoreAxisTemplate('attractiveness');
-ok('有内容时恢复 → 警告锚点/权重/评分不回', /不会回来/.test(confirmMsgs[0] || ''), confirmMsgs[0]);
-ok('确认恢复 → 写过的锚点被模板覆盖', w2.attractiveness.categories[0].indicators[0].rubric.high === '');
+ok('名称仍是默认模板 → 恢复被 if 挡下，不弹确认',
+  confirmMsgs.length === 0 && w2.attractiveness.categories === restored, JSON.stringify(confirmMsgs));
+ok('被挡下时 id 与锚点都不动（不会误清用户写的锚点）',
+  w2.attractiveness.categories.map(c => c.id).join(',') === idsBefore &&
+  w2.attractiveness.categories[0].indicators[0].rubric.high === '市场规模 > 5 亿');
+ok('被挡下时给出「无需恢复」toast', /无需恢复/.test(toasts.join('|')), toasts.join('|'));
+
+// 偏离模板（改名）后，恢复仍然是可用且会警告破坏面
+w2.attractiveness.categories[0].name = '宏观经济与支付力';
+const deviatedIds = w2.attractiveness.categories.map(c => c.id).join(',');
+confirmMsgs.length = 0; toasts.length = 0; confirmAnswer = true;
+await W2.restoreAxisTemplate('attractiveness');
+ok('偏离模板时恢复 → 警告锚点/权重/评分不回', /不会回来/.test(confirmMsgs[0] || ''), confirmMsgs[0]);
+ok('偏离模板时恢复 → 改名与写过的锚点都被模板覆盖',
+  w2.attractiveness.categories[0].name === '经济' &&
+  w2.attractiveness.categories[0].indicators[0].rubric.high === '' &&
+  w2.attractiveness.categories.map(c => c.id).join(',') !== deviatedIds);
 confirmAnswer = false; confirmMsgs.length = 0;
 const kept = w2.attractiveness.categories;
+kept[0].name = '宏观经济与支付力';   // 先偏离模板，否则会被「无需恢复」挡在确认之前
 kept[0].indicators[0].rubric.high = '市场规模 > 5 亿';
 await W2.restoreAxisTemplate('attractiveness');
+ok('取消恢复 → 弹了确认', confirmMsgs.length === 1, JSON.stringify(confirmMsgs));
 ok('取消恢复 → 一级维度与刚写的锚点原样保留',
   w2.attractiveness.categories === kept && kept[0].indicators[0].rubric.high === '市场规模 > 5 亿');
+// 后面几段（AI 补齐、硬上限）都假设本轴是模板原名，这里把改名还原
+kept[0].name = '经济'; kept[0].indicators[0].rubric.high = '';
 
 /* ---- 每轴一级维度硬上限 4 个：满 4 时按钮置灰、handler 也挡 ---- */
 const addBtns = buttons(plate, '+ 一级维度');

@@ -44,7 +44,7 @@ async function polish(event) {
         >{{ business ? '重新生成业务概况' : 'AI 改写为章节语言' }}</button>
       </div>
       <W5Editable
-        class="chapter-text"
+        class="chapter-text ctl-inset"
         path="ch1_business"
         aria-label="企业与业务概况"
         placeholder="点击此处输入企业及业务概况：业务基本面、为什么做、我们是谁 / 不是谁。"

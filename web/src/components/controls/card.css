@@ -1,0 +1,50 @@
+/* controls/card.css — 卡片壳 + 卡头（sbu-card，2026-12-01 自 soft.css 迁入）。
+   卡壳/卡头是跨坊复用面（W1 1.x、W2 2.3、W5 工具条与 1.8），只收这六条：
+   .sbu-cards 容器 + .sbu-card 纸卡 + .sbu-card-head（num / h3 / meta）。
+   卡内内容（.sbu-sub-lead、.hallmark-*、.sbu-verdict、textarea 等）仍归各坊样式，
+   89 处调用标记不变——这是 CSS 类控件，与 bar.css / table.css 同一调用方式。 */
+
+.sbu-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sbu-card {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  padding: 18px 20px;
+}
+
+.sbu-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sbu-card-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--color-accent);
+}
+
+.sbu-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.sbu-card-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}

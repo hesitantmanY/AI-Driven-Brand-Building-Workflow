@@ -9,8 +9,15 @@ import { reactive, ref } from 'vue'
 const emptySbu = () => ({
   name: '', category: '', stage: '', scope: '', countries: [], summary: '',
   threeQuestions: { customer: false, channel: false, brand: false },
-  boundary: '', businessType: 'physical',
+  boundary: '', businessType: 'product',
 })
+
+const BUSINESS_TYPES = ['product', 'service', 'platform', 'content']
+const LEGACY_BUSINESS_TYPES = { physical: 'product', hybrid: 'service' }
+function normalizeBusinessType(value) {
+  const next = LEGACY_BUSINESS_TYPES[value] || value
+  return BUSINESS_TYPES.includes(next) ? next : 'product'
+}
 
 const emptyBasicRow = () => ({ actual: '', target: '', source: '' })
 const emptyBasics = () => ({
@@ -205,7 +212,7 @@ export const useWork1Store = defineStore('work1', () => {
     }
     if (!data.sbu.threeQuestions) data.sbu.threeQuestions = { customer: false, channel: false, brand: false }
     if (!Array.isArray(data.sbu.countries)) data.sbu.countries = []
-    if (!data.sbu.businessType) data.sbu.businessType = 'physical'
+    data.sbu.businessType = normalizeBusinessType(data.sbu.businessType)
 
     if (!isObject(data.environment)) {
       data.environment = emptyEnvironment()
@@ -309,7 +316,7 @@ export const useWork1Store = defineStore('work1', () => {
   }
 
   function setBusinessType(value) {
-    data.sbu.businessType = value
+    data.sbu.businessType = normalizeBusinessType(value)
     save()
   }
 

@@ -1,4 +1,4 @@
-/* W1-W5 supplied check-mark template (2026-12-01).
+/* controls/checkbox.css — W1–W5 勾选框模板（2026-12-01；2026-12-02 自 styles/template-checkbox.css 搬入）
    Native checkbox inputs remain the only state source. Inputs that already
    have a dedicated visual sibling reuse that sibling instead of adding DOM. */
 
@@ -18,7 +18,7 @@
   box-sizing: border-box;
   vertical-align: middle;
   cursor: pointer;
-  border: 3px solid #beddd0;
+  border: 3px solid var(--color-check-edge);
   border-radius: 10px;
   background: var(--color-paper);
   accent-color: auto;
@@ -34,11 +34,11 @@
   inset: 3px;
   z-index: 0;
   border-radius: 6px;
-  background: #2dc38c;
-  border-bottom: 1.5px solid #2dc38c;
+  background: var(--color-check-fill);
+  border-bottom: 1.5px solid var(--color-check-fill);
   box-shadow:
-    0 0 1px #cef1e4,
-    inset 0 -2.5px 3px #62eab8,
+    0 0 1px var(--color-check-glow),
+    inset 0 -2.5px 3px var(--color-check-fill-hi),
     inset 0 3px 3px rgba(0, 0, 0, 0.34);
   transform: translateY(-150%);
   opacity: 0;
@@ -83,7 +83,7 @@
 
 :is(#steps1, #steps2, #steps3, #steps4, #steps5)
   input[type="checkbox"]:not(.toggle-input):not(.w3-docs-check):hover {
-  border-color: #8bcdb4;
+  border-color: var(--color-check-edge-hover);
 }
 
 :is(#steps1, #steps2, #steps3, #steps4, #steps5)
@@ -133,7 +133,7 @@
   margin-top: 0;
   overflow: hidden;
   box-sizing: border-box;
-  border: 3px solid #beddd0;
+  border: 3px solid var(--color-check-edge);
   border-radius: 10px;
   background: var(--color-paper);
   transition:
@@ -148,11 +148,11 @@
   inset: 3px;
   z-index: 0;
   border-radius: 6px;
-  background: #2dc38c;
-  border-bottom: 1.5px solid #2dc38c;
+  background: var(--color-check-fill);
+  border-bottom: 1.5px solid var(--color-check-fill);
   box-shadow:
-    0 0 1px #cef1e4,
-    inset 0 -2.5px 3px #62eab8,
+    0 0 1px var(--color-check-glow),
+    inset 0 -2.5px 3px var(--color-check-fill-hi),
     inset 0 3px 3px rgba(0, 0, 0, 0.34);
   transform: translateY(-150%);
   opacity: 0;

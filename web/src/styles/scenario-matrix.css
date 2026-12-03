@@ -86,9 +86,10 @@
 /* ---------- soft inputs ---------- */
 #steps1 .scenario-card input[type="text"],
 #steps1 .scenario-card textarea {
-  border: 2px solid transparent !important;
-  border-radius: var(--radius-control) !important;
-  background: var(--color-paper-2) !important;
+  /* 旧方案（描边/圆角/底色已并入 controls.css 的升级块，仍带 !important）：
+     border: 2px solid transparent !important;
+     border-radius: var(--radius-control) !important;
+     background: var(--color-paper-2) !important; */
   padding: 8px 10px !important;
   color: var(--color-ink);
   font-family: var(--font-body);
@@ -106,6 +107,8 @@
   resize: vertical;
 }
 
+/* 旧方案（hover/focus 光圈已并入 controls.css 的升级块）：
+
 #steps1 .scenario-card input[type="text"]:hover,
 #steps1 .scenario-card input[type="text"]:focus,
 #steps1 .scenario-card textarea:hover,
@@ -115,6 +118,7 @@
   background: var(--color-paper) !important;
   outline: none;
 }
+*/
 
 /* The scenario-name input is created with inline border/background styles. */
 #steps1 .scenario-card .scenario-head > input[type="text"] {

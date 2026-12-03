@@ -80,7 +80,7 @@ async function draftReaction(event) {
 
       <div class="sub-head"><h3>4.1 渠道路径</h3></div>
       <W5Editable
-        class="chapter-text"
+        class="chapter-text ctl-inset"
         path="ch4_mix.route"
         aria-label="渠道路径"
         placeholder="点击此处输入模式 / 路径 / 节奏…"
@@ -153,7 +153,7 @@ async function draftReaction(event) {
         <W5Editable
           v-for="[key, label] in pRows"
           :key="key"
-          class="chapter-text"
+          class="chapter-text ctl-inset"
           :path="`ch4_mix.${key}`"
           :aria-label="`${label}详述`"
           :placeholder="`${label}详述`"
@@ -177,7 +177,7 @@ async function draftReaction(event) {
           <div class="four-label">{{ letter }} · {{ en }}</div>
           <div class="four-name">{{ zh }}</div>
           <W5Editable
-            class="four-text"
+            class="four-text ctl-inset"
             :path="`ch4_mix.${key}`"
             :aria-label="zh"
             placeholder="点击此处输入…"
@@ -212,7 +212,7 @@ async function draftReaction(event) {
         >{{ mix.reactionMechanism ? '重新生成反应机制' : 'AI 起草反应机制' }}</button>
       </div>
       <W5Editable
-        class="chapter-text"
+        class="chapter-text ctl-inset"
         path="ch4_mix.reactionMechanism"
         aria-label="反应机制"
         placeholder="点击此处输入或点上方 AI 起草：针对认知断点给出监测与反应机制…"

@@ -1,0 +1,101 @@
+/* controls/button.css — 工作坊按钮皮肤（2026-12-02 自 styles/controls.css 拆出）
+
+.w2-btn / .w4-btn / .metrics-btn / .survey-btn / .analysis-btn 五套基底逐条相同；
+.w5-btn 只在核心 button.primary / button.ghost 上叠修饰，不进基底（否则会给墨底
+按钮加 1px 描边）。line-height 与 text-transform 只有 w2/w4 原样式里写过，
+metrics/survey/analysis 吃核心的 normal + uppercase（标签纯中文，无差别），
+所以留在那两个文件里。危险按钮的 hover 必须带 button. 前缀，才压得过
+interaction.css 的 button:not(:disabled):hover (0,2,1)。
+*/
+
+/* ══════════════════════════════════════════════════════════════
+   2. 工作坊按钮皮肤
+   .w2-btn / .w4-btn / .metrics-btn / .survey-btn / .analysis-btn 五套基底逐条相同；
+   .w5-btn 只在核心 button.primary / button.ghost 上叠修饰，不进基底
+   （否则会给墨底按钮加上 1px 描边）。
+   line-height 与 text-transform 只有 w2/w4 原样式里写过，
+   metrics/survey/analysis 一直吃核心的 normal + uppercase（标签是纯中文所以无差别），
+   因此留在那两个文件里，不写进基底。
+   ══════════════════════════════════════════════════════════════ */
+
+.w2-btn,
+.w4-btn,
+.metrics-btn,
+.survey-btn,
+.analysis-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+:is(.w2-btn, .w4-btn, .metrics-btn, .survey-btn, .analysis-btn, .w5-btn):hover {
+  border-color: var(--color-ink);
+  background-color: var(--color-paper-2);
+}
+
+:is(.w2-btn, .w4-btn, .metrics-btn, .survey-btn, .analysis-btn, .w5-btn):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* 主按钮：墨底反白，hover 深一档 */
+.w2-btn--primary,
+.survey-btn--primary,
+.w5-btn--primary,
+.w5-ai-btn {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.w2-btn--primary:hover,
+.survey-btn--primary:hover,
+.w5-btn--primary:hover,
+.w5-ai-btn:hover {
+  border-color: var(--color-ink);
+  background-color: #000;
+  color: var(--color-paper);
+}
+
+/* 危险按钮：paper 底 + 保留警示色，描边与文字都不得转灰 */
+.w2-btn--danger,
+.w4-btn--danger,
+.survey-btn--danger {
+  border-color: var(--color-warn);
+  background-color: var(--color-paper);
+  color: var(--color-warn);
+}
+
+/* button. 前缀是必须的：interaction.css 的 button:not(:disabled):hover
+   是 (0,2,1)，光用类名会输掉，描边会变回墨色。 */
+button.w2-btn--danger:hover,
+button.w4-btn--danger:hover,
+button.survey-btn--danger:hover {
+  border-color: var(--color-warn);
+  background-color: var(--color-paper-2);
+  color: var(--color-warn);
+}
+
+.w2-btn--small,
+.w4-btn--small {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 10px;
+}
+
+/* 1.4 / 1.6 的紧凑档比 w2/w4 宽一点（6px 12px） */
+.metrics-btn--small,
+.analysis-btn--small {
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 10px;
+}
