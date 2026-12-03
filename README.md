@@ -51,7 +51,7 @@
 
 <p align="center">
   <a href="docs/pics/qual-roadmap.png"><img src="docs/pics/qual-roadmap.png" width="100%" alt="定性研究人机混合路线：研究设计、合成与真人受访者、LLM 辅助分析、洞察合并和指导原则"></a>
-  <br><sub>图 1 · 定性研究的人机混合实施路线</sub>
+  <br><sub>定性研究的人机混合实施路线</sub>
 </p>
 
 #### 定量研究路线
@@ -60,7 +60,7 @@
 
 <p align="center">
   <a href="docs/pics/quant-roadmap.png"><img src="docs/pics/quant-roadmap.png" width="100%" alt="定量研究人机混合路线：LLM 起草问卷、专家签核、few-shot 与 RAG 生成受访者、合成数据预测试、真人调查和内部数据仓库"></a>
-  <br><sub>图 2 · 定量研究的人机混合实施路线</sub>
+  <br><sub>定量研究的人机混合实施路线</sub>
 </p>
 
 ### 检测方案
