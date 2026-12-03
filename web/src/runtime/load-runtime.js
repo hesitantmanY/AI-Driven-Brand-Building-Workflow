@@ -1,5 +1,5 @@
 const RUNTIME_SCRIPTS = [
-  '/core-runtime.js?v=1',
+  '/core-runtime.js?v=2',
   '/lib/ai_context.js?v=50004',
   '/lib/json_extract.js?v=3',
   '/lib/schema_check.js?v=1',
@@ -10,7 +10,7 @@ const RUNTIME_SCRIPTS = [
   '/lib/archive.js?v=2',
   '/lib/backend.js?v=1',
   '/lib/matrix_chart.js?v=3',
-  '/lib/store.js?v=2',
+  '/lib/store.js?v=3',
   '/lib/schema_migrate.js?v=2',
   '/lib/markdown_exchange.js?v=1',
   '/lib/ui.js?v=3',

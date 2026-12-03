@@ -195,7 +195,36 @@ function scheduleSaveRetry(){
   if(typeof setTimeout!=='function') return;
   saveRetryTimer=setTimeout(()=>{ saveRetryTimer=null; try{ Promise.resolve(saveNow()).catch(()=>{}); }catch(_){} }, saveRetryDelay);
 }
-function onSaveOk(){ saveRetryDelay=0; if(saveRetryTimer){ try{ clearTimeout(saveRetryTimer); }catch(_){} saveRetryTimer=null; } }
+let backendDownNoticed = false;
+/* 本地服务在页面加载之后才挂掉时，init 的 #backendBlocker 不会出现，摘要区只剩一条
+   红字「未连接」，用户只看到「保存失败」。请求发不出去即视为服务未启动：常驻 notice
+   说明原因、给出启动命令，并提供重连（重连成功后立即补写）。 */
+function noteBackendDown(){
+  backendOnline = false;
+  if(typeof App!=='undefined' && App && typeof App.updateSummary==='function'){
+    try{ App.updateSummary(); }catch(_){}
+  }
+  if(typeof Interaction==='undefined' || !Interaction || !Interaction.notice) return;
+  if(backendDownNoticed) return;
+  backendDownNoticed = true;
+  Interaction.notice({
+    key:'backend-down', tone:'error',
+    message:'本地服务未启动，无法保存与调用 AI。请在项目目录运行 cd server && python app.py，启动后点「重连」。',
+    actionLabel:'重连',
+    onAction:async()=>{
+      const ok = (typeof Backend!=='undefined' && Backend && typeof Backend.health==='function')
+        ? await Backend.health() : false;
+      if(!ok) return;
+      clearBackendDownNotice();
+      try{ await saveNow(); }catch(_){}
+    }
+  });
+}
+function clearBackendDownNotice(){
+  backendDownNoticed = false;
+  if(typeof Interaction!=='undefined' && Interaction && Interaction.clearNotice) Interaction.clearNotice('backend-down');
+}
+function onSaveOk(){ saveRetryDelay=0; if(saveRetryTimer){ try{ clearTimeout(saveRetryTimer); }catch(_){} saveRetryTimer=null; } if(typeof clearBackendDownNotice==='function')clearBackendDownNotice(); }
 async function saveNow(){
   // BIZ02：案例浏览（isDemo）为只读，任何路径都不写盘（退出案例会先清标志再保存）。
   if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) return true;
@@ -270,16 +299,23 @@ const API = {
   async call(messages, opts={}){
     if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) throw new Error('案例浏览中，不可调用 AI'); // BIZ02
     if(this._blockMessagesNoContext(messages, opts.contextContainer)) throw this._noContextError();
-    const res = await fetch(apiUrl('/api/llm'), {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        messages,
-        opts: {temperature: opts.temperature, response_format: opts.response_format},
-        profile: opts.profile || null  // reserved: multi-model profiles (e.g. Delphi)
-      }),
-      signal: opts.signal || null
-    });
+    // 连接失败（服务未启动）与 provider 报错分开：前者只有一条 notice 有意义。
+    let res;
+    try{
+      res = await fetch(apiUrl('/api/llm'), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          messages,
+          opts: {temperature: opts.temperature, response_format: opts.response_format},
+          profile: opts.profile || null  // reserved: multi-model profiles (e.g. Delphi)
+        }),
+        signal: opts.signal || null
+      });
+    }catch(e){
+      if(typeof noteBackendDown==='function') noteBackendDown();
+      throw e;
+    }
     if(!res.ok){
       let msg='HTTP '+res.status;
       try{ const j=await res.json(); msg=j.error?.message||msg; }catch{}

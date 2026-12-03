@@ -45,7 +45,14 @@ const Store = {
       showToast('保存失败: HTTP '+res.status);
       setSaveStatus('未保存 · 保存失败');
       return false;
-    }catch(e){ showToast('保存失败: '+e.message);setSaveStatus('未保存 · 保存失败');return false; }
+    }catch(e){
+      // 请求根本发不出去 = 本地服务未启动/已挂：noteBackendDown 给原因、启动命令和重连，
+      // 不再叠一条只有 "Failed to fetch" 的 toast。
+      if(typeof noteBackendDown==='function') noteBackendDown();
+      else showToast('保存失败: '+e.message);
+      setSaveStatus('未保存 · 保存失败');
+      return false;
+    }
   },
 
   async load(){
