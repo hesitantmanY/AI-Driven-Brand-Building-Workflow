@@ -45,6 +45,24 @@
 - Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
 - Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG。
 
+#### 定性研究路线
+
+定性研究从研究问题出发，由 LLM 辅助选择深访或焦点小组等方法，并参与研究设计、问题打磨和受访者识别。数据收集阶段分别形成合成受访者与真人受访者两条路径；两类深访随后借助 LLM 提取关键句、归纳主题并去除重复内容，再合并为关键洞察、评估人机混合方案的价值，最终沉淀为学习库和后续研究的指导原则。图中的灰色节点表示 LLM 参与或合成数据环节。
+
+<p align="center">
+  <a href="docs/pics/qual-roadmap.png"><img src="docs/pics/qual-roadmap.png" width="100%" alt="定性研究人机混合路线：研究设计、合成与真人受访者、LLM 辅助分析、洞察合并和指导原则"></a>
+  <br><sub>图 1 · 定性研究的人机混合实施路线</sub>
+</p>
+
+#### 定量研究路线
+
+定量研究先由 LLM 起草问卷，再由人类专家迭代、修订、把关并签核。LLM 结合 few-shot 与 RAG 生成合成受访者；团队先分析合成数据，根据发现修改问卷，再将修订版问卷用于真人受访者。合成调查的问卷与发现最终进入内部合成数据仓库，并用于形成后续研究的指导原则。
+
+<p align="center">
+  <a href="docs/pics/quant-roadmap.png"><img src="docs/pics/quant-roadmap.png" width="100%" alt="定量研究人机混合路线：LLM 起草问卷、专家签核、few-shot 与 RAG 生成受访者、合成数据预测试、真人调查和内部数据仓库"></a>
+  <br><sub>图 2 · 定量研究的人机混合实施路线</sub>
+</p>
+
 ### 检测方案
 
 - Study 1：使用 NLP 指标、BERT 句向量语义距离、250 名评估者盲评和资深专家摘要盲选。
