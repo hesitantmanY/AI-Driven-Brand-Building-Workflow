@@ -23,6 +23,11 @@ docs/fonts/叁慕斜宋体/
 # Tooling
 .worktrees/
 
+# Local QA records and test suites — never publish to GitHub
+/issues/
+/tests/
+/web/tests/
+
 # Vue frontend — source lives in web/, build output is generated
 web/node_modules/
 docs/app/
