@@ -40,7 +40,7 @@
 
 ### 实现方法
 
-论文用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
+[AI-Human Hybrids for Marketing Research](https://doi.org/10.1177/00222429241276529)用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
 
 - Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
 - Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG。
@@ -73,9 +73,6 @@
 
 - 人机混合优于纯人类或纯 LLM 单边方案；Study 1 中“LLM 选样本 + LLM 受访并自动追问”的综合方案在前两层指标上表现最好。
 - LLM 能发现人类遗漏的新主题，但零样本回答的异质性和内部一致性不足；few-shot 与 RAG 能改善相关结构，均值偏差仍难消除。
-
-完整论文见 [AI-Human Hybrids for Marketing Research](https://doi.org/10.1177/00222429241276529)。
-
 
 ## 项目映射
 
