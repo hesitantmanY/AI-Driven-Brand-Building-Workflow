@@ -196,6 +196,10 @@ export const useWork1Store = defineStore('work1', () => {
   const personaTagProxies = new Map()
   const valuesTagProxies = new Map()
   let riskProxy = null
+  // The live runtime state.work1 object; top-level replacements (personas,
+  // scenarios arrays) must be written here as well, not only on the reactive
+  // facade, or autosave/runtime services keep seeing the old values.
+  let liveSlice = null
   // Runtime Work1.runSurvey mutates the raw survey object (status/progress) and
   // calls refreshDynamic; the bridge bumps this so the Vue run module re-reads
   // those raw writes without replacing the shared survey object.
@@ -203,6 +207,7 @@ export const useWork1Store = defineStore('work1', () => {
 
   function hydrate(slice) {
     const next = slice || {}
+    liveSlice = slice || null
     Object.keys(data).forEach(key => { if (!(key in next)) delete data[key] })
     Object.assign(data, next)
 
@@ -1019,6 +1024,10 @@ export const useWork1Store = defineStore('work1', () => {
         anchor: scenario.anchor || '',
         decisiveGap: scenario.decisiveGap || '',
       }))
+    }
+    if (liveSlice) {
+      liveSlice.personas = data.personas
+      liveSlice.scenarios = data.scenarios
     }
     save()
     return true

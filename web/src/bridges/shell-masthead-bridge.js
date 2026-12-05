@@ -12,6 +12,9 @@ export function installShellMastheadBridge() {
   host.dataset.vueOwned = 'true'
   const app = createApp(ShellMastheadActions)
   app.mount(host)
+  // ExportMenu binds its click handlers on DOMContentLoaded, before this Vue
+  // masthead existed (#exportBtn missing), so re-init now that it is mounted.
+  window.ExportMenu?.init?.()
 
   activeTeardown = () => {
     try { app.unmount() } catch (_) { /* host already detached */ }
