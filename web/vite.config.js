@@ -21,8 +21,6 @@ const runtimePaths = [
   '/workshop5.js',
   '/core-runtime.js',
   '/tokens.css',
-  '/interaction.css',
-  '/workshop5-editorial.css',
   '/pdf-client.css',
 ]
 
