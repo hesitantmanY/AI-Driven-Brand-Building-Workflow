@@ -29,10 +29,10 @@
 | IV | 营销组合（5 步） | 市场范围与进入模式、产品/价格/渠道/促销表单、渠道树和媒介预算 |
 | V | 策划书（1 步） | 5 章长文档、SWOT/4C、4P |
 
-在五个工作坊中，Work1 的指标、画像与洞察直供 Work3 的价值主张；Work2 的三档市场建议、Work1 的环境与建议跳过中间环节直供 Work5；Work3 的卖点、定位与人格进入 Work4 的营销组合，4P 与预算再汇入 Work5。此外 Work3 还直接取用 Work2 的主战场（TIER1）与观察期市场作为上游上下文，这一条不在下图中单独标出。整体的流程如下图所示。
+在五个工作坊中，Work1 的指标、画像与洞察直供 Work3 的价值主张，Work3 又以 Work2 的主战场（TIER1）与观察期市场为上游上下文；Work3 的卖点、定位与人格进入 Work4 的营销组合，4P 与预算再汇入 Work5。另有三条跳过中间环节直供 Work5：Work2 的三档市场建议、Work1 的环境与建议、Work3 的 MVO 与证据。整体的流程如下图所示。
 
 <p align="center">
-  <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，三条跨坊直供（指标画像洞察→Work3，卖点定位人格→Work4，4P 与预算→Work5），另有市场决策与环境建议直供 Work5"></a>
+  <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，跨坊直供有 Work1 指标画像洞察→Work3、Work2 主战场与观察期→Work3、Work3 卖点定位人格→Work4，另有 Work2 三档市场、Work1 环境与建议、Work3 MVO 与证据、Work4 4P 与预算汇入 Work5"></a>
   <br><sub>工作坊流程</sub>
 </p>
 
