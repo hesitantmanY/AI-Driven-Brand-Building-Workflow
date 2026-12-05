@@ -24,12 +24,12 @@
 |  | 工作坊 | 主要产出 |
 | --- | --- | --- |
 | I | 业务价值体系（8 步） | SBU、环境与画像、指标体系、合成调研、数据分析、价值框架与建议 |
-| II | 目标市场（3 步） | 4×2 指标、5 位合成专家 Delphi、加权评分、矩阵和三档决策 |
+| II | 目标市场（3 步） | 4×2 指标、Delphi 赋权（默认 5 个视角，可 1–7）、加权评分、矩阵和三档决策 |
 | III | 价值主张（6 步） | 场景、混合语料建模、痛点地图、备选卖点、双维矩阵、定位、人格与 Slogan |
-| IV | 营销组合（5 步） | 出海路径、产品/价格/渠道/促销表单、渠道树和媒介预算 |
+| IV | 营销组合（5 步） | 市场范围与进入模式、产品/价格/渠道/促销表单、渠道树和媒介预算 |
 | V | 策划书（1 步） | 5 章长文档、SWOT/4C、4P |
 
-在五个工作坊中，Work1 的指标、画像与洞察直供 Work3 的价值主张；Work2 的三档市场建议、Work1 的环境与建议跳过中间环节直供 Work5；Work3 的卖点、定位与人格进入 Work4 的营销组合，4P 与预算再汇入 Work5。整体的流程如下图所示。
+在五个工作坊中，Work1 的指标、画像与洞察直供 Work3 的价值主张；Work2 的三档市场建议、Work1 的环境与建议跳过中间环节直供 Work5；Work3 的卖点、定位与人格进入 Work4 的营销组合，4P 与预算再汇入 Work5。此外 Work3 还直接取用 Work2 的主战场（TIER1）与观察期市场作为上游上下文，这一条不在下图中单独标出。整体的流程如下图所示。
 
 <p align="center">
   <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，三条跨坊直供（指标画像洞察→Work3，卖点定位人格→Work4，4P 与预算→Work5），另有市场决策与环境建议直供 Work5"></a>
@@ -78,7 +78,7 @@
 
 - Work1 把客户画像作为合成受访者，用李克特题生成调研结果并回填指标体系。
 - Work2 采用 Hybrid 2 Delphi：先补充专家视角，再生成 persona、独立赋权和收敛。
-- Work3 用 LDA/LLM 主题建模整理痛点与证据，后续工作坊收束为定位、4P 和策划书。
+- Work3 用 LDA 主题建模整理痛点与证据（本地服务在线时跑 gensim 模型，离线时降级为 LLM 模拟主题且不显示词频），后续工作坊收束为定位、4P 和策划书。
 
 ## 快速启动
 
@@ -93,7 +93,11 @@ cd ../server
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+# PDF 导出需要 Chromium（只用界面可跳过）
+playwright install chromium
+
 python app.py
 ```
 
-最后打开： <http://127.0.0.1:8765/>。完成API 配置后即可使用 AI 生成按钮，也可以选择人工模式
+最后打开：<http://127.0.0.1:8765/>。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式。Markdown 与 PDF 导出都在顶栏「导出 ▼」菜单里。
