@@ -236,8 +236,8 @@ onMounted(() => {
       <W3MatrixChart
         :points="points"
         :cuts="cuts"
-        :x-cut="matrix.xCut"
-        :y-cut="matrix.yCut"
+        :x-cut="cuts.xCut"
+        :y-cut="cuts.yCut"
         :show-sector="matrix.showSector !== false"
         :sector-width="matrix.sectorWidth"
         @select="onChartSelect"

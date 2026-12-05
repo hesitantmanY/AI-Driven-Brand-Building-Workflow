@@ -24,7 +24,9 @@ onMounted(() => {
   const context = resolveContext()
   if (!api || typeof api.aiCtxBox !== 'function') return
   const points = window.Work2?.computeMatrix?.() || []
-  const hasStar = points.some(point => window.Work2?.quadrant?.(point.x, point.y) === '明星')
+  const fmtCoord = value => value == null ? '—' : value.toFixed(2)
+  const hasStar = points.some(point =>
+    point.x != null && point.y != null && window.Work2?.quadrant?.(point.x, point.y) === '明星')
   const { box } = api.aiCtxBox({
     workId: 'work2',
     needs: ['sbu', 'recommendations', 'matrix', 'markets', 'indicators'],
@@ -41,8 +43,8 @@ onMounted(() => {
         ' / 中期 ' + (recommendations.mid || '') +
         ' / 长期 ' + (recommendations.long || '') +
         '\n矩阵结果:\n' + points.map(point =>
-          '- [id=' + point.id + '] ' + point.name + ': 吸引力 ' + point.y.toFixed(2) +
-          ', 竞争力 ' + point.x.toFixed(2) +
+          '- [id=' + point.id + '] ' + point.name + ': 吸引力 ' + fmtCoord(point.y) +
+          ', 竞争力 ' + fmtCoord(point.x) +
           ', 象限 ' + window.Work2?.quadrant?.(point.x, point.y)).join('\n') +
         '\n象限语义: 明星=双高·重点投入 / 潜力=吸引力高竞争力低·补能力 / 产能=竞争力高吸引力低·选择性收割 / 双低=放弃' +
         (hasStar ? '' : '\n当前无明星市场：tier1 选非明星市场时，rationale 必须写明取舍。') +

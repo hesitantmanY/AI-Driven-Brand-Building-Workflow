@@ -1219,13 +1219,18 @@ Work3.isInSector = function(x,y){
   return Math.abs(y-x) <= w;
 };
 
-// 有效切分线：留空（null）→ 当前候选的中位数；手动值优先。供选择、排名表、引导共用。
+// 有效切分线：留空（null）→ 当前候选的区间中点 (min+max)/2；手动值优先。
+// 与 W2 同一口径（ADR 0010）：中位数在 3 点场景必然穿过中间点，>= 平局会静默加冕明星。
 Work3.effectiveCuts = function(){
   const pts = Work3.computeMatrix().filter(p=>(p.name||'').trim());
   const m = state.work3.matrix || {};
+  const mid = vs => {
+    const vals = vs.filter(v => v!=null && Number.isFinite(v));
+    return vals.length>=2 ? (Math.min(...vals)+Math.max(...vals))/2 : null;
+  };
   return {
-    xCut: m.xCut == null ? median(pts.map(p=>p.x)) : Number(m.xCut),
-    yCut: m.yCut == null ? median(pts.map(p=>p.y)) : Number(m.yCut)
+    xCut: m.xCut == null ? mid(pts.map(p=>p.x)) : Number(m.xCut),
+    yCut: m.yCut == null ? mid(pts.map(p=>p.y)) : Number(m.yCut)
   };
 };
 
@@ -1365,7 +1370,7 @@ Work3.render.matrix = function(sec){
   const inSector=pts.filter(p=>Work3.isInSector(p.x,p.y)).map(p=>p.id);
   const manual=new Set(state.work3.matrix.manualSelected||[]);
   // 2026-09-01 wayfinder map：最优 = 第一象限（切分线）∩ 扇面（均衡带）；
-  // 关闭扇面 = 纯第一象限。切分线永远是同一对（null→中位数）。
+  // 关闭扇面 = 纯第一象限。切分线永远是同一对（null→区间中点）。
   pts.forEach(p=>{
     if(!manual.has(p.id)){
       p.selected = state.work3.matrix.showSector
@@ -1389,7 +1394,7 @@ Work3.render.matrix = function(sec){
     container:scatterPlate,
     points:pts.map(p=>({id:p.id,label:p.name+(Work3.scenarioName(p.scenarioId)?' · '+Work3.scenarioName(p.scenarioId):''),x:p.x,y:p.y})),
     xLabel:'企业可实施性', yLabel:'客户合意性',
-    xCut:state.work3.matrix.xCut, yCut:state.work3.matrix.yCut,
+    xCut:cuts.xCut, yCut:cuts.yCut,
     showSector:state.work3.matrix.showSector,
     sectorWidth:state.work3.matrix.sectorWidth,
     selectedId:null,

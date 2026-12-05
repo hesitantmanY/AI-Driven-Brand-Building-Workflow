@@ -1303,7 +1303,8 @@ Work2.computeMatrix = function(){
       if(ind.axis==='attractiveness'){ a += v*wt; swA += wt; }
       else { c += v*wt; swC += wt; }
     });
-    return {...mk, x: swC ? c/swC : 0, y: swA ? a/swA : 0};
+    // 无有效评分 ≠ 0 分：坐标保留 null，下游统一用「—」表达数据不足。
+    return {...mk, x: swC ? c/swC : null, y: swA ? a/swA : null};
   });
 };
 
@@ -1317,9 +1318,13 @@ Work2.render.decision = function(sec){
   const pts = Work2.computeMatrix();
   if(!pts.length){ plate.appendChild(el('div',{class:'warning'},'请先完成候选市场与评分。')); return; }
   const cuts = Work2.matrixCuts();
+  const chartPts = pts.filter(p=>p.x!=null && p.y!=null);
+  const fmtCoord = v => v==null ? '—' : v.toFixed(2);
   const hasStar = pts.length>=2 && pts.some(p=>Work2.quadrant(p.x,p.y)==='明星');
   // 2026-09-01 grilling：象限是分析结论，三档是资源决策——无明星时不代填、明示取舍义务。
-  if(pts.length>=2 && !hasStar){
+  if(pts.length>=2 && !chartPts.length){
+    plate.appendChild(el('div',{class:'warning'},'尚无有效评分：矩阵中没有可定位的市场，象限与结论不可用。请回 2.2 完成评分。'));
+  } else if(pts.length>=2 && !hasStar){
     plate.appendChild(el('div',{class:'warning'},'当前无明星市场（双高象限空缺）：tier1 主战场是战略取舍而非矩阵结论，请让理由说明取舍。'));
   }
 
@@ -1330,7 +1335,7 @@ Work2.render.decision = function(sec){
     system:'你是国际市场战略顾问。基于矩阵结果，给出三档决策 + 每档象限解释 + 触发再评估条件。',
     instruction:()=>'边界: ' + (state.work1.sbu.boundary||'') +
       '\n建议: 短期 ' + (state.work1.recommendations?.short||'') + ' / 中期 ' + (state.work1.recommendations?.mid||'') + ' / 长期 ' + (state.work1.recommendations?.long||'') +
-      '\n矩阵结果:\n' + pts.map(p=>'- [id=' + p.id + '] ' + p.name + ': 吸引力 ' + p.y.toFixed(2) + ', 竞争力 ' + p.x.toFixed(2) + ', 象限 ' + Work2.quadrant(p.x,p.y)).join('\n') +
+      '\n矩阵结果:\n' + pts.map(p=>'- [id=' + p.id + '] ' + p.name + ': 吸引力 ' + fmtCoord(p.y) + ', 竞争力 ' + fmtCoord(p.x) + ', 象限 ' + Work2.quadrant(p.x,p.y)).join('\n') +
       '\n象限语义: 明星=双高·重点投入 / 潜力=吸引力高竞争力低·补能力 / 产能=竞争力高吸引力低·选择性收割 / 双低=放弃' +
       (hasStar ? '' : '\n当前无明星市场：tier1 选非明星市场时，rationale 必须写明取舍（选它要补什么能力、放弃什么）。') +
       '\n输出: explanations / tier1 / tier2 / tier3 四段 JSON（marketId 用上面给出的 id）。',
@@ -1355,19 +1360,21 @@ Work2.render.decision = function(sec){
   plate.appendChild(box);
 
   // 散点图（4 象限：明星 / 产能 / 双低 / 潜力）
-  const scatterPlate = el('section',{class:'plate'},
-    el('span',{class:'plate-label'},'F8 · PLUMB SCATTER · 吸引力 × 竞争力'));
-  renderMatrix({
-    container:scatterPlate, points:pts.map(p=>({id:p.id,label:p.name,x:p.x,y:p.y})),
-    xLabel:'业务竞争力（加权）', yLabel:'市场吸引力（加权）',
-    xCut:cuts.xCut, yCut:cuts.yCut,
-    selectedId:d.tier1.marketId,
-    qHighHigh:'明星市场（重点投入）', qHighYLowX:'潜力市场（补能力）',
-    qlowYHighX:'产能市场（选择性收割）', qLowLow:'放弃市场',
-    onSelect:id=>{ Work2.setTier1(id); }
-  });
-  // 2026-09-01 修复：scatterPlate 此前从未挂载，矩阵图画进孤儿节点（用户看不到）。
-  plate.appendChild(scatterPlate);
+  if(chartPts.length){
+    const scatterPlate = el('section',{class:'plate'},
+      el('span',{class:'plate-label'},'F8 · PLUMB SCATTER · 吸引力 × 竞争力'));
+    renderMatrix({
+      container:scatterPlate, points:chartPts.map(p=>({id:p.id,label:p.name,x:p.x,y:p.y})),
+      xLabel:'业务竞争力（加权）', yLabel:'市场吸引力（加权）',
+      xCut:cuts.xCut, yCut:cuts.yCut,
+      selectedId:d.tier1.marketId,
+      qHighHigh:'明星市场（重点投入）', qHighYLowX:'潜力市场（补能力）',
+      qlowYHighX:'产能市场（选择性收割）', qLowLow:'放弃市场',
+      onSelect:id=>{ Work2.setTier1(id); }
+    });
+    // 2026-09-01 修复：scatterPlate 此前从未挂载，矩阵图画进孤儿节点（用户看不到）。
+    plate.appendChild(scatterPlate);
+  }
   plate.appendChild(el('div',{class:'grid3',style:{marginTop:'14px'}},
     UI.field('X 轴切分线 · 留空=自动（区间中点）', el('input',{type:'number',min:0,max:10,step:0.1,value:state.work2.matrix.xCut??'',onchange:e=>{state.work2.matrix.xCut=e.target.value===''?null:parseFloat(e.target.value);state.work2.decision.cutsChanged=true;autosave();Work2.rerender('decision')}})),
     UI.field('Y 轴切分线 · 留空=自动（区间中点）', el('input',{type:'number',min:0,max:10,step:0.1,value:state.work2.matrix.yCut??'',onchange:e=>{state.work2.matrix.yCut=e.target.value===''?null:parseFloat(e.target.value);state.work2.decision.cutsChanged=true;autosave();Work2.rerender('decision')}})),
@@ -1389,8 +1396,8 @@ Work2.render.decision = function(sec){
     tb.appendChild(el('tr',{},
       el('td',{},String(i+1)),
       el('td',{style:{'font-style':'normal'}}, p.name + (p.id===d.tier1.marketId?' *':'')),
-      el('td',{class:'mono'},p.y.toFixed(2)),
-      el('td',{class:'mono'},p.x.toFixed(2)),
+      el('td',{class:'mono'},fmtCoord(p.y)),
+      el('td',{class:'mono'},fmtCoord(p.x)),
       el('td',{},el('span',{class:'tag '+(q==='明星'?'maroon':'')},q)),
       el('td',{class:'hint',style:'max-width:240px;white-space:normal;text-transform:none;letter-spacing:0'}, d.explanations?.[p.name]||'')
     ));
@@ -1458,7 +1465,10 @@ Work2.render.decision = function(sec){
    （2026-09-01 荷兰案例：表格判「明星」、图上看不出）。表格/图/AI/导出一律走这里。 */
 Work2.matrixCuts = function(){
   const pts = Work2.computeMatrix();
-  const mid = vs => vs.length>=2 ? (Math.min(...vs)+Math.max(...vs))/2 : null;
+  const mid = vs => {
+    const vals = vs.filter(v => v!=null && Number.isFinite(v));
+    return vals.length>=2 ? (Math.min(...vals)+Math.max(...vals))/2 : null;
+  };
   return {
     xCut: state.work2.matrix.xCut ?? mid(pts.map(p=>p.x)),
     yCut: state.work2.matrix.yCut ?? mid(pts.map(p=>p.y))
@@ -1468,7 +1478,9 @@ Work2.matrixCuts = function(){
 Work2.quadrant = function(x, y){
   const pts = Work2.computeMatrix();
   if(pts.length<2) return '—';  // 单市场无切分意义
+  if(x==null || y==null) return '—';  // 未评分市场
   const {xCut, yCut} = Work2.matrixCuts();
+  if(xCut==null || yCut==null) return '—';  // 数据不足，无自动切线
   if(x>=xCut && y>=yCut) return '明星';
   if(x<xCut && y>=yCut) return '潜力';
   if(x>=xCut && y<yCut) return '产能';
@@ -1533,7 +1545,7 @@ Work2.exportMd = function(){
   }
   out += '\n### 5. 评分与矩阵\n';
   Work2.computeMatrix().forEach(p=>{
-    out += '- **' + p.name + '**（' + (p.region||'') + '）— 吸引力 ' + p.y.toFixed(2) + '，竞争力 ' + p.x.toFixed(2) + '，象限：' + Work2.quadrant(p.x,p.y) + '\n';
+    out += '- **' + p.name + '**（' + (p.region||'') + '）— 吸引力 ' + (p.y==null?'—':p.y.toFixed(2)) + '，竞争力 ' + (p.x==null?'—':p.x.toFixed(2)) + '，象限：' + Work2.quadrant(p.x,p.y) + '\n';
   });
   const nameOf = id => (d.retained.find(m=>m.id===id)||{}).name || '未知';
   out += '\n### 6. 三档决策\n';

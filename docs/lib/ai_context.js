@@ -467,7 +467,8 @@ registerFewShot('work5.4pTable', [
    try{
      const pts = Work2.computeMatrix();
      if(!pts.length) return '';
-     return tr(pts.map(p=>'- ' + p.name + '：吸引力 ' + p.y.toFixed(2) + '，竞争力 ' + p.x.toFixed(2)).join('\n'), 200);
+     const fmt = v => v==null ? '—' : v.toFixed(2);
+     return tr(pts.map(p=>'- ' + p.name + '：吸引力 ' + fmt(p.y) + '，竞争力 ' + fmt(p.x) + (p.x==null || p.y==null ? '（未评分）' : '')).join('\n'), 200);
    }catch(e){ return ''; }
  }};
  // work3

@@ -688,26 +688,29 @@ Work5.marketMatrixBlock = function(container){
   }
   let cuts={xCut:null,yCut:null};
   try{ if(typeof Work2!=='undefined'&&Work2.matrixCuts) cuts=Work2.matrixCuts(); }catch(_){}
-  // 2026-09-02：全零点位（评分缺失/键名漂移）时给明确提示，不再无声画原点
-  if(pts.every(p=>!p.x && !p.y)){
+  const chartPts=pts.filter(p=>p.x!=null && p.y!=null);
+  // 2026-09-02：评分缺失/键名漂移时给明确提示，不再无声画原点
+  if(!chartPts.length){
     container.appendChild(el('div',{class:'warning'},
-      '3.1 显示异常：所有市场评分缺失，散点将全部落在原点。请回 Work 2 完成市场评分（每市场 × 每指标打分）。',
+      '3.1 显示异常：所有市场评分缺失，矩阵暂无有效点位。请回 Work 2 完成市场评分（每市场 × 每指标打分）。',
       Work5.upstreamLink(2,'evaluate','去目标市场评分修改')));
   }
   const d=state.work2;
   const plate=el('section',{class:'plate'});
   plate.appendChild(el('span',{class:'plate-label'},'F8 · PLUMB SCATTER · 市场吸引力 × 业务竞争力（只读）'));
-  const chartWrap=el('div');
-  renderMatrix({
-    container:chartWrap,
-    points:pts.map(p=>({id:p.id,label:p.name,x:p.x,y:p.y})),
-    xLabel:'业务竞争力（加权）', yLabel:'市场吸引力（加权）',
-    xCut:cuts.xCut, yCut:cuts.yCut,
-    selectedId:(d.decision&&d.decision.tier1&&d.decision.tier1.marketId)||null,
-    qHighHigh:'明星市场（重点投入）', qHighYLowX:'潜力市场（补能力）',
-    qlowYHighX:'产能市场（选择性收割）', qLowLow:'放弃市场'
-  });
-  plate.appendChild(chartWrap);
+  if(chartPts.length){
+    const chartWrap=el('div');
+    renderMatrix({
+      container:chartWrap,
+      points:chartPts.map(p=>({id:p.id,label:p.name,x:p.x,y:p.y})),
+      xLabel:'业务竞争力（加权）', yLabel:'市场吸引力（加权）',
+      xCut:cuts.xCut, yCut:cuts.yCut,
+      selectedId:(d.decision&&d.decision.tier1&&d.decision.tier1.marketId)||null,
+      qHighHigh:'明星市场（重点投入）', qHighYLowX:'潜力市场（补能力）',
+      qlowYHighX:'产能市场（选择性收割）', qLowLow:'放弃市场'
+    });
+    plate.appendChild(chartWrap);
+  }
   container.appendChild(plate);
   container.appendChild(Work5.syncedBadge(2));
   container.appendChild(Work5.upstreamLink(2,'decision','去目标市场修改'));
@@ -745,7 +748,7 @@ Work5.sellingPointBlock = function(container){
     container:chartWrap,
     points:pts.map(p=>({id:p.id,label:p.name+(Work3.scenarioName(p.scenarioId)?' · '+Work3.scenarioName(p.scenarioId):''),x:p.x,y:p.y})),
     xLabel:'企业可实施性', yLabel:'客户合意性',
-    xCut:w3.matrix.xCut, yCut:w3.matrix.yCut,
+    xCut:cuts.xCut, yCut:cuts.yCut,
     showSector:w3.matrix.showSector, sectorWidth:w3.matrix.sectorWidth,
     qHighHigh:'明星卖点',qHighYLowX:'愿景卖点',qlowYHighX:'产能卖点',qLowLow:'淘汰卖点',
     hover:p=>{

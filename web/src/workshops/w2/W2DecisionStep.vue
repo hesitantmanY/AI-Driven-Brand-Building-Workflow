@@ -17,8 +17,12 @@ const cuts = computed(() => {
   void store.revision
   return store.matrixCuts()
 })
-const starMarkets = computed(() => points.value.filter(point => window.Work2?.quadrant?.(point.x, point.y) === '明星'))
+const scoredPoints = computed(() => points.value.filter(point => point.x != null && point.y != null))
+const starMarkets = computed(() => scoredPoints.value.filter(point => window.Work2?.quadrant?.(point.x, point.y) === '明星'))
 const verdictText = computed(() => {
+  if (!scoredPoints.value.length) {
+    return '尚无有效评分：矩阵中没有可定位的市场，矩阵结论不可用；请先回 2.2 完成市场评分。'
+  }
   const stars = starMarkets.value
   if (!stars.length) {
     return '当前无明星市场（双高象限空缺）：tier1 主战场是战略取舍而非矩阵结论，请让理由说明取舍。'
@@ -37,6 +41,10 @@ function notifyChange() {
 
 function quadrant(point) {
   return window.Work2?.quadrant?.(point.x, point.y) || '—'
+}
+
+function fmtCoord(value) {
+  return value == null ? '—' : value.toFixed(2)
 }
 
 function selectTier1(value) {
@@ -102,11 +110,13 @@ function removeObservation(index) {
         <span class="sbu-card-meta">F8 · PLUMB SCATTER</span>
       </div>
       <W2MatrixChart
-        :points="points"
+        v-if="scoredPoints.length"
+        :points="scoredPoints"
         :cuts="cuts"
         :selected-id="data.decision.tier1.marketId || ''"
         @select="selectTier1"
       />
+      <div v-else class="w2-warning">尚无有效评分，散点图暂不显示；请回 2.2 完成市场评分。</div>
       <div class="w2-matrix-fields">
         <label class="w2-field">
           <span>X 轴切分线 · 留空=自动</span>
@@ -161,14 +171,14 @@ function removeObservation(index) {
           </thead>
           <tbody>
             <tr
-              v-for="(point, index) in points.slice().sort((a, b) => (b.x + b.y) - (a.x + a.y))"
+              v-for="(point, index) in points.slice().sort((a, b) => ((b.x ?? 0) + (b.y ?? 0)) - ((a.x ?? 0) + (a.y ?? 0)))"
               :key="point.id"
               data-w2="ranking-row"
             >
               <td>{{ index + 1 }}</td>
               <td>{{ point.name }}<strong v-if="point.id === data.decision.tier1.marketId"> *</strong></td>
-              <td class="mono">{{ point.y.toFixed(2) }}</td>
-              <td class="mono">{{ point.x.toFixed(2) }}</td>
+              <td class="mono">{{ fmtCoord(point.y) }}</td>
+              <td class="mono">{{ fmtCoord(point.x) }}</td>
               <td><span class="w2-tag">{{ quadrant(point) }}</span></td>
               <td class="w2-explanation">{{ data.decision.explanations?.[point.name] || '' }}</td>
             </tr>
