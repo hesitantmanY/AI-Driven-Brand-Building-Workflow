@@ -96,10 +96,13 @@
   transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
 }
 
+/* 旧方案（单选/多选各自的蓝色勾；2026-12-05 起 #steps4 的 checkbox 与 radio
+   都走 controls/checkbox.css 的 28px 绿色勾选模板）：
 .w4-choice input:checked + .w4-choice-check {
   border-color: #2196f3;
   background: #2196f3;
 }
+*/
 
 .w4-choice input:checked + .w4-choice-check::after {
   transform: rotate(45deg) scale(1);

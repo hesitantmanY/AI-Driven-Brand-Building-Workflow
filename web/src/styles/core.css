@@ -51,6 +51,9 @@ input:focus,textarea:focus,select:focus{border-bottom-color:var(--color-ink);bac
 textarea{resize:vertical;min-height:0;font-family:var(--font-body);font-style:normal;line-height:1.6}
 @supports (field-sizing:content){textarea{field-sizing:content}}
 input[type=number],input[type=range]{font-family:var(--font-mono)}
+/* slider 皮肤已收口到 components/controls/range.css（2026-12-05）；
+   accent-color 仅作皮肤规则未生效时的兜底。 */
+input[type=range]{accent-color:var(--color-switch-on)}
 input[type=file]{padding:6px 0;font-family:var(--font-mono);font-size:12px}
 /* Checkbox/radio must not inherit the full-width text-input geometry. */
 input[type=checkbox],input[type=radio]{width:18px;height:18px;padding:0;border:1px solid var(--color-rule);background:var(--color-paper);flex:0 0 auto;accent-color:var(--color-accent)}
@@ -1414,7 +1417,9 @@ button.persona-add-btn:focus-visible{outline:2px solid var(--color-focus);outlin
   text-align:left;
   transition:background 140ms var(--ease-out),color 140ms var(--ease-out);
 }
+/* 旧方案（ink hover，2026-12-05 起墨底按钮统一绿色档）：
 .ai-draft-btn:hover{background:var(--color-ink)}
+*/
 .ai-draft-title{
   font-family:var(--font-display);font-style:italic;font-weight:700;
   font-size:1.375rem;line-height:1.2;color:var(--color-ink);

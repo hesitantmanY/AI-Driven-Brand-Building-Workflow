@@ -210,8 +210,8 @@
 }
 
 #settingsModal .modal button.primary:hover {
-  border-color: var(--color-ink);
-  background: #000;
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
   color: var(--color-paper);
 }
 

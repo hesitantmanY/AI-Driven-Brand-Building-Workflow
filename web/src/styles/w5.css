@@ -63,8 +63,8 @@
 
 .w5-btn--primary:hover,
 .w5-ai-btn:hover {
-  border-color: var(--color-ink);
-  background: #000;
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
   color: var(--color-paper);
 }
 */

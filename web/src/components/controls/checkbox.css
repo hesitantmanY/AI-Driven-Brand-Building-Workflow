@@ -101,6 +101,7 @@
 
 /* W4 choice cards and data tables already carry a dedicated visual span. */
 #steps4 .w4-choice input[type="checkbox"],
+#steps4 .w4-choice input[type="radio"],
 #steps4 .w4-check input[type="checkbox"] {
   appearance: none;
   position: absolute;
@@ -118,12 +119,15 @@
 
 #steps4 .w4-choice input[type="checkbox"]::before,
 #steps4 .w4-choice input[type="checkbox"]::after,
+#steps4 .w4-choice input[type="radio"]::before,
+#steps4 .w4-choice input[type="radio"]::after,
 #steps4 .w4-check input[type="checkbox"]::before,
 #steps4 .w4-check input[type="checkbox"]::after {
   display: none;
 }
 
 #steps4 .w4-choice input[type="checkbox"] + .w4-choice-check,
+#steps4 .w4-choice input[type="radio"] + .w4-choice-check,
 #steps4 .w4-check input[type="checkbox"] + span {
   position: relative;
   display: inline-flex;
@@ -142,6 +146,7 @@
 }
 
 #steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::before,
+#steps4 .w4-choice input[type="radio"] + .w4-choice-check::before,
 #steps4 .w4-check input[type="checkbox"] + span::before {
   content: "";
   position: absolute;
@@ -159,6 +164,7 @@
 }
 
 #steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::after,
+#steps4 .w4-choice input[type="radio"] + .w4-choice-check::after,
 #steps4 .w4-check input[type="checkbox"] + span::after {
   content: "";
   position: absolute;
@@ -177,16 +183,19 @@
 }
 
 #steps4 .w4-choice input[type="checkbox"]:checked + .w4-choice-check::before,
+#steps4 .w4-choice input[type="radio"]:checked + .w4-choice-check::before,
 #steps4 .w4-check input[type="checkbox"]:checked + span::before {
   animation: templateCheckWipeDown 600ms ease-in-out forwards;
 }
 
 #steps4 .w4-choice input[type="checkbox"]:not(:checked) + .w4-choice-check::before,
+#steps4 .w4-choice input[type="radio"]:not(:checked) + .w4-choice-check::before,
 #steps4 .w4-check input[type="checkbox"]:not(:checked) + span::before {
   animation: templateCheckWipeUp 600ms ease-in-out forwards;
 }
 
 #steps4 .w4-choice input[type="checkbox"]:checked + .w4-choice-check::after,
+#steps4 .w4-choice input[type="radio"]:checked + .w4-choice-check::after,
 #steps4 .w4-check input[type="checkbox"]:checked + span::after {
   opacity: 1;
   transform: translate(-50%, -50%) rotate(45deg) scale(1);
@@ -196,6 +205,7 @@
 }
 
 #steps4 .w4-choice input[type="checkbox"]:focus-visible + .w4-choice-check,
+#steps4 .w4-choice input[type="radio"]:focus-visible + .w4-choice-check,
 #steps4 .w4-check input[type="checkbox"]:focus-visible + span {
   outline: 2px solid var(--color-input-focus);
   outline-offset: 2px;
@@ -232,6 +242,7 @@
   :is(#steps1, #steps2, #steps3, #steps4, #steps5)
     input[type="checkbox"]::before,
   #steps4 .w4-choice input[type="checkbox"] + .w4-choice-check::before,
+  #steps4 .w4-choice input[type="radio"] + .w4-choice-check::before,
   #steps4 .w4-check input[type="checkbox"] + span::before {
     animation: none !important;
   }

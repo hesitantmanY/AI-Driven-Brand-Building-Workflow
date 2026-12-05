@@ -1,6 +1,6 @@
 /* Hand-maintained runtime asset (promoted from docs/global-brand-building.html when the runtime page was retired, 2026-11-29). */
 /* 2026-10-06 interaction specification, button direction B. Loaded last. */
-button,label.ghost{transform:none!important;transition:border-color 120ms,color 120ms,background-color 120ms;box-shadow:none;border-radius:0}
+button,label.ghost{transform:none!important;transition:border-color 120ms,color 120ms,background-color 120ms,box-shadow 120ms;box-shadow:none;border-radius:0}
 button::after,label.ghost::after{content:none!important}
 button:not(:disabled):hover{border-color:var(--color-ink)}
 button:not(:disabled):active{outline:2px solid currentColor;outline-offset:-4px;transform:none!important}
@@ -13,7 +13,22 @@ button.ghost:hover,button.icon-btn:hover{background:var(--color-paper);color:var
 button.ghost.small:not(:disabled):hover,label.ghost.small:hover{background:var(--color-paper-2);border-color:var(--color-ink);color:var(--color-ink)}
 button.primary,.ai-box.ai-box-step1 button.primary,button.ai-draft-btn{background:var(--color-ink);color:var(--color-paper);border:1px solid var(--color-ink)}
 .ai-draft-btn .ai-draft-title,.ai-draft-btn .ai-draft-sub,.ai-draft-btn .ai-draft-arrow{color:var(--color-paper)}
+/* 旧方案（ink hover，2026-12-05 起墨底按钮统一绿色档）：
 .ai-draft-btn:hover,.ai-box.ai-box-step1 button.primary:hover{background:var(--color-ink);color:var(--color-paper)}
+*/
+/* 墨底按钮 hover（2026-12-05）：默认 ink 底、button.primary 与 .ai-draft-btn
+   之前只有 border-color 变化，视觉上等于没有反馈。统一改成绿色档
+   --color-switch-on（与「下一步」CTA 同色）+ 白字；纸底/ghost 有更高优先级的
+   基础皮肤，不会被染绿；运行中的 loader 按钮保持运行态。 */
+@media (hover:hover){
+  button:where(:not(:disabled)):where(:hover){
+    background:var(--color-switch-on);border-color:var(--color-switch-on);color:var(--color-paper)
+  }
+  button.primary:not(:disabled):not(.running):not(.w5-polish-running):hover,
+  button.ai-draft-btn:not(:disabled):not(.running):not(.w5-polish-running):hover{
+    background:var(--color-switch-on);border-color:var(--color-switch-on);color:var(--color-paper)
+  }
+}
 .mode-switch button.active,.mode-switch button.active:hover,
 .sbu-seg.is-on,.sbu-seg.is-on:hover,.yn-pill button.active,.yn-pill button.active:hover,
 .tab.active,.tab.active:hover,.subtab.active,.subtab.active:hover{

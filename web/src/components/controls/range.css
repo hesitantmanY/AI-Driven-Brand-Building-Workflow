@@ -1,0 +1,75 @@
+/* controls/range.css — 全站 slider 皮肤（2026-12-05）
+   浅灰余轨 + 绿色已填充段 + 绿色圆点。WebKit 没有原生「已填充段」伪元素，
+   填充比例由 bridges/range-bridge.js 写进 --range-progress（0–100%）；
+   Firefox 直接用 ::-moz-range-progress。 */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-switch-on) 0,
+    var(--color-switch-on) var(--range-progress, 0%),
+    rgba(26, 26, 26, .08) var(--range-progress, 0%),
+    rgba(26, 26, 26, .08) 100%
+  );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--color-switch-on);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-switch-on);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(26, 26, 26, .08);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-switch-on);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-switch-on);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-switch-on);
+}
+
+/* core.css 的 input:focus 会给文本控件铺 paper-2 底，range 不需要。 */
+input[type="range"]:focus {
+  background: transparent;
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+input[type="range"]:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}

@@ -10,6 +10,7 @@
 @import '../components/controls/card.css';
 @import './soft.css';
 @import '../components/controls/input.css';
+@import '../components/controls/range.css';
 @import '../components/controls/button.css';
 @import '../components/controls/window.css';
 @import '../components/controls/tab.css';

@@ -113,8 +113,8 @@
 
 .persona-draft-overlay .pd-actions button.primary:hover,
 .persona-draft-overlay .pd-drawer-foot button.primary:hover {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
 }
 
 .persona-draft-overlay .pd-actions button.ghost:hover,

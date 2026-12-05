@@ -387,8 +387,8 @@ button.survey-tier-tab:hover {
 }
 
 .survey-btn--primary:hover {
-  border-color: var(--color-ink);
-  background: #000;
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
 }
 
 .survey-btn--danger {

@@ -61,8 +61,8 @@ interaction.css 的 button:not(:disabled):hover (0,2,1)。
 .survey-btn--primary:hover,
 .w5-btn--primary:hover,
 .w5-ai-btn:hover {
-  border-color: var(--color-ink);
-  background-color: #000;
+  border-color: var(--color-switch-on);
+  background-color: var(--color-switch-on);
   color: var(--color-paper);
 }
 

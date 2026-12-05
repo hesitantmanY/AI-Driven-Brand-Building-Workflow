@@ -120,7 +120,9 @@
   margin-top: 8px;
 }
 
-/* 关联画像 chips：P1…P6 是 Work1 画像（未命名时自动编号）；选中用 ink 填充。
+/* 关联画像 chips：P1…P6 是 Work1 画像（未命名时自动编号）；
+   选中用绿色档（2026-12-05 用户反馈：ink 黑底、暖棕都不合适；
+   项目以绿/白/黑为主，选中态与「主战场」勾选徽标同一套绿）。
    选中同时带 maroon：PDF 导出按 .chip.maroon 只保留已关联画像
    （export_menu._cleanChips），不要只留 is-on。 */
 .w3-scenario-persona-label {
@@ -140,11 +142,25 @@
   background: var(--color-paper);
 }
 
+/* 旧方案（2026-12-05 前：ink 黑底）
 .w3-scenario-personas .chip.is-on,
 .w3-scenario-personas .chip.is-on:hover {
   background: var(--color-ink);
   border-color: var(--color-ink);
   color: var(--color-paper);
+}
+*/
+.w3-scenario-personas .chip.is-on {
+  background: var(--color-check-glow);
+  border-color: var(--color-switch-on);
+  color: var(--color-switch-on-ink);
+}
+
+/* 选中态 hover 用勾选模板的深一档绿底，不引入新色值。 */
+.w3-scenario-personas .chip.is-on:hover {
+  background: var(--color-check-edge);
+  border-color: var(--color-switch-on);
+  color: var(--color-switch-on-ink);
 }
 
 .w3-scenario-personas .chip:focus-visible {
@@ -676,9 +692,7 @@ table.data.w3-score-table input:focus {
 }
 */
 
-.w3-matrix-params input[type="range"] {
-  accent-color: var(--color-accent);
-}
+/* range 的 accent-color 已统一到 core.css 的 input[type=range]（2026-12-05）。 */
 
 /* 3.3 候选卖点表（完整 Vue 切片）：列宽按内容分配，中文不再被挤断。 */
 .w3-candidates {
