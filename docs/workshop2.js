@@ -557,13 +557,20 @@ Work2.mvo = {
     ],
     note:'评估体系先于打分——没有 rubric（高/中/低锚点）的指标，AI 和你自己打分都会漂移。'
   }),
-  evaluate: () => ({
-    checks: [
-      {label:'每个市场在所有指标上都有分', test:()=>Work2.allIndicators().every(i=>state.work2.retained.every(m=>state.work2.scoring[m.id]?.[i.id]?.score!=null))},
-      {label:'每格都有依据（10-30 字）', test:()=>Work2.allIndicators().every(i=>state.work2.retained.every(m=>(state.work2.scoring[m.id]?.[i.id]?.evidence||'').trim().length>=5))}
-    ],
-    note:'AI 打分后一定要人工复核——尤其你比 AI 更懂的本地市场。依据写不出来，分数大概率是编的。'
-  }),
+  evaluate: () => {
+    const inds = Work2.allIndicators();
+    const retained = state.work2.retained || [];
+    // Empty retained makes Array#every vacuously true; gate on exactly 3 markets
+    // and a non-empty indicator set before checking any cell.
+    const ready = retained.length === 3 && inds.length > 0;
+    return {
+      checks: [
+        {label:'每个市场在所有指标上都有分', test:()=>ready && retained.every(m=>inds.every(i=>state.work2.scoring[m.id]?.[i.id]?.score!=null))},
+        {label:'每格都有依据（10-30 字）', test:()=>ready && retained.every(m=>inds.every(i=>(state.work2.scoring[m.id]?.[i.id]?.evidence||'').trim().length>=5))}
+      ],
+      note:'AI 打分后一定要人工复核——尤其你比 AI 更懂的本地市场。依据写不出来，分数大概率是编的。'
+    };
+  },
   decision: () => ({
     checks: [
       {label:'已选定主战场（tier1 非空）', test:()=>state.work2.decision.tier1.marketId!=null},

@@ -19,9 +19,15 @@ function resolveRenderer() {
   return window.renderMatrix || null
 }
 
+function validCut(value) {
+  return value != null && Number.isFinite(Number(value))
+}
+
 function quadrant(point) {
   const xCut = props.cuts?.xCut
   const yCut = props.cuts?.yCut
+  // 没有有效切分线时不要用 null→0 的隐式转换给出假象限。
+  if (!validCut(xCut) || !validCut(yCut)) return '—'
   if (point.x >= xCut && point.y >= yCut) return '明星'
   if (point.x < xCut && point.y >= yCut) return '愿景'
   if (point.x >= xCut && point.y < yCut) return '产能'

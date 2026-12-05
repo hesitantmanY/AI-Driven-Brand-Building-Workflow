@@ -17,10 +17,12 @@ function renderMatrix(opts){
   container.innerHTML='';
   const W=640,H=520,L=60,R=24,T=30,B=60;
   const pw=W-L-R, ph=H-T-B;
-  const xCutVal = xCut==null ? median(points.map(p=>p.x)) : xCut;
-  const yCutVal = yCut==null ? median(points.map(p=>p.y)) : yCut;
-  // 单点（n<2）无切分意义：不画切线、不画象限底色/铭牌（2026-09-01 ADR 0010 边界）。
-  const hasCuts = points.length >= 2;
+  // null 切分线 = 没有可推导的切分（例如少于 2 个完整评分候选），不能回退成
+  // median(points)：未评分候选的 (0,0) 会把可见切线拉到 0，与入选判定打架。
+  const xCutVal = xCut==null ? null : Number(xCut);
+  const yCutVal = yCut==null ? null : Number(yCut);
+  // 单点（n<2）或无有效切分线：不画切线、不画象限底色/铭牌（2026-09-01 ADR 0010 边界）。
+  const hasCuts = points.length >= 2 && Number.isFinite(xCutVal) && Number.isFinite(yCutVal);
   const x=v=>L+v/10*pw, y=v=>T+(10-v)/10*ph;
 
   let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}">`;

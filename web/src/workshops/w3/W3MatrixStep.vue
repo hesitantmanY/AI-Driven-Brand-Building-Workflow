@@ -73,9 +73,16 @@ function personaMeans(candidate) {
   }).join(' ')
 }
 
+function validCut(value) {
+  return value != null && Number.isFinite(Number(value))
+}
+
 function quadrant(point) {
   const xCut = cuts.value.xCut
   const yCut = cuts.value.yCut
+  // null 不被 JS 关系运算强制成 0：没有有效切分线时不给象限标签，
+  // 否则未评分 (0,0) 会显示「明星」但复选框并未入选。
+  if (!validCut(xCut) || !validCut(yCut)) return '—'
   if (point.x >= xCut && point.y >= yCut) return '明星'
   if (point.x < xCut && point.y >= yCut) return '愿景'
   if (point.x >= xCut && point.y < yCut) return '产能'

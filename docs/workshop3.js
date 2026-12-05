@@ -315,7 +315,11 @@ Work3.mvo = {
   candidates: () => ({
     checks: [
       {label:'备选卖点 ≥6 个', test:()=>state.work3.candidates.filter(c=>(c.name||'').trim()).length>=6},
-      {label:'每个卖点绑定了痛点与证据', test:()=>state.work3.candidates.filter(c=>(c.name||'').trim()).every(c=>(c.pain||'').trim().length>0)},
+      {label:'每个卖点绑定了痛点与证据', test:()=>{
+        const named=state.work3.candidates.filter(c=>(c.name||'').trim());
+        // 空集合的 every 恒真：0 个卖点时不能显示「已完成」。
+        return named.length>0 && named.every(c=>(c.pain||'').trim().length>0);
+      }},
       {label:'卖点都关联了场景（可留空但提示）', test:()=>state.work3.candidates.filter(c=>(c.name||'').trim()).some(c=>c.scenarioId)}
     ],
     note:'卖点要具体到"客户能感知的利益"，而不是"品质卓越""服务一流"这类正确的废话。每个卖点绑定痛点并给支撑证据：语料摘录（[真实]/[模拟]）、量化统计（N 篇评论提及）或可验证依据；没有就写「内部策略，无评论」。'
@@ -325,10 +329,7 @@ Work3.mvo = {
       {label:'所有卖点有合意性与可实施性分', test:()=>{
         const named=state.work3.candidates.filter(c=>(c.name||'').trim());
         if(!named.length) return false;
-        const ddims=state.work3.dimensions.desirability, idims=state.work3.dimensions.implementability;
-        const hasDesirability = c => ddims.length>0 && ddims.every(d=>Work3.desirabilityDimensionValue(c,d)!=null);
-        const hasImplementability = c => idims.length>0 && idims.every(d=>Work3.scoreValue(c[d.key])!=null);
-        return named.every(c=>hasDesirability(c) && hasImplementability(c));
+        return named.every(c=>Work3.hasCompleteScores(c));
       }},
       {label:'已确定扇面内的入选卖点', test:()=>state.work3.candidates.some(c=>c.selected)}
     ],
@@ -1183,6 +1184,16 @@ Work3.desirabilityDimensionValue = function(c,d){
   const values=Object.values(c.desirabilityScores||{}).map(sc=>Work3.scoreValue(sc?.[d.key])).filter(v=>v!=null);
   return values.length?mean(values):null;
 };
+/* 完整评分口径（单一真源）：合意性每维 desirabilityDimensionValue 非 null，
+   可实施性每维 scoreValue 非 null。MVO 检查 1、矩阵切分线与自动入选判定共用，
+   避免「排名表判明星、复选框却没入选」的口径漂移。
+   注意用 != null：维度分恰为 0 仍是完整评分。 */
+Work3.hasCompleteScores = function(c){
+  const ddims=state.work3.dimensions?.desirability||[];
+  const idims=state.work3.dimensions?.implementability||[];
+  return ddims.length>0 && ddims.every(d=>Work3.desirabilityDimensionValue(c,d)!=null) &&
+    idims.length>0 && idims.every(d=>Work3.scoreValue(c[d.key])!=null);
+};
 Work3.ensureDesirabilityAggregates = function(){
   return state.work3.candidates.map(c=>{
     const view={...c};
@@ -1222,7 +1233,11 @@ Work3.isInSector = function(x,y){
 // 有效切分线：留空（null）→ 当前候选的区间中点 (min+max)/2；手动值优先。
 // 与 W2 同一口径（ADR 0010）：中位数在 3 点场景必然穿过中间点，>= 平局会静默加冕明星。
 Work3.effectiveCuts = function(){
-  const pts = Work3.computeMatrix().filter(p=>(p.name||'').trim());
+  // 只从「有名称且完整评分」的候选推导：computeMatrix 会把未评分候选回退成
+  // (0,0)，若把零点算进区间中点，用户看到的切分线会被拉到错误区间，与
+  // syncMatrixSelection 的自动入选判定打架。
+  const pts = Work3.computeMatrix()
+    .filter(p=>(p.name||'').trim() && Work3.hasCompleteScores(p));
   const m = state.work3.matrix || {};
   const mid = vs => {
     const vals = vs.filter(v => v!=null && Number.isFinite(v));
@@ -1237,6 +1252,8 @@ Work3.effectiveCuts = function(){
 // 「如何进入最优」补短板建议：先补到切分线，再补较低维度至均衡带。返回 {ok, text}。
 Work3.entrySuggestion = function(x, y){
   const cuts = Work3.effectiveCuts();
+  const validCut = v => v!=null && Number.isFinite(Number(v));
+  if(!validCut(cuts.xCut) || !validCut(cuts.yCut)) return {ok:false, text:'待评分'};
   const w = (state.work3.matrix.sectorWidth == null) ? 1.5 : Number(state.work3.matrix.sectorWidth);
   const nx0 = Math.max(x, cuts.xCut), ny0 = Math.max(y, cuts.yCut);
   let nx = nx0, ny = ny0;
@@ -1250,27 +1267,50 @@ Work3.entrySuggestion = function(x, y){
 };
 
 /* 矩阵派生选择：扇面/切分线自动选中，手动确认过的保留原值。
-   Vue 切片调用同一函数（runtime render 的旧路径仍保留自己的内联逻辑）。 */
+   Vue 切片调用同一函数（runtime render 的旧路径仍保留自己的内联逻辑）。
+   2026-12-05：computeMatrix 对完全没有评分的候选回退成 x=0,y=0；当有效切分线
+   为 null 时，`p.x >= null` 会被 JS 强制成 `0 >= 0`，把未评分卖点自动选中并写进
+   proposition.coreValueIds（mvo.matrix 检查 2 假通过）。
+   修复：自动入选只面向「评分完整」的候选（与 Work3.mvo.matrix 检查 1 同口径：
+   desirability 每维非 null 且 implementability 每维非 null）；切分线/扇面只从
+   完整评分候选推导；null 切分线不参与比较；部分评分/未评分候选保守地不自动
+   入选（在返回里用 selectionReason 标明）。手动钉住的候选始终 selected=true。 */
 Work3.syncMatrixSelection = function(){
-  const pts=Work3.computeMatrix().filter(p=>(p.name||'').trim());
-  const cuts=Work3.effectiveCuts();
-  const inSector=pts.filter(p=>Work3.isInSector(p.x,p.y)).map(p=>p.id);
-  const manual=new Set(state.work3.matrix.manualSelected||[]);
-  pts.forEach(p=>{
-    if(!manual.has(p.id)){
-      p.selected = state.work3.matrix.showSector
-        ? (inSector.includes(p.id) && p.x>=cuts.xCut && p.y>=cuts.yCut)
-        : (p.x>=cuts.xCut && p.y>=cuts.yCut);
-    } else {
-      p.selected = !!p.selected;
-    }
+  const allPts = Work3.computeMatrix();
+  const namedPts = allPts.filter(p=>(p.name||'').trim());
+  const w = state.work3;
+  const m = w.matrix || {};
+  const hasCompleteScores = Work3.hasCompleteScores;
+  const hasAnyScores = c => typeof Work3.hasCandidateScores==='function'
+    ? Work3.hasCandidateScores(c)
+    : hasCompleteScores(c);
+  const manual = new Set(m.manualSelected || []);
+  // 与界面显示共用同一份切分线（完整评分候选 + 手填优先），避免两套口径。
+  const cuts = Work3.effectiveCuts();
+  const hasCut = v => v!=null && Number.isFinite(Number(v));
+  const cutsReady = hasCut(cuts.xCut) && hasCut(cuts.yCut);
+  const inSector = new Set(m.showSector
+    ? namedPts.filter(p=>hasCompleteScores(p) && Work3.isInSector(p.x,p.y)).map(p=>p.id)
+    : []);
+  const isNamed = p => !!(p.name||'').trim();
+  const autoEligible = p =>
+    isNamed(p) && hasCompleteScores(p) && cutsReady &&
+    (!m.showSector || inSector.has(p.id)) &&
+    p.x>=cuts.xCut && p.y>=cuts.yCut;
+  allPts.forEach(p=>{
+    p.selected = manual.has(p.id) ? true : autoEligible(p);
+    p.selectionReason = manual.has(p.id)
+      ? 'manual'
+      : hasCompleteScores(p)
+        ? (p.selected ? 'auto' : 'outside')
+        : (hasAnyScores(p) ? 'partial' : 'unscored');
   });
-  state.work3.proposition.coreValueIds = pts.filter(p=>p.selected).map(p=>p.id);
-  const autoSel = new Set(state.work3.proposition.coreValueIds);
-  (state.work3.candidates||[]).forEach(c=>{
-    if(!manual.has(c.id)) c.selected = autoSel.has(c.id);
+  w.proposition.coreValueIds = allPts.filter(p=>p.selected).map(p=>p.id);
+  const autoSel = new Set(w.proposition.coreValueIds);
+  (w.candidates||[]).forEach(c=>{
+    c.selected = manual.has(c.id) ? true : autoSel.has(c.id);
   });
-  return pts;
+  return allPts;
 };
 
 Work3.render.matrix = function(sec){
@@ -1365,28 +1405,18 @@ Work3.render.matrix = function(sec){
   );
   plate.appendChild(params);
 
+  // 派生选择统一走 Work3.syncMatrixSelection（与 /app 的 Vue 切片同源）：
+  // 未评分/部分评分候选不自动入选，手动钉住保留，null 切分线不参与比较。
+  Work3.syncMatrixSelection();
   const pts=Work3.computeMatrix().filter(p=>(p.name||'').trim());
   const cuts=Work3.effectiveCuts();
-  const inSector=pts.filter(p=>Work3.isInSector(p.x,p.y)).map(p=>p.id);
   const manual=new Set(state.work3.matrix.manualSelected||[]);
-  // 2026-09-01 wayfinder map：最优 = 第一象限（切分线）∩ 扇面（均衡带）；
-  // 关闭扇面 = 纯第一象限。切分线永远是同一对（null→区间中点）。
-  pts.forEach(p=>{
-    if(!manual.has(p.id)){
-      p.selected = state.work3.matrix.showSector
-        ? (inSector.includes(p.id) && p.x>=cuts.xCut && p.y>=cuts.yCut)
-        : (p.x>=cuts.xCut && p.y>=cuts.yCut);
-    } else {
-      p.selected = !!p.selected;
-    }
-  });
-  state.work3.proposition.coreValueIds = pts.filter(p=>p.selected).map(p=>p.id);
-  // BIZ01：自动派生结果写回真候选——mvo 闸门/主张步守卫/跨坊 CTA 读的是
-  // candidates[].selected；手动确认过的（manualSelected 内）保留原值不动。
-  const autoSel = new Set(state.work3.proposition.coreValueIds);
-  (state.work3.candidates||[]).forEach(c=>{
-    if(!manual.has(c.id)) c.selected = autoSel.has(c.id);
-  });
+  const validCut = v => v!=null && Number.isFinite(Number(v));
+  const quadrantOf = p => (!validCut(cuts.xCut) || !validCut(cuts.yCut)) ? '—'
+    : p.x>=cuts.xCut && p.y>=cuts.yCut ? '明星'
+    : p.x<cuts.xCut && p.y>=cuts.yCut ? '愿景'
+    : p.x>=cuts.xCut && p.y<cuts.yCut ? '产能'
+    : '淘汰';
 
   const scatterPlate=el('section',{class:'plate'},
     el('span',{class:'plate-label'},'F8 · PLUMB SCATTER · 客户合意性 × 企业可实施性'));
@@ -1400,7 +1430,7 @@ Work3.render.matrix = function(sec){
     selectedId:null,
     qHighHigh:'明星卖点',qHighYLowX:'愿景卖点',qlowYHighX:'产能卖点',qLowLow:'淘汰卖点',
     hover:p=>{
-      const q=p.x>=cuts.xCut&&p.y>=cuts.yCut?'明星':p.x<cuts.xCut&&p.y>=cuts.yCut?'愿景':p.x>=cuts.xCut&&p.y<cuts.yCut?'产能':'淘汰';
+      const q=quadrantOf(p);
       return p.label+'｜象限：'+q+'｜'+Work3.entrySuggestion(p.x,p.y).text;
     },
     onSelect:id=>{
@@ -1421,9 +1451,8 @@ Work3.render.matrix = function(sec){
   const t2=el('table',{class:'data'});
   t2.innerHTML='<thead><tr><th>#</th><th>卖点</th><th>场景</th><th>合意性</th><th>可实施性</th><th>象限</th><th>扇面</th><th>入选</th><th>如何进入最优</th></tr></thead>';
   const tb2=el('tbody');
-  const xCut=cuts.xCut, yCut=cuts.yCut;
   [...pts].sort((a,b)=>(b.x+b.y)-(a.x+a.y)).forEach((p,i)=>{
-    const q=p.x>=xCut&&p.y>=yCut?'明星':p.x<xCut&&p.y>=yCut?'愿景':p.x>=xCut&&p.y<yCut?'产能':'淘汰';
+    const q=quadrantOf(p);
     const inside=Work3.isInSector(p.x,p.y);
     const sug=Work3.entrySuggestion(p.x,p.y);
     tb2.appendChild(el('tr',{},
