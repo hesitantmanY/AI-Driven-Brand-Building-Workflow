@@ -7,6 +7,7 @@ import { installShellWorkspaceBridge } from './shell-workspace-bridge'
 import { installStepperBridge } from './stepper-bridge'
 import { installCtaBridge } from './cta-bridge'
 import { installProviderSelectBridge } from './provider-select-bridge'
+import { installRangeBridge } from './range-bridge'
 import { installW1SbuBridge } from './w1-sbu-bridge'
 import { installW1EnvironmentBridge } from './w1-environment-bridge'
 import { installW1PersonasBridge } from './w1-personas-bridge'
@@ -33,6 +34,7 @@ export function installBridges() {
   const updateStepperOffset = installStepperBridge()
   installCtaBridge()
   installProviderSelectBridge()
+  installRangeBridge()
   installW1SbuBridge()
   installW1EnvironmentBridge()
   installW1PersonasBridge()
