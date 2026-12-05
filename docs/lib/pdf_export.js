@@ -156,7 +156,6 @@
 <!-- <meta name="description" content="选中工作坊按 step 全量输出 + Work5 策划书成稿"> -->
 <meta name="generator" content="Brand-Workshop PDF Export">
 <link rel="stylesheet" href="${origin}/tokens.css">
-<link rel="stylesheet" href="${origin}/workshop5-editorial.css">
 ${appCssBlock}
 <link rel="stylesheet" href="${origin}/pdf-client.css">
 </head>
