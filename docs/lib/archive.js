@@ -28,10 +28,21 @@
     return 'http://localhost:8765';
   }
 
+  // Same loopback whitelist as apiUrl/Backend.base: a tampered or imported
+  // config must not send archive requests off-machine.
   function baseUrl(){
     const st = currentState();
     const url = st && st.settings && st.settings.api && st.settings.api.backendUrl;
-    return String(url || defaultBaseUrl()).replace(/\/+$/, '');
+    if(url){
+      if(typeof parseBackendUrl==='function'){
+        const parsed = parseBackendUrl(String(url));
+        if(parsed) return parsed;
+        throw new Error('本地服务地址仅支持回环地址（127.0.0.1 / localhost / ::1），且不能包含路径');
+      }
+      return String(url).replace(/\/+$/, '');
+    }
+    const fallback = typeof runtimeBackendFallback==='function' ? runtimeBackendFallback() : defaultBaseUrl();
+    return String(fallback).replace(/\/+$/, '');
   }
 
   async function _req(method, path, body){

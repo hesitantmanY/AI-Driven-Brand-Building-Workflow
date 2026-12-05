@@ -262,7 +262,7 @@ def health() -> dict:
 
 
 @app.post("/api/pdf")
-def pdf_endpoint(req: PdfRequest) -> Response:
+def pdf_endpoint(req: PdfRequest, request: Request) -> Response:
     """Render a client PDF from the HTML produced by docs/lib/pdf_export.js.
 
     The page is first opened on the local service origin so the project's
@@ -281,7 +281,11 @@ def pdf_endpoint(req: PdfRequest) -> Response:
             browser = p.chromium.launch(headless=True)
             try:
                 page = browser.new_page(viewport={"width": 1440, "height": 1100})
-                page.goto("http://127.0.0.1:8765/", wait_until="domcontentloaded")
+                # Open the same loopback origin that served this request so
+                # project tokens/fonts resolve even when the service does not
+                # run on the default 8765 port. Host is loopback-gated above.
+                origin = _loopback_origin(str(request.base_url)) or "http://127.0.0.1:8765"
+                page.goto(origin + "/", wait_until="domcontentloaded")
                 page.set_content(req.html, wait_until="networkidle")
                 page.wait_for_timeout(1600)  # fonts / SVG / webfont settle
                 pdf = page.pdf(
@@ -303,8 +307,8 @@ def pdf_endpoint(req: PdfRequest) -> Response:
             # ASCII-only header; the browser uses <a download> to set the real
             # Chinese filename, so no RFC5987 dance is needed here.
             "Content-Disposition": 'attachment; filename="brand-client-plan.pdf"',
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Expose-Headers": "Content-Disposition",
+            # No manual ACAO: CORSMiddleware already reflects loopback origins
+            # only. A wildcard here would let any website read rendered PDFs.
         },
     )
 
@@ -487,11 +491,32 @@ def lda_endpoint(req: LdaRequest) -> dict:
 # Excel parsing
 # ---------------------------------------------------------------------------
 
+_UPLOAD_CHUNK = 1024 * 1024
+
+
+async def _read_upload_capped(file: UploadFile, limit: int, detail: str) -> bytes:
+    """Read an upload in chunks and reject as soon as it exceeds limit.
+
+    Starlette's max_part_size only covers non-file parts; file parts land in a
+    spooled temp file. Reading the whole body first would materialize an
+    arbitrarily large upload before the size check.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(_UPLOAD_CHUNK)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise HTTPException(status_code=413, detail=detail)
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 @app.post("/api/parse-excel")
 async def parse_excel_endpoint(file: UploadFile = File(...)) -> dict:
-    data = await file.read()
-    if len(data) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="file too large (max 20MB)")
+    data = await _read_upload_capped(file, 20 * 1024 * 1024, "file too large (max 20MB)")
     result = parse_spreadsheet(file.filename or "upload.xlsx", data)
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])
@@ -505,9 +530,7 @@ async def extract_doc_endpoint(file: UploadFile = File(...)) -> dict:
     Used by the global file drawer so users can feed their own documents
     (research notes, reports, transcripts) into AI prompts. 5MB per file.
     """
-    data = await file.read()
-    if len(data) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="文件过大（单文件上限 5MB）")
+    data = await _read_upload_capped(file, 5 * 1024 * 1024, "文件过大（单文件上限 5MB）")
     result = extract_document(file.filename or "upload.txt", data)
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result.get("error", "解析失败"))

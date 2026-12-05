@@ -292,7 +292,14 @@ var Settings = {
   testBackend: async function(){
     var r = $('#setBackendResult');
     r.textContent = '测试中…';
-    state.settings.api.backendUrl = $('#setBackendUrl').value.trim() || DEFAULT_SETTINGS.backendUrl;
+    var raw = $('#setBackendUrl').value.trim() || DEFAULT_SETTINGS.backendUrl;
+    var backendUrl = typeof parseBackendUrl==='function' ? parseBackendUrl(raw) : raw;
+    if(!backendUrl){
+      r.textContent = '地址无效：仅支持回环地址（127.0.0.1 / localhost / ::1），且不能包含路径';
+      r.style.color = 'var(--color-warn)';
+      return;
+    }
+    state.settings.api.backendUrl = backendUrl;
     var ok = await Backend.health();
     if(ok){ r.textContent = ' 本地服务已连接'; r.style.color = 'var(--color-accent)'; }
     else{ r.textContent = ' 未连接（LDA/Excel 将降级）'; r.style.color = 'var(--color-warn)'; }

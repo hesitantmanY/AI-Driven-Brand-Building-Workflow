@@ -19,8 +19,18 @@
         : ((typeof location!=='undefined' && location.origin) ||
           (typeof DEFAULT_SETTINGS!=='undefined' && DEFAULT_SETTINGS.backendUrl) || 'http://localhost:8765');
       const configured = st && st.settings && st.settings.api && st.settings.api.backendUrl;
-      if(typeof parseBackendUrl==='function') return normalizeBackendUrl(configured || fallback);
-      return configured || fallback;
+      // A persisted non-loopback URL must fail loudly: silently switching to
+      // localhost makes "test backend" report a connection that was never tried.
+      if(configured){
+        if(typeof parseBackendUrl==='function'){
+          const parsed = parseBackendUrl(configured);
+          if(parsed) return parsed;
+          throw new Error('本地服务地址仅支持回环地址（127.0.0.1 / localhost / ::1），且不能包含路径');
+        }
+        return String(configured).replace(/\/+$/, '');
+      }
+      if(typeof parseBackendUrl==='function') return normalizeBackendUrl(fallback);
+      return fallback;
     },
     async health(){
       try{
