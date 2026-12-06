@@ -28,19 +28,18 @@
   </tr>
 </table>
 
-> **目录**　[工作坊](#工作坊) · [演示案例](#演示案例) · [核心方法](#核心方法) · [项目映射](#项目映射) · [技术栈](#技术栈) · [快速启动](#快速启动) · [开发与测试](#开发与测试)
 
 ## 工作坊
 
 |  | 工作坊 | 主要产出 |
 | --- | --- | --- |
 | I | 业务价值体系（8 步） | SBU、环境与画像、指标体系、合成调研、数据分析、价值框架与建议 |
-| II | 目标市场（3 步） | 4×2 指标、Delphi 赋权（默认 5 个视角，可 1–7）、加权评分、矩阵和三档决策 |
+| II | 目标市场（3 步） | 指标、Delphi 赋权（默认 5 个视角，可 1–7）、加权评分、矩阵和三档决策 |
 | III | 价值主张（6 步） | 场景、混合语料建模、痛点地图、备选卖点、双维矩阵、定位、人格与 Slogan |
 | IV | 营销组合（5 步） | 市场范围与进入模式、产品/价格/渠道/促销表单、渠道树和媒介预算 |
-| V | 策划书（1 步） | 5 章长文档、SWOT/4C、4P |
+| V | 策划书（1 步） | 长文档、SWOT/4C、4P |
 
-流程大体按 I 到 V 的顺序推进，但依赖关系并不止于相邻两步。Work I 先定下 SBU 与 4×2 指标体系，Work II 的评估体系和候选市场评分都建立在这套指标上；Work I 的指标、画像和调研洞察又会直接支撑 Work III 的价值主张，而 Work III 在细分场景、打磨卖点时，还要参考 Work II 选出的主战场（TIER1）与观察期市场。走完价值主张，入选的卖点、定位与品牌人格进入 Work IV，成为 4P 的输入。最后的 Work V 是各坊产出汇合的地方。
+流程大体按 I 到 V 的顺序推进，但依赖关系并不止于相邻两步。Work I 先定下 SBU 与 指标体系，Work II 的评估体系和候选市场评分都建立在这套指标上；Work I 的指标、画像和调研洞察又会直接支撑 Work III 的价值主张，而 Work III 在细分场景、打磨卖点时，还要参考 Work II 选出的主战场与观察期市场。走完价值主张，入选的卖点、定位与品牌人格进入 Work IV，成为 4P 的输入。最后的 Work V 是各坊产出汇合的地方。
 
 <p align="center">
   <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，跨坊箭头标注实际传入内容——指标画像洞察、主战场与观察期→Work3，卖点定位人格→Work4，4P 渠道与预算→Work5，另有业务价值体系与环境建议、三档市场建议、卖点与主题汇入 Work5"></a>
@@ -49,7 +48,7 @@
 
 ## 演示案例
 
-仓库内置五个只读演示案例，覆盖母婴洗护、精密制造、宠物服务、K12 与职业培训、餐饮五类业务。顶栏「演示案例 ▼」可直接选择，或用 `?case=<id>` 深链打开；案例内容可查看、复制文本，编辑与 AI 按钮保持锁定。
+仓库内置五个只读演示案例，覆盖母婴洗护、精密制造、宠物服务、K12 与职业培训、餐饮五类业务。顶栏「演示案例」按钮可直接选择；案例内容可查看、复制文本，编辑与 AI 按钮保持锁定。
 
 | 案例 | 业务 | 看点 | 深链 |
 | --- | --- | --- | --- |
@@ -66,7 +65,7 @@
 [AI-Human Hybrids for Marketing Research](https://doi.org/10.1177/00222429241276529) 用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
 
 - Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
-- Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG。
+- Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG这三种方式。
 
 #### 定性研究路线
 
@@ -103,28 +102,12 @@
 - Work2 采用 Hybrid 2 Delphi：先补充专家视角，再生成 persona、独立赋权和收敛。
 - Work3 用 LDA 主题建模整理痛点与证据（本地服务在线时跑 gensim 模型，离线时降级为 LLM 模拟主题且不显示词频），后续工作坊收束为定位、4P 和策划书。
 
-## 技术栈
 
-| 层 | 选型 | 职责 |
-| --- | --- | --- |
-| 前端 | Vue 3 · Vite · Pinia · Vue Router | `web/` 下的单页外壳与五坊组件，构建产物输出到 `docs/app/` |
-| 后端 | FastAPI · Uvicorn | `server/` 下的 LLM 代理、LDA 建模、PDF/Excel 解析与本地档案存储 |
-| 建模 | jieba · gensim | 词性过滤后跑 LDA；本地服务离线时降级为 LLM 模拟主题 |
-| 导出 | Playwright · Chromium | 服务端渲染 PDF；Markdown 由前端直接导出 |
-| AI | 多厂商 LLM 代理 | 配置在 `server/config.yaml` 与 `.env` |
-
-```
-web/        Vue 3 前端源码
-server/     FastAPI 服务、建模与档案存储
-docs/       运行时脚本、演示案例与图片资源
-tests/      回归测试（Store / Runner / 工作坊 / 审计）
-scripts/    构建与测试脚本
-```
 
 ## 快速启动
 
 ```bash
-# 1. 构建 Vue 前端（产物写入 docs/app/）
+# 1. 构建 Vue 前端
 cd web
 npm install
 npm run build
@@ -135,31 +118,16 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 3. PDF 导出需要 Chromium（只用界面可跳过）
+# 3. PDF 导出需要 Chromium
+# 只用界面可跳过
 playwright install chromium
 
 # 4. 启动服务
 python app.py
 ```
 
-打开 <http://127.0.0.1:8765/>（`/` 会进入 Vue 外壳）。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式；Markdown 与 PDF 导出都在顶栏「导出 ▼」菜单里。
-
-## 开发与测试
-
-```bash
-# 开发服务器：Vite 5173，把 /api 与运行时资源代理到 8765（需先启动后端）
-cd web && npm run dev
-
-# 前端单元测试
-cd web && npm test
-
-# 仓库全量回归（Node 测试 + 后端 Python 测试，经 server/.venv 执行）
-node scripts/run-tests.js
-
-# 构建并校验产物
-cd web && npm run build && npm run verify:build
-```
+打开 <http://127.0.0.1:8765/>。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式；Markdown 与 PDF 导出都在顶栏“导出”菜单里。
 
 ## 许可
 
-MIT，见 [LICENSE](./LICENSE)。
+MIT
