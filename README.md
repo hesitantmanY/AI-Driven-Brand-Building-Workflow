@@ -46,9 +46,9 @@
 
 ## 核心方法
 
-### 论文实验
+### 实验说明
 
-[AI-Human Hybrids for Marketing Research](https://doi.org/10.1177/00222429241276529) 用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
+[论文](https://doi.org/10.1177/00222429241276529) 用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
 
 - Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
 - Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG这三种方式。
