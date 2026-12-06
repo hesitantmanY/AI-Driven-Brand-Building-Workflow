@@ -50,13 +50,13 @@
 
 仓库内置五个只读演示案例，覆盖母婴洗护、精密制造、宠物服务、K12 与职业培训、餐饮五类业务。顶栏「演示案例」按钮可直接选择；案例内容可查看、复制文本，编辑与 AI 按钮保持锁定。
 
-| 案例 | 业务 | 看点 | 深链 |
+| 案例 | 业务 | 看点 |
 | --- | --- | --- | --- |
-| 豆芽妈妈 Douya Mama | 母婴洗护 | 淘系 5 年老店转向抖音 / 小红书内容种草 | `?case=douya-mama` |
-| 恒锐造 Hengrui Precision | 精密件 OEM | 从代工走向自有品牌 | `?case=hengrui-zao` |
-| 毛孩子之家 Maohaizi House | 宠物洗护与寄养 | 2 家门店向川渝区域连锁扩张 | `?case=maohaizi-house` |
-| 问渠书院 Wenqu Academy | K12 与职业培训 | 从少儿素质课延伸到职业课 | `?case=wenqu-shuyuan` |
-| 小镬记 Xiao Huo Ji | 粤菜餐饮 | 30 年家族餐厅的连锁化扩张 | `?case=xiaohuo-ji` |
+| 豆芽妈妈 Douya Mama | 母婴洗护 | 淘系 5 年老店转向抖音 / 小红书内容种草 |
+| 恒锐造 Hengrui Precision | 精密件 OEM | 从代工走向自有品牌 |
+| 毛孩子之家 Maohaizi House | 宠物洗护与寄养 | 2 家门店向川渝区域连锁扩张 |
+| 问渠书院 Wenqu Academy | K12 与职业培训 | 从少儿素质课延伸到职业课 |
+| 小镬记 Xiao Huo Ji | 粤菜餐饮 | 30 年家族餐厅的连锁化扩张 |
 
 ## 核心方法
 
