@@ -123,7 +123,7 @@ playwright install chromium
 python app.py
 ```
 
-打开 <http://127.0.0.1:8765/>。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式；Markdown 与 PDF 导出都在顶栏“导出”菜单里。
+打开 http://127.0.0.1:8765/。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式；Markdown 与 PDF 导出都在顶栏“导出”菜单里。
 
 ## 许可
 
