@@ -113,7 +113,7 @@ npm run build
 cd ../server
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 
 # 3. PDF 导出需要 Chromium
 # 只用界面可跳过

@@ -1,7 +1,7 @@
 """LLM request validation — pure-Python, zero dependencies.
 
 Why no Pydantic: pydantic is not in the project's runtime requirements
-(see server/requirements.txt — it would have to be added). For a
+(see requirements.txt at the repo root — it would have to be added). For a
 small fixed schema (3 message fields, 1 opts field), a hand-written
 validator is ~60 lines, has no import cost, and runs on stock Python 3.
 
