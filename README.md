@@ -1,23 +1,34 @@
 # AI 驱动的品牌建设工作流
 
+<sub>AI-DRIVEN BRAND BUILDING WORKFLOW</sub>
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Vue 3.5](https://img.shields.io/badge/Vue-3.5-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Node](https://img.shields.io/badge/Node-20.19%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![LDA](https://img.shields.io/badge/LDA-gensim%20%2B%20jieba-5c6bc0)](https://radimrehurek.com/gensim/)
 
-五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作流。
-
-<p align="center">
-  <a href="docs/pics/readme/01-work1-sbu.png"><img src="docs/pics/readme/01-work1-sbu.png" width="100%" alt="Work1 SBU 界面"></a>
-  <br><sub>Work1 · SBU 与业务边界输入</sub>
-</p>
+五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作流。内置五个只读演示案例，无需配置 API Key 即可浏览完整案例。
 
 <p align="center">
   <a href="docs/pics/readme/02-work3-matrix.png"><img src="docs/pics/readme/02-work3-matrix.png" width="100%" alt="Work3 合意性矩阵界面"></a>
   <br><sub>Work3 · 合意性 × 可实施性决策矩阵</sub>
 </p>
 
-<p align="center">
-  <a href="docs/pics/readme/03-work5-plan.png"><img src="docs/pics/readme/03-work5-plan.png" width="100%" alt="Work5 策划书界面"></a>
-  <br><sub>Work5 · 从上游证据汇总为策划书</sub>
-</p>
+<table>
+  <tr>
+    <td width="50%">
+      <a href="docs/pics/readme/01-work1-sbu.png"><img src="docs/pics/readme/01-work1-sbu.png" width="100%" alt="Work1 SBU 界面"></a>
+      <br><sub>Work1 · SBU 与业务边界输入</sub>
+    </td>
+    <td width="50%">
+      <a href="docs/pics/readme/03-work5-plan.png"><img src="docs/pics/readme/03-work5-plan.png" width="100%" alt="Work5 策划书界面"></a>
+      <br><sub>Work5 · 从上游证据汇总为策划书</sub>
+    </td>
+  </tr>
+</table>
+
+> **目录**　[工作坊](#工作坊) · [演示案例](#演示案例) · [核心方法](#核心方法) · [项目映射](#项目映射) · [技术栈](#技术栈) · [快速启动](#快速启动) · [开发与测试](#开发与测试)
 
 ## 工作坊
 
@@ -35,6 +46,18 @@
   <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，跨坊箭头标注实际传入内容——指标画像洞察、主战场与观察期→Work3，卖点定位人格→Work4，4P 渠道与预算→Work5，另有业务价值体系与环境建议、三档市场建议、卖点与主题汇入 Work5"></a>
   <br><sub>工作坊流程</sub>
 </p>
+
+## 演示案例
+
+仓库内置五个只读演示案例，覆盖母婴洗护、精密制造、宠物服务、K12 与职业培训、餐饮五类业务。顶栏「演示案例 ▼」可直接选择，或用 `?case=<id>` 深链打开；案例内容可查看、复制文本，编辑与 AI 按钮保持锁定。
+
+| 案例 | 业务 | 看点 | 深链 |
+| --- | --- | --- | --- |
+| 豆芽妈妈 Douya Mama | 母婴洗护 | 淘系 5 年老店转向抖音 / 小红书内容种草 | `?case=douya-mama` |
+| 恒锐造 Hengrui Precision | 精密件 OEM | 从代工走向自有品牌 | `?case=hengrui-zao` |
+| 毛孩子之家 Maohaizi House | 宠物洗护与寄养 | 2 家门店向川渝区域连锁扩张 | `?case=maohaizi-house` |
+| 问渠书院 Wenqu Academy | K12 与职业培训 | 从少儿素质课延伸到职业课 | `?case=wenqu-shuyuan` |
+| 小镬记 Xiao Huo Ji | 粤菜餐饮 | 30 年家族餐厅的连锁化扩张 | `?case=xiaohuo-ji` |
 
 ## 核心方法
 
@@ -80,24 +103,63 @@
 - Work2 采用 Hybrid 2 Delphi：先补充专家视角，再生成 persona、独立赋权和收敛。
 - Work3 用 LDA 主题建模整理痛点与证据（本地服务在线时跑 gensim 模型，离线时降级为 LLM 模拟主题且不显示词频），后续工作坊收束为定位、4P 和策划书。
 
+## 技术栈
+
+| 层 | 选型 | 职责 |
+| --- | --- | --- |
+| 前端 | Vue 3 · Vite · Pinia · Vue Router | `web/` 下的单页外壳与五坊组件，构建产物输出到 `docs/app/` |
+| 后端 | FastAPI · Uvicorn | `server/` 下的 LLM 代理、LDA 建模、PDF/Excel 解析与本地档案存储 |
+| 建模 | jieba · gensim | 词性过滤后跑 LDA；本地服务离线时降级为 LLM 模拟主题 |
+| 导出 | Playwright · Chromium | 服务端渲染 PDF；Markdown 由前端直接导出 |
+| AI | 多厂商 LLM 代理 | 配置在 `server/config.yaml` 与 `.env` |
+
+```
+web/        Vue 3 前端源码
+server/     FastAPI 服务、建模与档案存储
+docs/       运行时脚本、演示案例与图片资源
+tests/      回归测试（Store / Runner / 工作坊 / 审计）
+scripts/    构建与测试脚本
+```
+
 ## 快速启动
 
 ```bash
-# 构建 Vue 前端
+# 1. 构建 Vue 前端（产物写入 docs/app/）
 cd web
 npm install
 npm run build
 
-# 启动后端
+# 2. 准备后端环境
 cd ../server
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# PDF 导出需要 Chromium（只用界面可跳过）
+# 3. PDF 导出需要 Chromium（只用界面可跳过）
 playwright install chromium
 
+# 4. 启动服务
 python app.py
 ```
 
-最后打开：<http://127.0.0.1:8765/>。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式。Markdown 与 PDF 导出都在顶栏「导出 ▼」菜单里。
+打开 <http://127.0.0.1:8765/>（`/` 会进入 Vue 外壳）。完成 API 配置后即可使用 AI 生成按钮，未配置 Key 时会自动回到人工模式；Markdown 与 PDF 导出都在顶栏「导出 ▼」菜单里。
+
+## 开发与测试
+
+```bash
+# 开发服务器：Vite 5173，把 /api 与运行时资源代理到 8765（需先启动后端）
+cd web && npm run dev
+
+# 前端单元测试
+cd web && npm test
+
+# 仓库全量回归（Node 测试 + 后端 Python 测试，经 server/.venv 执行）
+node scripts/run-tests.js
+
+# 构建并校验产物
+cd web && npm run build && npm run verify:build
+```
+
+## 许可
+
+MIT，见 [LICENSE](./LICENSE)。
