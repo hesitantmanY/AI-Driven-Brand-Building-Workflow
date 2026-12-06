@@ -1,6 +1,6 @@
 # AI 驱动的品牌建设工作流
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](./LICENSE)
 [![Vue 3.5](https://img.shields.io/badge/Vue-3.5-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Node](https://img.shields.io/badge/Node-20.19%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -125,4 +125,4 @@ python app.py
 
 ## 许可
 
-MIT
+[PolyForm Noncommercial 1.0.0](./LICENSE)。非商业用途可自由使用、修改与分发；商业用途需另行授权。
