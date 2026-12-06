@@ -125,4 +125,4 @@ python app.py
 
 ## 许可
 
-[PolyForm Noncommercial 1.0.0](./LICENSE)。非商业用途可自由使用、修改与分发；商业用途需另行授权。
+[PolyForm Noncommercial 1.0.0](./LICENSE)
