@@ -501,15 +501,13 @@ const App = {
     const bannerText = isActive
       ? '当前案例：' + (caseKey || '') + ' · 只读浏览（可查看 / 复制文本）· 点「退出案例」回到进入前内容'
       : '— 已载入案例 · 可编辑可保存 · 点「退出案例」回到进入前的内容 —'
-    const buttonLabel = isActive ? '退出案例' : '载入案例 ▼'
+    const buttonLabel = isActive ? '退出案例' : '载入案例'
     const vueOwned = document.getElementById('shellNoticesHost')?.dataset.vueOwned === 'true'
     if (!vueOwned) {
       $('#demoBanner')?.classList.toggle('show', isActive)
       const text = $('#demoBannerText')
       if (text) text.textContent = bannerText
     }
-    const demoBtn = $('#demoBtn')
-    if (demoBtn) demoBtn.textContent = buttonLabel
     document.body.classList.toggle('is-demo', isActive)
     emitChrome('gbw:demo-state-changed', {
       active: isActive,

@@ -1,13 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
-const demoLabel = ref('演示案例 ▼')
+const demoLabel = ref('演示案例')
+const showDemoChevron = computed(() => demoLabel.value !== '退出案例')
 const archive = reactive({ visible: false, text: '', canRename: false, loadedFromId: null, loadedFrom: '' })
 const mode = reactive({ active: 'api', apiDisabled: false, apiTitle: '' })
 const exportState = reactive({ disabled: false, title: '' })
 
 function onDemoState(event) {
-  demoLabel.value = event.detail?.buttonLabel || (event.detail?.active ? '退出案例' : '载入案例 ▼')
+  demoLabel.value = event.detail?.buttonLabel || (event.detail?.active ? '退出案例' : '载入案例')
 }
 
 function onArchiveState(event) {
@@ -73,7 +74,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="demo-menu-wrap">
-    <button class="ghost" id="demoBtn" type="button">{{ demoLabel }}</button>
+    <button class="ghost" id="demoBtn" type="button">
+      <span>{{ demoLabel }}</span>
+      <svg v-if="showDemoChevron" class="masthead-chevron" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 5.5 8 10l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+    </button>
     <div class="demo-menu-popup" id="demoMenuPopup">
       <div class="demo-menu-title">选择一个演示案例</div>
       <div class="demo-menu-list" id="demoMenuList"></div>
@@ -103,7 +109,12 @@ onBeforeUnmount(() => {
       :disabled="exportState.disabled"
       :title="exportState.title"
       :aria-disabled="exportState.disabled ? 'true' : 'false'"
-    >导出 ▼</button>
+    >
+      <span>导出</span>
+      <svg class="masthead-chevron" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3.5 5.5 8 10l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+    </button>
     <div class="export-menu-popup" id="exportMenuPopup">
       <button class="export-menu-item" type="button" @click="exportMarkdown">导出 Markdown</button>
       <button class="export-menu-item" type="button" @click="openPrint">导出 PDF</button>
@@ -176,3 +187,22 @@ onBeforeUnmount(() => {
     </svg>
   </button>
 </template>
+
+<style scoped>
+#demoBtn,
+#exportBtn {
+  gap: 7px;
+}
+
+.masthead-chevron {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.demo-menu-wrap:has(.demo-menu-popup.open) .masthead-chevron,
+.export-wrap:has(.export-menu-popup.open) .masthead-chevron {
+  transform: rotate(180deg);
+}
+</style>
