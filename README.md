@@ -104,22 +104,20 @@
 ## 快速启动
 
 ```bash
-# 1. 构建 Vue 前端
+# 1. 安装后端依赖（仓库根目录）
+pip install -r requirements.txt
+
+# 2. 构建 Vue 前端
 cd web
 npm install
 npm run build
-
-# 2. 准备后端环境
-cd ../server
-python -m venv .venv
-source .venv/bin/activate
-pip install -r ../requirements.txt
 
 # 3. PDF 导出需要 Chromium
 # 只用界面可跳过
 playwright install chromium
 
 # 4. 启动服务
+cd ../server
 python app.py
 ```
 
