@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { DeleteBinButton } from '../../components/controls'
 import { useAppStore } from '../../stores/app'
 import { useWork3Store } from '../../stores/work3'
@@ -30,6 +30,35 @@ const cuts = computed(() => {
   if (typeof Work3?.effectiveCuts === 'function') return Work3.effectiveCuts()
   return { xCut: 0, yCut: 0 }
 })
+const suggestedWidth = computed(() => {
+  void store.revision
+  const Work3 = window.Work3
+  if (typeof Work3?.computeMatrix !== 'function') return null
+  const c = cuts.value
+  const scored = Work3.computeMatrix().filter(point =>
+    String(point.name || '').trim() &&
+    point.x >= c.xCut && point.y >= c.yCut &&
+    (typeof Work3.hasCompleteScores !== 'function' || Work3.hasCompleteScores(point)))
+  // 第一象限没有可依据的候选时不产生参考值：保持用户当前带宽，不覆盖。
+  if (!scored.length) return null
+  const deltas = scored.map(point => Math.abs(point.y - point.x)).sort((a, b) => a - b)
+  const target = Math.min(3, deltas.length)
+  return Math.min(3, Math.max(0.5, Math.round(deltas[target - 1] * 10) / 10))
+})
+
+/* 进入本步自动把参考 w 赋给滑块；用户手动拖过的值不回抢。
+   _wRef 记住上次自动赋过的参考值：只有评分分布变化导致参考值变化时才重新赋值。 */
+watch(suggestedWidth, w => {
+  if (w == null) return
+  const matrixLive = store.data.matrix
+  if (!matrixLive) return
+  if (matrixLive._wRef != null && Math.abs(matrixLive._wRef - w) < 0.049) return
+  matrixLive._wRef = w
+  store.setMatrixField('sectorWidth', w)
+  store.syncMatrixSelection()
+  notifyChange()
+}, { immediate: true })
+
 const sortedPoints = computed(() => [...points.value].sort((a, b) => (b.x + b.y) - (a.x + a.y)))
 const manualIds = computed(() => {
   void store.revision
