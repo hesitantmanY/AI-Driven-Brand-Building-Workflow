@@ -1,4 +1,4 @@
-# AI 驱动的品牌建设工作流
+# AI 驱动的品牌建设工作坊
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](./LICENSE)
 [![Vue 3.5](https://img.shields.io/badge/Vue-3.5-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
@@ -6,7 +6,7 @@
 [![Node](https://img.shields.io/badge/Node-20.19%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![LDA](https://img.shields.io/badge/LDA-gensim%20%2B%20jieba-5c6bc0)](https://radimrehurek.com/gensim/)
 
-五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作流。内置五个只读演示案例，无需配置 API Key 即可浏览完整案例。
+五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作坊流程。内置五个只读演示案例，无需配置 API Key 即可浏览完整案例。
 
 <p align="center">
   <a href="docs/pics/readme/02-work3-matrix.png"><img src="docs/pics/readme/02-work3-matrix.png" width="100%" alt="Work3 合意性矩阵界面"></a>
@@ -26,7 +26,6 @@
   </tr>
 </table>
 
-
 ## 工作坊
 
 |  | 工作坊 | 主要产出 |
@@ -37,7 +36,7 @@
 | IV | 营销组合（5 步） | 市场范围与进入模式、产品/价格/渠道/促销表单、渠道树和媒介预算 |
 | V | 策划书（1 步） | 长文档、SWOT、4C、4P |
 
-流程大体按 I 到 V 的顺序推进，但依赖关系并不止于相邻两步。Work I 先定下 SBU 与 指标体系，Work II 的评估体系和候选市场评分都建立在这套指标上；Work I 的指标、画像和调研洞察又会直接支撑 Work III 的价值主张，而 Work III 在细分场景、打磨卖点时，还要参考 Work II 选出的主战场与观察期市场。走完价值主张，入选的卖点、定位与品牌人格进入 Work IV，成为 4P 的输入。最后的 Work V 是各坊产出汇合的地方。
+流程大体按 I 到 V 的顺序推进，但依赖关系并不止于相邻两步。Work I 先定下 SBU 与指标体系，Work II 的评估体系和候选市场评分都建立在这套指标上；Work I 的指标、画像和调研洞察又会直接支撑 Work III 的价值主张，而 Work III 在细分场景、打磨卖点时，还要参考 Work II 选出的主战场与观察期市场。走完价值主张，入选的卖点、定位与品牌人格进入 Work IV，成为 4P 的输入。最后的 Work V 是各坊产出汇合的地方。
 
 <p align="center">
   <a href="docs/pics/readme/04-workshop-flow.png"><img src="docs/pics/readme/04-workshop-flow.png" width="100%" alt="五个工作坊的数据流向：顺序推进，跨坊箭头标注实际传入内容——指标画像洞察、主战场与观察期→Work3，卖点定位人格→Work4，4P 渠道与预算→Work5，另有业务价值体系与环境建议、三档市场建议、卖点与主题汇入 Work5"></a>
@@ -51,7 +50,7 @@
 [论文](https://doi.org/10.1177/00222429241276529) 用 GPT-4 复现同一家消费企业 2019 年的定性深访与定量概念测试，比较不同的人机协作方式。
 
 - Study 1：围绕 Friendsgiving 深访，组合“LLM 选样本、LLM 当受访者、LLM 自动追问”形成四种 Hybrid。
-- Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG这三种方式。
+- Study 2：用 605 名合成受访者复现狗粮概念测试，比较零样本、few-shot 和 few-shot + RAG 这三种方式。
 
 #### 定性研究路线
 
@@ -99,7 +98,6 @@
 | 毛孩子之家 Maohaizi House | 宠物洗护与寄养 | 2 家门店向川渝区域连锁扩张 |
 | 问渠书院 Wenqu Academy | K12 与职业培训 | 从少儿素质课延伸到职业课 |
 | 小镬记 Xiao Huo Ji | 粤菜餐饮 | 30 年家族餐厅的连锁化扩张 |
-
 
 ## 快速启动
 
