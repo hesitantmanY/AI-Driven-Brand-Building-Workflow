@@ -6,7 +6,7 @@
 [![Node](https://img.shields.io/badge/Node-20.19%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![LDA](https://img.shields.io/badge/LDA-gensim%20%2B%20jieba-5c6bc0)](https://radimrehurek.com/gensim/)
 
-五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作坊流程。内置五个只读演示案例，无需配置 API Key 即可浏览完整案例。
+五个工作坊从界定 SBU 开始，依次完成目标市场、价值主张、营销组合和策划书。平台把 LLM 合成调研、Delphi 赋权、LDA 主题建模与人工判断串成一条可复核的品牌建设工作坊流程。内置五个只读演示案例，无需配置 API Key 即可浏览完整案例。（此工作坊只是 demo）
 
 <p align="center">
   <a href="docs/pics/readme/02-work3-matrix.png"><img src="docs/pics/readme/02-work3-matrix.png" width="100%" alt="Work3 合意性矩阵界面"></a>
