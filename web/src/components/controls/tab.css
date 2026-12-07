@@ -79,7 +79,7 @@
 
 .tabs {
   position: sticky;
-  top: calc(var(--width-notice-height, 0px) + var(--masthead-height, 160px));
+  top: calc(var(--width-notice-height, 0px) + var(--demo-banner-height, 0px) + var(--masthead-height, 160px));
   display: flex;
   flex-wrap: nowrap;
   gap: 0;
@@ -184,7 +184,7 @@
 
 #subtabsBar {
   position: sticky;
-  top: calc(var(--width-notice-height, 0px) + var(--masthead-height, 160px) + var(--tabs-height, 80px));
+  top: calc(var(--width-notice-height, 0px) + var(--demo-banner-height, 0px) + var(--masthead-height, 160px) + var(--tabs-height, 80px));
   display: flex;
   flex-wrap: nowrap;
   gap: 0;

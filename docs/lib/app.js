@@ -135,12 +135,18 @@ const App = {
   },
   observeShellLayout(){
     if(typeof ResizeObserver==='undefined')return;
-    const shell=[document.querySelector('.narrow-width-notice'),document.querySelector('.masthead'),document.querySelector('.tabs')];
+    const shell=[document.querySelector('.narrow-width-notice'),document.querySelector('.demo-banner'),document.querySelector('.masthead'),document.querySelector('.tabs')];
     const update=()=>{
-      const names=['--width-notice-height','--masthead-height','--tabs-height'];
+      const names=['--width-notice-height','--demo-banner-height','--masthead-height','--tabs-height'];
       shell.forEach((node,i)=>document.documentElement.style.setProperty(names[i],(node?.offsetHeight||0)+'px'));
     };
-    const observer=new ResizeObserver(update);shell.filter(Boolean).forEach(node=>observer.observe(node));update();
+    const observer=new ResizeObserver(update);shell.filter(Boolean).forEach(node=>observer.observe(node));
+    const banner=document.querySelector('.demo-banner');
+    if(banner && typeof MutationObserver!=='undefined'){
+      this._bannerObserver=new MutationObserver(update);
+      this._bannerObserver.observe(banner,{attributes:true,attributeFilter:['class']});
+    }
+    update();
     this._shellObserver=observer;
   },
   // 案例仍可选择/复制文本与导航；编辑控件同时在键盘层保持只读。

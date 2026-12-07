@@ -94,7 +94,7 @@ export function installStepperBridge() {
     const h = bar?.offsetHeight || 0
     document.documentElement.style.setProperty(
       '--stepper-top',
-      `calc(var(--width-notice-height,0px) + var(--masthead-height,160px) + var(--tabs-height,80px) + ${h}px + 16px)`,
+      `calc(var(--width-notice-height,0px) + var(--demo-banner-height,0px) + var(--masthead-height,160px) + var(--tabs-height,80px) + ${h}px + 16px)`,
     )
   }
   if (bar && typeof ResizeObserver !== 'undefined') {

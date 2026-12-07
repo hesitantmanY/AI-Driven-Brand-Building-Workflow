@@ -235,13 +235,20 @@ const App = {
 
   observeShellLayout() {
     if (typeof ResizeObserver === 'undefined') return
-    const shell = [document.querySelector('.narrow-width-notice'), document.querySelector('.masthead'), document.querySelector('.tabs')]
+    const shell = [document.querySelector('.narrow-width-notice'), document.querySelector('.demo-banner'), document.querySelector('.masthead'), document.querySelector('.tabs')]
     const update = () => {
-      const names = ['--width-notice-height', '--masthead-height', '--tabs-height']
+      const names = ['--width-notice-height', '--demo-banner-height', '--masthead-height', '--tabs-height']
       shell.forEach((node, i) => document.documentElement.style.setProperty(names[i], (node?.offsetHeight || 0) + 'px'))
     }
     const observer = new ResizeObserver(update)
     shell.filter(Boolean).forEach(node => observer.observe(node))
+    // Display:none → block does not reliably fire ResizeObserver; the class
+    // toggle on the demo banner must re-measure the sticky stack explicitly.
+    const banner = document.querySelector('.demo-banner')
+    if (banner && typeof MutationObserver !== 'undefined') {
+      this._bannerObserver = new MutationObserver(update)
+      this._bannerObserver.observe(banner, { attributes: true, attributeFilter: ['class'] })
+    }
     update()
     this._shellObserver = observer
   },
