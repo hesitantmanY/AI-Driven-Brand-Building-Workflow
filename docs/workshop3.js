@@ -1369,7 +1369,19 @@ Work3.render.matrix = function(sec){
       const v=ddims.includes(d)?Work3.desirabilityDimensionValue(c,d):Work3.scoreValue(c[d.key]);
       const src=c['src_'+d.key];
       const td=el('td',{class:'score-cell'});
-      td.appendChild(el('input',{type:'number',min:0,max:10,step:0.1,value:v??'',oninput:e=>{c[d.key]=parseFloat(e.target.value);c['src_'+d.key]='user';autosave();}}));
+      td.appendChild(el('input',{type:'number',min:0,max:10,step:0.1,value:v??'',oninput:e=>{
+        // 手输也必须落在 0..10：AI 写入路径与 reviewDes/reviewImp 分支都 clamp，
+        // 这里漏掉会让 >10 的点被矩阵图按 /10 映射画到绘图区外。空输入保持 NaN（= 未评分）。
+        const raw=parseFloat(e.target.value);
+        if(Number.isFinite(raw)){
+          const clamped=clamp(raw,0,10);
+          if(clamped!==raw) e.target.value=String(clamped);
+          c[d.key]=clamped;
+        } else {
+          c[d.key]=raw;
+        }
+        c['src_'+d.key]='user';autosave();
+      }}));
       if(src==='ai'){const dot=el('span',{class:'ai-mark'});td.appendChild(dot);}
       tr.appendChild(td);
     });
@@ -1809,7 +1821,9 @@ Work3.guardProposition = function(){
   if(!selected.length){ showToast('请先在矩阵中选择入选卖点'); return false; }
   return true;
 };
-Work3.updatePositioning = function(){
+Work3.updatePositioning = function(opts){
+  // opts.silent：只同步派生句、不标脏（打开步骤时的默认值预填用）。
+  const silent=!!(opts&&opts.silent);
   const p=state.work3.proposition.positioning;
   const sentence=`${p.brand||'〔品牌〕'} 是为 ${p.audience||'〔目标客群〕'} 提供 ${p.coreValue||'〔核心价值〕'} 的 ${p.category||'〔品类〕'}。`;
   // BIZ15：只有句子真的变了才写 state + autosave。本函数会被渲染路径
@@ -1817,7 +1831,7 @@ Work3.updatePositioning = function(){
   // 都置 dirty（"未保存"），即使数据没有任何变化。
   if(state.work3.proposition.positioningStatement !== sentence){
     state.work3.proposition.positioningStatement=sentence;
-    autosave();
+    if(!silent) autosave();
   }
   const el2=document.getElementById('posPreview');
   if(el2) el2.textContent=sentence;

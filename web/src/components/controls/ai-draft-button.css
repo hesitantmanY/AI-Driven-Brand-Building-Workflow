@@ -1,4 +1,4 @@
-/* controls/ai-draft-button.css — AI 起草的圆形展开按钮（2026-11-29 用户提供的模板）。
+/* controls/ai-draft-button.css — AI 起草的圆形展开按钮。
    静止：纸底 + 墨描边 + 右侧 48px 墨圆（纸色箭头）；悬停/聚焦：圆扩成整条墨底、标题转纸色。
    运行态（.running）关闭圆展开、保留 runtime 行内进度布局，各坊只覆盖 loader 颜色。
    19 个调用点（W1 五个 AI 岛、W2/W3/W4 各 AI 岛）共用本文件；标记仍由
@@ -55,7 +55,7 @@ button.ai-draft-btn:focus-visible::before {
   width: 100%;
   height: 100%;
   border-radius: var(--radius-control);
-  /* Hover fill goes green (user: 生成按钮 hover 用绿色). */
+  /* Hover fill goes green. */
   background: var(--color-switch-on);
 }
 

@@ -11,11 +11,20 @@ Covers the trust boundaries that matter for this local FastAPI service:
   7. snapshot names are sanitized/capped (SEC07); lda params are clamped
      (SEC05); decompression of docx/xlsx is bounded (SEC03).
 
-Run: server/.venv/bin/python server/test_security.py
+Run as a script (跑完整套再汇总，失败 > 0 时退出码为 1):
+    server/.venv/bin/python server/test_security.py
+
+Or under pytest (可选开发依赖，uv 缓存可离线装):
+    uv pip install --offline --python server/.venv/bin/python pytest
+    server/.venv/bin/python -m pytest server/test_security.py
+    模块导入不再触发 SystemExit，pytest 可正常收集 19 个用例；
+    失败检查在 pytest 下抛 AssertionError，不会被吞掉。
 """
 from __future__ import annotations
 
 import io
+import os
+import sys
 import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -34,6 +43,11 @@ client = TestClient(app, base_url="http://127.0.0.1:8765")
 passed = 0
 failed = 0
 
+# pytest 收集时每个 test_* 独立运行，而 ok() 只打印、不改退出码 —— 失败会变成
+# 「假绿」。因此在 pytest 下把失败检查升级成 AssertionError；直接 python 运行时
+# 仍保持「全部跑完再汇总」的行为。
+_UNDER_PYTEST = "PYTEST_CURRENT_TEST" in os.environ or "pytest" in sys.modules
+
 
 def ok(name: str, cond: bool, detail: str = "") -> None:
     global passed, failed
@@ -43,6 +57,8 @@ def ok(name: str, cond: bool, detail: str = "") -> None:
     else:
         failed += 1
         print(f"FAIL {name}" + (f" — {detail}" if detail else ""))
+        if _UNDER_PYTEST:
+            raise AssertionError(f"{name}: {detail}" if detail else name)
 
 
 def test_project_id_cannot_escape_data_dir() -> None:
@@ -404,25 +420,26 @@ def test_pdf_endpoint_validation() -> None:
     ok("PDF endpoint rejects short html even with hostile filename -> 422", r.status_code == 422, str(r.status_code))
 
 
-test_project_id_cannot_escape_data_dir()
-test_missing_data_dir_is_created_on_startup_cleanup()
-test_state_api_rejects_traversal_project_id()
-test_snapshot_id_is_never_a_path()
-test_api_key_lives_in_env_not_config_or_api_response()
-test_per_provider_keys_are_isolated()
-test_runtime_single_slot_key_pending_until_claimed()
-test_config_endpoint_never_returns_key()
-test_backend_url_restricted_to_loopback_origin()
-test_upload_size_limits()
-test_cross_origin_requests_rejected()
-test_host_header_rebinding_rejected()
-test_llm_profile_is_ignored()
-test_lda_params_clamped()
-test_snapshot_name_sanitized()
-test_config_rejects_invalid_provider_and_scheme()
-test_config_accepts_all_ui_providers()
-test_docx_decompression_bomb_rejected()
-test_pdf_endpoint_validation()
+if __name__ == "__main__":
+    test_project_id_cannot_escape_data_dir()
+    test_missing_data_dir_is_created_on_startup_cleanup()
+    test_state_api_rejects_traversal_project_id()
+    test_snapshot_id_is_never_a_path()
+    test_api_key_lives_in_env_not_config_or_api_response()
+    test_per_provider_keys_are_isolated()
+    test_runtime_single_slot_key_pending_until_claimed()
+    test_config_endpoint_never_returns_key()
+    test_backend_url_restricted_to_loopback_origin()
+    test_upload_size_limits()
+    test_cross_origin_requests_rejected()
+    test_host_header_rebinding_rejected()
+    test_llm_profile_is_ignored()
+    test_lda_params_clamped()
+    test_snapshot_name_sanitized()
+    test_config_rejects_invalid_provider_and_scheme()
+    test_config_accepts_all_ui_providers()
+    test_docx_decompression_bomb_rejected()
+    test_pdf_endpoint_validation()
 
-print(f"\n{passed} pass / {failed} fail")
-raise SystemExit(1 if failed else 0)
+    print(f"\n{passed} pass / {failed} fail")
+    raise SystemExit(1 if failed else 0)

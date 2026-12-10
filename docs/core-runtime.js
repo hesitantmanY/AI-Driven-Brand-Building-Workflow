@@ -176,6 +176,43 @@ function mergeWithDefaults(parsed, options){
 // 实际写服务器由两种路径触发：显式 saveNow()（保存/载入案例/重置等），
 // 以及 init 里每 2 分钟的周期保存（有改动时覆盖原档案，不新建版本）。
 // 刷新/关闭时由 beforeunload 弹原生确认窗兜底。
+// sendBeacon / fetch keepalive 的 64KB 上限按 UTF-8 **字节**计；中文内容字节≈字符×3，
+// 用 String.length 判断会低估约 3 倍（约 2.2 万字符的中文档案实际已超限却不提示）。
+function utf8ByteLength(str){
+  const s = String(str == null ? '' : str);
+  try{
+    if(typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+  }catch(_){}
+  let n = 0;
+  for(const ch of s){
+    const c = ch.codePointAt(0);
+    n += c < 0x80 ? 1 : (c < 0x800 ? 2 : (c < 0x10000 ? 3 : 4));
+  }
+  return n;
+}
+
+// 关页兜底（pagehide 的 sendBeacon / fetch keepalive）受浏览器 64KB 硬上限约束：
+// 大档案两条通道都会静默失败。首次标脏时提示一次，给出可点的「保存」。
+const _BEACON_SAFE_BYTES = 60 * 1024;
+let largeArchiveNoticed = false;
+function noteLargeArchive(){
+  if(largeArchiveNoticed) return;
+  let bytes = (typeof window!=='undefined' && window.__gbwLastPayloadBytes) || 0;
+  if(!bytes){
+    try{ bytes = utf8ByteLength(JSON.stringify({project_id:(typeof Store!=='undefined' && Store.projectId)||'default', state})); }
+    catch(_){ return; }
+  }
+  if(bytes <= _BEACON_SAFE_BYTES) return;
+  largeArchiveNoticed = true;
+  if(typeof Interaction==='undefined' || !Interaction || !Interaction.notice) return;
+  Interaction.notice({
+    key:'large-archive', tone:'warning',
+    message:'当前档案约 '+Math.round(bytes/1024)+'KB，超过浏览器关页存盘上限（64KB）：关闭或刷新页面前的自动存盘不可靠，请先点「保存」。',
+    actionLabel:'保存',
+    onAction:()=>{ try{ Promise.resolve(saveNow()).catch(()=>{}); }catch(_){} }
+  });
+}
+
 let dirty = false;
 let changeRevision = 0;
 let lastServerStamp = null;  // BIZ03：本页签上次写入后服务器上的 savedAt（对账基准）
@@ -185,6 +222,7 @@ function markDirty(){
   dirty = true;
   const ss=$('#saveStatus');
   if(ss) ss.textContent='未保存 · 有更改';
+  noteLargeArchive();
 }
 let saveRetryTimer=null, saveRetryDelay=0;
 function scheduleSaveRetry(){
@@ -224,7 +262,7 @@ function clearBackendDownNotice(){
   backendDownNoticed = false;
   if(typeof Interaction!=='undefined' && Interaction && Interaction.clearNotice) Interaction.clearNotice('backend-down');
 }
-function onSaveOk(){ saveRetryDelay=0; if(saveRetryTimer){ try{ clearTimeout(saveRetryTimer); }catch(_){} saveRetryTimer=null; } if(typeof clearBackendDownNotice==='function')clearBackendDownNotice(); }
+function onSaveOk(){ saveRetryDelay=0; if(saveRetryTimer){ try{ clearTimeout(saveRetryTimer); }catch(_){} saveRetryTimer=null; } if(typeof clearBackendDownNotice==='function')clearBackendDownNotice(); if(typeof Interaction!=='undefined' && Interaction && Interaction.clearNotice) Interaction.clearNotice('large-archive'); }
 async function saveNow(){
   // BIZ02：案例浏览（isDemo）为只读，任何路径都不写盘（退出案例会先清标志再保存）。
   if(state && state.meta && (state.meta.isDemo || state.meta.demoCase)) return true;

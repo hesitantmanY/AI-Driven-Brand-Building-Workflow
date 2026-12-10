@@ -430,6 +430,18 @@ export const useWork3Store = defineStore('work3', () => {
     return true
   }
 
+  /* 派生默认值预填（brand ← W1 SBU 名）：只写内存并同步派生句，不标脏。
+     打开步骤不是用户改动，不能让状态栏变成「未保存」。 */
+  function prefillPositioningBrand(name) {
+    const positioning = data.proposition?.positioning
+    if (!positioning || typeof name !== 'string' || !name.trim()) return false
+    if (positioning.brand) return false
+    positioning.brand = name
+    window.Work3?.updatePositioning?.({ silent: true })
+    bumpRevision()
+    return true
+  }
+
   function setPositioningField(key, value) {
     const positioning = data.proposition?.positioning
     if (!positioning || !['brand', 'audience', 'coreValue', 'category'].includes(key)) return false
@@ -497,7 +509,10 @@ export const useWork3Store = defineStore('work3', () => {
     const candidate = data.candidates?.[index]
     if (!candidate || !key) return false
     const number = value === '' || value == null ? null : Number(value)
-    candidate[key] = Number.isFinite(number) ? number : null
+    // 维度分值域是 0..10：AI 写入路径与 reviewDes/reviewImp 都 clamp，手输也必须 clamp，
+    // 否则 >10 的点会被矩阵图按 /10 映射画到绘图区外（看起来像「少了一个点」）。
+    const clamped = Number.isFinite(number) ? Math.min(10, Math.max(0, number)) : null
+    candidate[key] = clamped
     candidate['src_' + key] = 'user'
     save()
     return true
@@ -579,6 +594,7 @@ export const useWork3Store = defineStore('work3', () => {
     addPropositionAlternative,
     moveCoreValue,
     setPositioningField,
+    prefillPositioningBrand,
     setIdentityMbti,
     setSloganOption,
     chooseSlogan,

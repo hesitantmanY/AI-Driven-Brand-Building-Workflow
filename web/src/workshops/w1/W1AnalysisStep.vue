@@ -47,8 +47,9 @@ const likertRows = computed(() => {
       barLabel: text.length > 22 ? text.slice(0, 22) + '…' : text,
       meanValue: Number(stat.mean || 0),
       n,
-      mean: Number(stat.mean || 0).toFixed(2),
-      sd: Number(stat.sd || 0).toFixed(2),
+      // n=0 是「没人答」，不是均值 0：显示「—」并排除出均值排名。
+      mean: n ? Number(stat.mean || 0).toFixed(2) : '—',
+      sd: n ? Number(stat.sd || 0).toFixed(2) : '—',
       segments: [
         { label: '5 ' + anchors[4], count: pct(4), color: DOT_COLORS[0] },
         { label: '4 ' + anchors[3], count: pct(3), color: DOT_COLORS[1] },
@@ -64,6 +65,7 @@ const likertRows = computed(() => {
 /* Derived from the live likert rows (not the stored indicatorMeans): blank
    statements keep their Q-number fallback and the bars always match the stats. */
 const meanRows = computed(() => likertRows.value
+  .filter(row => row.n > 0)
   .map(row => ({ label: row.barLabel, value: row.meanValue }))
   .sort((x, y) => y.value - x.value))
 

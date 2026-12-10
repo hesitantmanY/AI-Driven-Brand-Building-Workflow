@@ -2637,7 +2637,9 @@ Work1.analyzeResponses = function(){
       });
       const m=mean(vals);
       a.likertStats[q.id]={mean:m,sd:sd(vals),dist,n:vals.length};
-      a.indicatorMeans.push({label:q.text.length>22?q.text.slice(0,22)+'…':q.text, value:m, mean:m, sourceIndicatorId:q.sourceIndicatorId||null, n:vals.length});
+      // 无人作答（n=0）不产生均值：mean([]) 是 0，混进 indicatorMeans 会把「没人答」
+      // 当成「答了最低分」，并让 backfillScores 回填一个假的实测分。
+      if(vals.length) a.indicatorMeans.push({label:q.text.length>22?q.text.slice(0,22)+'…':q.text, value:m, mean:m, sourceIndicatorId:q.sourceIndicatorId||null, n:vals.length});
     } else if(q.type==='open'){
       const texts=[];
       s.responses.forEach(r=>{

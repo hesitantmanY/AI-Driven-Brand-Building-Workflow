@@ -93,9 +93,12 @@ function deleteAlternativeLabel(alternative, index) {
 }
 
 onMounted(() => {
+  // 案例只读：不得写入。非案例下用「派生默认值」预填品牌名——只写内存、不标脏，
+  // 否则仅仅打开 3.4 就会把工作区变成「未保存」。
+  if (inDemo.value) return
   if (!positioning.value.brand) {
     const name = window.__gbw?.getState?.()?.work1?.sbu?.name || ''
-    if (name) store.setPositioningField('brand', name)
+    if (name) store.prefillPositioningBrand(name)
   }
 })
 </script>

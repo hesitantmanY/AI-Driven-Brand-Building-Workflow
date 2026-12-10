@@ -233,9 +233,17 @@
      if(!demo && typeof Work5 !== 'undefined' && typeof Work5.autoSync === 'function'){
        try{ await Work5.autoSync(); }catch(e){ console.warn('[ExportMenu autoSync]', e); }
      }
+     // 临时跳转不能进浏览器历史：/app 下 goWork/goStep 会 notifyPosition → router.push，
+     // 导出一次就多出 W5 与原位置两条记录（「后退」回到 W5）。quiet 包住单次跳转。
+     const quiet = fn=>{
+       const can = typeof App !== 'undefined' && typeof App.setPositionSuppressed === 'function';
+       if(can) App.setPositionSuppressed(true);
+       try{ return fn(); }catch(e){ console.warn('[ExportMenu quiet nav]', e); }
+       finally{ if(can) App.setPositionSuppressed(false); }
+     };
      if(!document.querySelector('#steps5 .step') || origWork !== 5){
        if(typeof App !== 'undefined' && typeof App.goWork === 'function'){
-         try{ App.goWork(5); }catch(e){ console.warn('[ExportMenu goWork5]', e); }
+         quiet(()=>App.goWork(5));
        }
      }
      const waitUntil = Date.now() + 4000;
@@ -245,12 +253,12 @@
      const step = document.querySelector('#steps5 .step');
      const html = step && typeof PdfExport !== 'undefined' ? PdfExport.clonePlanHtml(step) : '';
 
-     // 恢复用户导出前的页面位置。
+     // 恢复用户导出前的页面位置（同样静默，不留历史记录）。
      if(origWork && origWork !== 5 && typeof App !== 'undefined'){
-       try{
+       quiet(()=>{
          if(typeof App.goWork === 'function') App.goWork(origWork);
          if(origStep && typeof App.goStep === 'function') App.goStep(origStep);
-       }catch(e){ console.warn('[ExportMenu restore]', e); }
+       });
      }
      return html;
    },

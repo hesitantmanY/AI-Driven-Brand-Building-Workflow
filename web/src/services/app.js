@@ -363,9 +363,12 @@ const App = {
 
   bindSubtabs() {
     if (this._subtabBound) return
-    this._subtabBound = true
     const bar = $('#subtabsBar')
     if (!bar) return
+    // Vue 拥有子步栏（ShellSubtabs.vue 在每个按钮上绑了自己的 @click）：
+    // 这里再挂委托监听会让一次点击跑两遍 goStep。
+    if (bar.dataset?.vueOwned === 'true') return
+    this._subtabBound = true
     bar.addEventListener('click', event => {
       const button = event.target.closest('.subtab')
       if (!button) return
@@ -494,6 +497,12 @@ const App = {
     const node = $('#saveStatus')
     if (node && node.closest?.('#summaryBar')?.dataset.vueOwned !== 'true') node.textContent = value
     emitChrome('gbw:save-status-changed', value)
+  },
+
+  /* 临时静默位置写入（计数式，必须成对调用）：导出 PDF 会临时跳到 W5 再跳回，
+     这两次跳转不能往浏览器历史里塞记录。 */
+  setPositionSuppressed(on) {
+    suppressPosition = on ? suppressPosition + 1 : Math.max(0, suppressPosition - 1)
   },
 
   setBuildTag(text) {

@@ -250,6 +250,10 @@ function onTipShow(event) {
   showTip(event)
 }
 
+function onEscapeHideTip(event) {
+  if (event.key === 'Escape') hideTip()
+}
+
 onMounted(() => {
   window.addEventListener('interaction:dialog-open', onDialogOpen)
   window.addEventListener('interaction:undo-add', onUndoAdd)
@@ -265,7 +269,7 @@ onMounted(() => {
   document.addEventListener('focusin', onFocusIn, true)
   document.addEventListener('focusout', hideTip, true)
   document.addEventListener('scroll', hideTip, true)
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTip() }, true)
+  document.addEventListener('keydown', onEscapeHideTip, true)
 })
 
 onBeforeUnmount(() => {
@@ -285,6 +289,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('focusin', onFocusIn, true)
   document.removeEventListener('focusout', hideTip, true)
   document.removeEventListener('scroll', hideTip, true)
+  document.removeEventListener('keydown', onEscapeHideTip, true)
 })
 </script>
 

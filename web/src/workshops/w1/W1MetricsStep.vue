@@ -154,7 +154,7 @@ const missingQuestionCount = computed(() => {
 const summaryRows = computed(() => dimensions.value.map(dim => {
   const scores = (dim.secondaries || []).filter(s => s.selfScore != null).map(s => s.selfScore)
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null
-  return { name: dim.name || '(未命名)', avg, n: scores.length }
+  return { id: dim.id, name: dim.name || '(未命名)', avg, n: scores.length }
 }))
 
 const summaryNote = computed(() => {
@@ -323,7 +323,7 @@ const summaryNote = computed(() => {
     <div class="metrics-summary">
       <h4>汇总（整组均分 / 单项）</h4>
       <div class="metrics-summary-grid">
-        <div v-for="row in summaryRows" :key="row.name" class="metrics-summary-card">
+        <div v-for="(row, index) in summaryRows" :key="row.id || ('summary-' + index)" class="metrics-summary-card">
           <div class="metrics-summary-name">{{ row.name }}</div>
           <div class="metrics-summary-avg">{{ row.avg != null ? row.avg.toFixed(1) : '—' }}</div>
           <div class="metrics-summary-n">{{ row.n }} 个自评分</div>

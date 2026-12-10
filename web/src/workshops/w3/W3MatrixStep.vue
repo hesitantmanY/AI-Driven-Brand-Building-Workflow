@@ -91,6 +91,17 @@ function scenarioName(point) {
   return window.Work3?.scenarioName?.(point.scenarioId) || '—'
 }
 
+/* 手输超界时立刻把输入框拉回 0..10：只 clamp store 的话，
+   「原本就是 10、用户改成 15」的框会继续显示 15 而模型已是 10。 */
+function onScoreInput(event, index, key) {
+  const raw = event.target.value
+  const number = raw === '' ? null : Number(raw)
+  if (Number.isFinite(number) && (number < 0 || number > 10)) {
+    event.target.value = String(Math.min(10, Math.max(0, number)))
+  }
+  store.setCandidateScore(index, key, event.target.value)
+}
+
 function personaMeans(candidate) {
   const personas = context.value.personas || []
   const dims = dimensions.value.desirability || []
@@ -227,7 +238,7 @@ onMounted(() => {
                 <input
                   type="number" min="0" max="10" step="0.1"
                   :value="dimensionValue(candidate, dimension) ?? ''"
-                  @input="store.setCandidateScore(index, dimension.key, $event.target.value)"
+                  @input="onScoreInput($event, index, dimension.key)"
                 />
                 <span v-if="candidate['src_' + dimension.key] === 'ai'" class="ai-mark"></span>
               </td>

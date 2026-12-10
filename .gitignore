@@ -37,3 +37,8 @@ docs/AI-Human Hybrids for Marketing Research Leveraging Large Language Models (L
 
 # macOS
 .DS_Store
+
+# 本地 agent 工具目录：.claude/ 与 .agents/ 各存一份完全相同的 skill 副本
+#（32 个重复文件），不入库；磁盘上的文件保持不动。
+/.claude/
+/.agents/

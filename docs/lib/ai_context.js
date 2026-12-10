@@ -406,7 +406,11 @@ registerFewShot('work5.4pTable', [
  SEC.competitors = { name:'competitors', label:'竞品（work1）', priority:5, get(st){
    const cs = st?.work1?.environment?.competitors || [];
    if(!cs.length) return '';
-   return cs.slice(0,7).map(c=>'- ' + (c.name||'') + '：' + tr((c.position||'') + '；优' + (c.strengths||'') + '；劣' + (c.weaknesses||''), 120)).join('\n');
+   // 价格放在最前且单独截断：W4 定价最需要的是竞品价格锚点，
+   // 描述部分（定位/优/劣）沿用原来的 120 字上限。
+   return cs.slice(0,7).map(c=>'- ' + (c.name||'') +
+     (c.price ? '（' + tr(c.price, 40) + '）' : '') +
+     '：' + tr((c.position||'') + '；优' + (c.strengths||'') + '；劣' + (c.weaknesses||''), 120)).join('\n');
  }};
  SEC.personas = { name:'personas', label:'客户画像（work1）', priority:3, get(st){
    const ps = st?.work1?.personas || [];
@@ -547,8 +551,12 @@ SEC.route4 = { name:'route', label:'路径与政企关系（work4）', priority:
  register('work1', [SEC.sbu, SEC.environment, SEC.competitors, SEC.personas, SEC.insights, SEC.valueFramework, SEC.metrics, SEC.recommendations]);
  register('work2', [SEC.sbu, SEC.environment, SEC.competitors, SEC.personas, SEC.valueFramework, SEC.metrics, SEC.recommendations, SEC.markets, SEC.indicators, SEC.matrix]);
  register('work3', [SEC.sbu, SEC.personas, SEC.valueFramework, SEC.markets, SEC.scenarios3, SEC.painMap, SEC.differentiators, SEC.positioning]);
-register('work4', [SEC.route4, SEC.sbu, SEC.environment, SEC.markets, SEC.positioning, SEC.differentiators, SEC.product4, SEC.price4, SEC.place4, SEC.promotion4]);
- register('work5', [SEC.sbu, SEC.positioning, SEC.ch4_mix]);
+// competitors 必须注册：W4 定价的 needs（AI_PROMPT_NEEDS.price / W4AiDraft 兜底）声明了它，
+// 而 digest() 会静默丢掉未注册的节名 —— 少注册一节 = 定价建议永远拿不到竞品表。
+register('work4', [SEC.route4, SEC.sbu, SEC.environment, SEC.competitors, SEC.markets, SEC.positioning, SEC.differentiators, SEC.product4, SEC.price4, SEC.place4, SEC.promotion4]);
+ // metrics 必须注册：Work5._genReaction（AI 起草反应机制）声明了它，
+ // 未注册会被 digest() 静默丢掉，只剩手工内联的 top3 偏差行。
+ register('work5', [SEC.sbu, SEC.positioning, SEC.metrics, SEC.ch4_mix]);
 
  const AiContext = {
    register, sections, registerFewShot, fewShotText,

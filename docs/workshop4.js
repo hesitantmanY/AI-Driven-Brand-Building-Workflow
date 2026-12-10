@@ -707,7 +707,18 @@ Work4.runAiDraft = function(pKey, opts, btn){
   if(Work4.caseLocked()){ showToast('案例浏览中，不可用 AI'); return; }
   const p = state.work4[pKey];
   const origLabel = btn.textContent;
-  const restoreBtn = ()=>{ btn.disabled = false; btn.textContent = origLabel; };
+  let restoreTimer = null;
+  const restoreBtn = ()=>{
+    // 任务仍在跑（Runner 正在按钮上渲染内联进度 + 中止入口）：不能冲掉它，
+    // 否则用户能再点一次，两个 onResult 会竞写同一份 aiResult / adoptedSegments。
+    // 兜底重新挂一次，等任务真正结束再恢复（不能把兜底直接丢掉，否则按钮会永久停在 disabled）。
+    if(btn.classList && btn.classList.contains('running')){
+      restoreTimer = setTimeout(restoreBtn, 60000);
+      return;
+    }
+    if(restoreTimer){ clearTimeout(restoreTimer); restoreTimer = null; }
+    btn.disabled = false; btn.textContent = origLabel;
+  };
   let prompt;
   try{
     prompt = Work4.buildStepPrompt(pKey);
@@ -772,8 +783,8 @@ Work4.runAiDraft = function(pKey, opts, btn){
     return false;
   }
   // 异步路径，aiButton 完成时 Runner.finish 不会主动恢复 button；onResult 会。
-  // 兜底：60 秒后强制恢复
-  setTimeout(restoreBtn, 60000);
+  // 兜底：60 秒后恢复——但只在任务已结束（按钮不再处于 .running）时才动手。
+  restoreTimer = setTimeout(restoreBtn, 60000);
 };
 
 // 段落展示区（2026-09-01 ADR 0008）：只读正文——AI 起草后自动全部采纳，

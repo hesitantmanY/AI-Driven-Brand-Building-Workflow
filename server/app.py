@@ -1,7 +1,6 @@
 """FastAPI entry point. Serves the HTML tool and provides API endpoints for config, state, snapshots, LLM proxy, LDA, and Excel parsing."""
 from __future__ import annotations
 
-import json
 import mimetypes
 import re
 from pathlib import Path
@@ -442,7 +441,6 @@ def restore_snapshot_endpoint(snapshot_id: str, project_id: str = Query("default
     if data is None:
         raise HTTPException(status_code=404, detail="Snapshot not found")
     response = {"ok": True, "state": data, "snapshot": meta}
-    json.dumps(response, ensure_ascii=False)
     return response
 
 
@@ -461,7 +459,6 @@ def rename_snapshot_endpoint(snapshot_id: str, body: SnapshotRename, project_id:
         raise HTTPException(status_code=400, detail=str(e))
     if snap is None:
         raise HTTPException(status_code=404, detail="Snapshot not found")
-    json.dumps(snap, ensure_ascii=False)
     return snap
 
 

@@ -31,9 +31,15 @@ const Store = {
   async _doSave(stateObj){
     const stamp=new Date().toISOString();
     try{
+      const body = JSON.stringify({project_id:this.projectId, state:{...stateObj,meta:{...stateObj.meta,savedAt:stamp}}});
+      // 记录最近一次落盘体积：core-runtime 用它判断关页兜底（sendBeacon /
+      // fetch keepalive 的 64KB 浏览器硬上限）对当前档案是否已经失效。
+      if(typeof window!=='undefined'){
+        window.__gbwLastPayloadBytes = (typeof utf8ByteLength === 'function') ? utf8ByteLength(body) : body.length;
+      }
       const res = await fetch(apiUrl('/api/state'), {
         method:'PUT', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({project_id:this.projectId, state:{...stateObj,meta:{...stateObj.meta,savedAt:stamp}}})
+        body
       });
       if(res.ok){
         stateObj.meta.savedAt=stamp;

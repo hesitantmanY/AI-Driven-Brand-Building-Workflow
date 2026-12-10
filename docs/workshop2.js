@@ -1068,8 +1068,10 @@ Work2.convergeWeights = function(personas, inds){
   ['attractiveness','competitiveness'].forEach(axis=>{
     const axisInds = inds.filter(i=>i.axis===axis);
     axisInds.forEach(ind=>{
+      // null / '' 表示「这一项不评」，必须和 undefined 一样丢弃：Number(null) 是 0，
+      // 会被当成有效权重把该指标的收敛权重系统性拉低。
       const vals = personas
-        .map(p=>Number(p.ratings?.[axis]?.[ind.id]))
+        .map(p=>{ const v=p.ratings?.[axis]?.[ind.id]; return (v==null || v==='') ? NaN : Number(v); })
         .filter(v=>!isNaN(v));
       weights[axis][ind.id] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
     });
