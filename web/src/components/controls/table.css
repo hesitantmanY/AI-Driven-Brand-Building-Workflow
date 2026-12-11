@@ -25,10 +25,13 @@ table.data tr:last-child td{border-bottom:none}
 table.data td:last-child,table.data th:last-child{border-right:none}
 table.data .name{font-weight:500}
 table.data .pos{color:var(--color-ink-2);font-style:normal}
+/* 旧方案（死代码，2026-12-11 删）：max-width:760px 的字号/内边距被下面
+   2026-08-31 那块无条件规则全量覆盖，任何视口下都不会生效。
 @media(max-width:760px){
   table.data{font-size:12px}
   table.data th,table.data td{padding:10px 8px}
 }
+*/
 
 /* 2026-08-31：wrap 有 border，table.data 的 margin-bottom:56px 不塌陷，留在 wrap 内
    形成「表格底部空白行」；wrap 自带 margin 18px，表自身底边距清零，边框也交给 wrap 避免双线 */

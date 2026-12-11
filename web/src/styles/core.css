@@ -171,10 +171,11 @@ button.abort-btn:hover{color:var(--color-warn);border-bottom-color:transparent;b
   background:var(--color-paper);
   padding:36px 40px;
   margin:0 0 56px;
+  box-shadow:var(--shadow-card);
 }
 .plate--recessed{background:var(--color-paper-2)}
 .plate--flush{padding:28px 32px;margin-bottom:32px}
-.plate--empty{min-height:0;padding:24px 0;border:none}
+.plate--empty{min-height:0;padding:24px 0;border:none;box-shadow:none}
 .plate-head{
   display:flex;align-items:baseline;justify-content:space-between;gap:16px;
   margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--color-rule);
@@ -1332,6 +1333,7 @@ button.persona-add-btn:focus-visible{outline:2px solid var(--color-focus);outlin
 
 .card{
   border:1px solid var(--color-rule);padding:20px;background:var(--color-paper);
+  box-shadow:var(--shadow-card);
 }
 .card h3{margin-top:0}
 .card.selected{border-color:var(--color-ink);background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-ink)}

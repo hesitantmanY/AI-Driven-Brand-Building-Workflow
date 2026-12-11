@@ -26,19 +26,16 @@ function onKeydown(event) {
 }
 
 function remove(index, event) {
-  const Interaction = window.Interaction
-  if (Interaction?.removeItem) {
-    return Interaction.removeItem({
-      list: () => props.items,
-      index,
-      type: props.type,
-      name: props.items[index],
-      trigger: event?.currentTarget,
-      onChange: () => emit('change'),
-    })
-  }
-  props.items.splice(index, 1)
-  emit('change')
+  // 删除/撤销一律走 Interaction.removeItem（确认 + 撤销 + onChange 回写 store）。
+  // 直接 splice props 数组会绕过 Pinia action，不触发 save/revision。
+  window.Interaction?.removeItem({
+    list: () => props.items,
+    index,
+    type: props.type,
+    name: props.items[index],
+    trigger: event?.currentTarget,
+    onChange: () => emit('change'),
+  })
 }
 </script>
 

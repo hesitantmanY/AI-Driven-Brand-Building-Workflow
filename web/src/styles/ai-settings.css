@@ -4,9 +4,10 @@
    cascade source since the old single page was retired on 2026-11-29).
    Markup, copy and behaviour stay in docs/lib/ai_context.js:
      details.ai-settings > summary.ai-settings-summary + div.ai-settings-body
-   The custom blue checkbox lives in web/src/styles/ai-draft.css and is NOT
-   touched here (its flex basis keeps the 18px size despite the JS inline
-   width:auto). This file loads right after ai-draft.css in web/src/main.js.
+   The checkboxes are the shared 28px green template from
+   web/src/components/controls/checkbox.css (loaded last); the legacy 18px
+   skin in controls/loader.css only keeps the flex basis. This file loads right
+   after ai-draft.css in web/src/main.js.
 
    Geometry note: the outer card deliberately has NO overflow:hidden — the
    SelectMenu few-shot dropdown is absolutely positioned inside the card and
@@ -155,8 +156,9 @@
 
 /* -------------------------------------------------------- check rows --- */
 /* Keep display:flex — the native checkbox carries `style="width:auto"` from
-   JS, and only the flex basis (set in ai-draft.css) holds its 18px size.
-   No ::before/::after text: reset() matches on label.textContent. */
+   JS, so the template's min-width / flex basis (controls/checkbox.css) is what
+   holds its 28px size. No ::before/::after text: reset() matches on
+   label.textContent. */
 .ai-settings .ai-settings-check {
   display: flex;
   align-items: center;
@@ -327,7 +329,7 @@
   }
 }
 
-/* Touch: enlarge the row hit target; the 18px box itself stays 18px. */
+/* Touch: enlarge the row hit target; the check itself stays 28px. */
 @media (pointer: coarse) {
   .ai-settings .ai-settings-check {
     min-height: 44px;

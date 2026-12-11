@@ -13,6 +13,9 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'commit'])
 const appStore = useAppStore()
 const root = ref(null)
+/* 中文输入法：composition 期间的 input 事件带的是拼音候选，不是最终文本。
+   期间不写 store（否则半个拼音会被 autosave 落盘），compositionend 再提交一次。 */
+const composing = ref(false)
 
 const isLocked = () => {
   const meta = appStore.root?.meta
@@ -33,6 +36,16 @@ function syncFromModel() {
 }
 
 function onInput(event) {
+  if (composing.value) return
+  if (props.live) emit('update:modelValue', readEditable(event.currentTarget))
+}
+
+function onCompositionStart() {
+  composing.value = true
+}
+
+function onCompositionEnd(event) {
+  composing.value = false
   if (props.live) emit('update:modelValue', readEditable(event.currentTarget))
 }
 
@@ -74,6 +87,8 @@ watch(() => appStore.root?.meta?.isDemo ?? appStore.root?.meta?.demoCase, () => 
     aria-multiline="true"
     spellcheck="false"
     @input="onInput"
+    @compositionstart="onCompositionStart"
+    @compositionend="onCompositionEnd"
     @blur="onBlur"
     @paste="onPaste"
   ></component>

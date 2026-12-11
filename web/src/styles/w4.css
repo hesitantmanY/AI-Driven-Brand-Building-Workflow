@@ -311,8 +311,12 @@ button.w4-btn--danger:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  /* 删除类点击目标 ≥24×24（design.md）：旧方案 18×18 */
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -492,16 +496,6 @@ button.w4-btn--danger:hover {
 
 .w4-check:hover span {
   box-shadow: 0 0 0 5px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
-}
-
-.w4-check input:checked + span {
-  border-color: #2196f3;
-  background: #2196f3;
-}
-
-.w4-check input:checked + span::after {
-  transform: rotate(45deg) scale(1);
-  opacity: 1;
 }
 
 .w4-check input:focus-visible + span {
@@ -717,9 +711,9 @@ button.w4-btn--danger:hover {
 .w4-narrative-card {
   padding: 14px 16px;
   border: 1px solid var(--color-rule);
-  border-left: 3px solid #2c6e2c;
+  border-left: 3px solid var(--color-ai-adopted-rule);
   border-radius: var(--radius-card);
-  background: #f0f7f0;
+  background: var(--color-ai-adopted-fill);
 }
 
 .w4-narrative-card h5 {

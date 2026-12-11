@@ -95,12 +95,9 @@ function normalizePartners(list) {
 }
 
 function normalizeStructure(structure) {
-  const source = (Array.isArray(structure) ? structure : []).filter(isObject)
-  const online = source.find(group => text(group.name).trim() === '线上') || { name: '线上', children: [] }
-  const offline = source.find(group => text(group.name).trim() === '线下') || { name: '线下', children: [] }
-  for (const group of [online, offline]) {
+  const groups = (Array.isArray(structure) ? structure : []).filter(isObject).map(group => {
     if (!text(group.id).trim()) group.id = newId('channel_group')
-    group.name = text(group.name).trim() || (group === online ? '线上' : '线下')
+    group.name = text(group.name).trim()
     group.children = (Array.isArray(group.children) ? group.children : [])
       .filter(isObject)
       .map(child => {
@@ -112,16 +109,29 @@ function normalizeStructure(structure) {
           share: Number.isFinite(share) ? Math.max(0, Math.min(100, share)) : 0,
         }
       })
+    return group
+  }).filter(group => group.name || group.children.length)
+
+  // 位置契约只约束两个标准桶（线上排在线下之前）；一级分组名是用户可改的，
+  // 其它分组按原顺序原样保留。旧实现只留 [线上,线下]，改名一次就整组丢数据。
+  const online = groups.find(group => group.name === '线上')
+  const offline = groups.find(group => group.name === '线下')
+  if (online && offline && groups.indexOf(offline) < groups.indexOf(online)) {
+    groups.splice(groups.indexOf(offline), 1)
+    groups.splice(groups.indexOf(online) + 1, 0, offline)
   }
-  return [online, offline]
+  if (groups.length < 2) {
+    if (!online) groups.unshift({ id: newId('channel_group'), name: '线上', children: [] })
+    if (!offline && groups.length < 2) groups.push({ id: newId('channel_group'), name: '线下', children: [] })
+  }
+  return groups
 }
 
 function normalize(slice) {
   if (!isObject(slice)) slice = {}
 
-  if (typeof window.Work4?.migrateKeyPartners === 'function') {
-    try { window.Work4.migrateKeyPartners(slice) } catch (_) { /* the Pinia normalizer remains authoritative */ }
-  }
+  // 加载期迁移（Work4.migrations）只在 core-runtime 的 mergeWithDefaults 里跑一次；
+  // hydrate 每次挂载都重跑一遍，会把用户刚写下的内容再归一化一次。
 
   if (!isObject(slice.route)) slice.route = {}
   const route = slice.route

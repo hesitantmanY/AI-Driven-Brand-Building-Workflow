@@ -1476,7 +1476,11 @@ Work2.matrixCuts = function(){
   const pts = Work2.computeMatrix();
   const mid = vs => {
     const vals = vs.filter(v => v!=null && Number.isFinite(v));
-    return vals.length>=2 ? (Math.min(...vals)+Math.max(...vals))/2 : null;
+    if(vals.length<2) return null;
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    // 退化轴：该轴所有市场得分相同，中点就是每个点自身的坐标，>= 平局会把
+    // 全部市场静默判成明星。无区间可切 → 不给自动切线，交手动值填写。
+    return hi > lo ? (lo+hi)/2 : null;
   };
   return {
     xCut: state.work2.matrix.xCut ?? mid(pts.map(p=>p.x)),

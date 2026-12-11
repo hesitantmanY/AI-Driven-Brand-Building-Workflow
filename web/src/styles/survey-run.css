@@ -141,7 +141,8 @@ button.survey-tier-tab:hover {
   cursor: pointer;
 }
 
-/* Supplied blue check-square; the native checkbox stays the state source. */
+/* Native checkbox stays the state source; the 28px green check template
+   (components/checkbox.css, loaded last) owns the visual. */
 .survey-check input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -176,16 +177,6 @@ button.survey-tier-tab:hover {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) scale(0);
   transition: transform 150ms var(--ease-out);
-}
-
-.survey-check input[type="checkbox"]:checked {
-  background: #2196f3;
-  border-color: #2196f3;
-}
-
-.survey-check:hover input[type="checkbox"]:checked {
-  background: #1976d2;
-  border-color: var(--color-input-focus);
 }
 
 .survey-check input[type="checkbox"]:checked::after {

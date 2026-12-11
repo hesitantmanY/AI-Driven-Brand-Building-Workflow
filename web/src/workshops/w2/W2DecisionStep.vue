@@ -18,10 +18,17 @@ const cuts = computed(() => {
   return store.matrixCuts()
 })
 const scoredPoints = computed(() => points.value.filter(point => point.x != null && point.y != null))
+/* 有 ≥2 个可定位市场却拿不到切分线 = 某一轴上分数全相同（退化轴）：
+   中点就是点自身的坐标，>= 平局会把全部市场判成明星，所以不给自动切线。 */
+const degenerateAxis = computed(() =>
+  scoredPoints.value.length >= 2 && (cuts.value.xCut == null || cuts.value.yCut == null))
 const starMarkets = computed(() => scoredPoints.value.filter(point => window.Work2?.quadrant?.(point.x, point.y) === '明星'))
 const verdictText = computed(() => {
   if (!scoredPoints.value.length) {
     return '尚无有效评分：矩阵中没有可定位的市场，矩阵结论不可用；请先回 2.2 完成市场评分。'
+  }
+  if (degenerateAxis.value) {
+    return '某一轴上所有市场得分相同：切分线无法自动推导，矩阵不分象限。请手填 X / Y 轴切分线，或直接在三档决策卡里写明取舍。'
   }
   const stars = starMarkets.value
   if (!stars.length) {
@@ -48,6 +55,8 @@ function fmtCoord(value) {
 }
 
 function selectTier1(value) {
+  // demo 只读锁只覆盖表单控件；矩阵散点是 SVG 点击，必须自行守卫。
+  if (inDemo.value) return
   if (value) {
     store.setTier1(value)
     notifyChange()
@@ -156,6 +165,9 @@ function removeObservation(index) {
       <div v-if="data.decision.cutsChanged && Object.keys(data.decision.explanations || {}).length" class="w2-warning">
         矩阵口径已变，AI 解释可能过期——可点上方按钮重新生成。
       </div>
+      <p v-if="degenerateAxis" class="hint">
+        某一轴上所有市场得分相同，「留空=自动」推不出切分线；需要象限判定就手填 X / Y 轴切分线。
+      </p>
     </section>
 
     <section v-if="points.length" class="sbu-card w2-section">
@@ -176,7 +188,10 @@ function removeObservation(index) {
               data-w2="ranking-row"
             >
               <td>{{ index + 1 }}</td>
-              <td>{{ point.name }}<strong v-if="point.id === data.decision.tier1.marketId"> *</strong></td>
+              <td>
+                {{ point.name }}
+                <span v-if="point.id === data.decision.tier1.marketId" class="w2-star-tag">主战场</span>
+              </td>
               <td class="mono">{{ fmtCoord(point.y) }}</td>
               <td class="mono">{{ fmtCoord(point.x) }}</td>
               <td><span class="w2-tag">{{ quadrant(point) }}</span></td>

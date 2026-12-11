@@ -104,11 +104,6 @@
 }
 */
 
-.w4-choice input:checked + .w4-choice-check::after {
-  transform: rotate(45deg) scale(1);
-  opacity: 1;
-}
-
 .w4-choice input:focus-visible + .w4-choice-check {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;

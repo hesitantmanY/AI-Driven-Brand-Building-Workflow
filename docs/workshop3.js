@@ -331,7 +331,14 @@ Work3.mvo = {
         if(!named.length) return false;
         return named.every(c=>Work3.hasCompleteScores(c));
       }},
-      {label:'已确定扇面内的入选卖点', test:()=>state.work3.candidates.some(c=>c.selected)}
+      {label:'已确定扇面内的入选卖点', test:()=>{
+        const named=state.work3.candidates.filter(c=>(c.name||'').trim());
+        if(!named.length) return false;
+        // 只有「完整评分」的候选算已确定入选：未评分/部分评分候选身上的 selected
+        // 是导入档案或旧渲染残留，不代表扇面内的判定（切分线不可推导时
+        // syncMatrixSelection 也不会自动入选，只认手动钉住）。
+        return named.some(c=>c.selected && Work3.hasCompleteScores(c));
+      }}
     ],
     note:'落在"高合意、低可实施"象限的卖点不要丢——那正是迁移路径要解决的问题。'
   }),
@@ -1241,7 +1248,11 @@ Work3.effectiveCuts = function(){
   const m = state.work3.matrix || {};
   const mid = vs => {
     const vals = vs.filter(v => v!=null && Number.isFinite(v));
-    return vals.length>=2 ? (Math.min(...vals)+Math.max(...vals))/2 : null;
+    if(vals.length<2) return null;
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    // 退化轴：所有候选在同一轴上得分相同，中点即点自身坐标，>= 平局会把全部
+    // 候选静默判成明星并自动入选。无区间可切 → 不给自动切线，交手动值填写。
+    return hi > lo ? (lo+hi)/2 : null;
   };
   return {
     xCut: m.xCut == null ? mid(pts.map(p=>p.x)) : Number(m.xCut),

@@ -845,6 +845,23 @@ button.w2-btn--danger:hover {
   font-size: 10px;
 }
 
+/* 2.3 排名表的主战场标记：旧方案是市场名后面的裸 `*`（拿文字符号当状态，
+   design.md 不这么做）。改成 accent 档小标签；不共用 .w2-tag 类名，
+   因为 w2-decision.test.js 按 .w2-tag 的数量与文案断言象限列。 */
+.w2-star-tag {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
 .w2-explanation {
   max-width: 280px;
   white-space: normal;
@@ -936,11 +953,6 @@ button.w2-btn--danger:hover {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) scale(0);
   transition: transform 140ms var(--ease-out);
-}
-
-.w2-check input[type="checkbox"]:checked {
-  border-color: #2196f3;
-  background: #2196f3;
 }
 
 .w2-check input[type="checkbox"]:checked::after {

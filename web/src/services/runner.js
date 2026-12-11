@@ -101,6 +101,7 @@ const Runner = {
       button.setAttribute?.('data-ai-task', 'true')
       task._origText = button.textContent
       task._origHTML = button.innerHTML
+      task._stepHost = button.closest?.('#steps1, #steps2, #steps3, #steps4, #steps5')?.id || ''
       const abort = el('button', {
         class: 'abort-btn', type: 'button', title: '中止 AI 任务：' + label, 'aria-label': '中止 AI 任务：' + label,
         onclick: () => this.abort(),
@@ -340,8 +341,22 @@ const Runner = {
         return buttons.some(b => b !== t.button && !b.getAttribute?.('data-runner-control') && this.isAiButton(b) && !b.disabled)
       }))
       if (changed || newEntry) this.renderUI()
+      if (newEntry) this.reattachAfterRemount(t)
     })
     this._domObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] })
+  },
+  /* 步骤重挂载会把运行中的按钮换成新节点（内联进度因此消失，只剩全局任务条）。
+     按「同一 step 容器 + 同一原始标题」找回替身并重新接管，W1–W5 共用这一个入口。 */
+  reattachAfterRemount(t) {
+    if (!t || t._finished || !t.button || !t._stepHost) return
+    if (typeof document === 'undefined' || document.body.contains(t.button)) return
+    const label = (t._origText || '').trim()
+    if (!label) return
+    const inline = b => b.classList.contains('ai-draft-btn') || b.classList.contains('primary')
+    const fresh = Array.from(document.querySelectorAll('#' + t._stepHost + ' button')).find(b =>
+      b !== t.button && !b.disabled && !b.hasAttribute?.('data-runner-control') &&
+      (this.isAiButton(b) || inline(b)) && (b.textContent || '').trim() === label)
+    if (fresh) this.attachButton(fresh)
   },
   renderGlobalControl(t) {
     if (typeof document === 'undefined' || !document.body?.appendChild || typeof window.__gbw?.el !== 'function') return

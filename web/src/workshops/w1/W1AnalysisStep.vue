@@ -20,6 +20,22 @@ const responses = computed(() => survey.value.responses || [])
 const insights = computed(() => String(analysis.value.insights || ''))
 const openThemes = computed(() => analysis.value.openThemes || [])
 
+/* 本步很长（洞察 + 12 张图），顶部给章节跳接；锚点与各 section 的 id 一一对应。
+   对照表只在有回填行时渲染，锚点不存在的跳接不给（点了没反应）。 */
+const sectionLinks = computed(() => {
+  const links = [
+    { href: '#sec-dist', label: 'Likert 题项分布' },
+    { href: '#sec-means', label: '指标均值排名' },
+  ]
+  if (backfillRows.value.length) links.push({ href: '#sec-backfill', label: '自评/实测对照' })
+  links.push({ href: '#sec-insights', label: '综合洞察' })
+  return links
+})
+
+function scrollToSection(href) {
+  root.value?.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 const pad = index => String(index + 1).padStart(2, '0')
 
 function onInsightsInput(event) {
@@ -117,6 +133,13 @@ const backfillRows = computed(() => {
     <div v-if="!responses.length" class="warning">尚无调研数据，请先运行合成调研。</div>
 
     <template v-else>
+      <nav class="section-nav" aria-label="本步章节跳转">
+        <template v-for="(item, index) in sectionLinks" :key="item.href">
+          <span v-if="index" aria-hidden="true"> · </span>
+          <a class="sec-jump" :href="item.href" @click.prevent="scrollToSection(item.href)">{{ item.label }}</a>
+        </template>
+      </nav>
+
       <section id="sec-insights" class="plate insight-block analysis-insights-card">
         <span class="plate-label">综合洞察 · INSIGHTS · step 6 结论</span>
         <p class="analysis-note">

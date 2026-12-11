@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useAppStore } from '../../stores/app'
 import { useWork1Store } from '../../stores/work1'
 
 /* Smile curve — Vue port of Work1.renderSmileCurve / renderSmileCurveGate.
@@ -32,8 +33,13 @@ const FALLBACK_NODES = [
   { label: '复购/服务', v: 6.0, tip: '客服/CRM/会员/续费' },
 ]
 
-const meta = window.__gbw?.getState?.()?.meta || {}
-const inDemo = !!(meta.isDemo || meta.demoCase)
+/* demo 只读锁：SVG 拖动不受 body.is-demo 的控件锁覆盖，必须自己守卫。
+   用 app store 的响应式 meta，不要在 setup 里快照一次——载入案例后组件可能不重挂。 */
+const appStore = useAppStore()
+const inDemo = computed(() => {
+  const meta = appStore.root?.meta
+  return !!(meta?.isDemo || meta?.demoCase)
+})
 
 const hasUserCurve = computed(() => {
   const chain = env.value.valueChain
@@ -175,7 +181,7 @@ watch(() => env.value.valueChain, chain => {
 })
 
 function onPointerDown(index, event) {
-  if (inDemo) return
+  if (inDemo.value) return
   event.preventDefault()
   dragging.value = true
   dragIndex.value = index

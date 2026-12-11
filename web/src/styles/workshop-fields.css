@@ -25,8 +25,12 @@
 }
 */
 
-:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-:is(#steps2, #steps3, #steps4) .field textarea {
+#steps2 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps3 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps4 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps2 .field textarea,
+#steps3 .field textarea,
+#steps4 .field textarea {
   padding: 9px 12px;
   transition: border-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out), background-color 300ms var(--ease-out);
 }

@@ -43,11 +43,13 @@
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chip{
   display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:500;
-  padding:6px 12px;background:var(--color-paper-2);border:1px solid var(--color-rule);color:var(--color-ink);
+  padding:5px 10px;background:var(--color-paper-2);border:1px solid var(--color-rule);color:var(--color-ink);
 }
+/* 删除类点击目标 ≥24×24（design.md）：旧方案是 16×16 的裸 ×，桌面端难点中。 */
 .chip button{
   border:none;background:transparent;color:var(--color-ink-2);cursor:pointer;padding:0;
-  font-size:16px;line-height:1;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:16px;line-height:1;min-width:24px;min-height:24px;width:24px;height:24px;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
   transition:color 120ms var(--ease-out);
 }
 .chip button:hover{color:var(--color-warn);background:transparent}

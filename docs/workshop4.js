@@ -799,7 +799,7 @@ Work4.renderSegments = function(pKey){
   segs.forEach(seg => {
     const card = el('div',{class:'ai-seg-card ai-seg-card--adopted', style:{
       border:'1px solid var(--color-rule)',
-      background:'#f0f7f0', padding:'12px 14px', borderLeft:'3px solid #2c6e2c'
+      background:'var(--color-ai-adopted-fill)', padding:'12px 14px', borderLeft:'3px solid var(--color-ai-adopted-rule)'
     }});
     card.appendChild(el('div',{style:{fontFamily:'var(--font-display)',fontSize:'15px',fontStyle:'normal',marginBottom:'6px',color:'var(--color-ink)'}}, seg.heading));
     const prose = el('div',{class:'ai-seg-prose', style:{fontSize:'14px',lineHeight:1.7,color:'var(--color-ink)'}});
@@ -1768,14 +1768,23 @@ Work4.migrateKeyPartners=function(w4){
     place.keyPartners=normalized;
   }
   if(place && Array.isArray(place.structure)){
-    // 渠道结构的位置契约固定为 [线上,线下]。旧数据可能反序、缺组或带额外空组；
-    // 统一归位/补桶，才能让伙伴 side 与树图位置稳定映射。
-    const clean=place.structure.filter(g=>g && typeof g==='object');
-    const online=clean.find(g=>String(g.name||'').trim()==='线上') || {name:'线上', children:[]};
-    const offline=clean.find(g=>String(g.name||'').trim()==='线下') || {name:'线下', children:[]};
-    online.children=Array.isArray(online.children)?online.children:[];
-    offline.children=Array.isArray(offline.children)?offline.children:[];
-    place.structure=[online, offline];
+    // 位置契约只约束两个标准桶：线上排在线下之前，缺桶时补空组（伙伴 side 与树图按组名映射）。
+    // 一级分组名是用户可改的，其它分组原样保留——只留 [线上,线下] 会让改名整组丢数据。
+    const clean=place.structure.filter(g=>g && typeof g==='object' && !Array.isArray(g)).map(g=>{
+      g.children=Array.isArray(g.children)?g.children:[];
+      return g;
+    }).filter(g=>String(g.name==null?'':g.name).trim() || g.children.length);
+    const online=clean.find(g=>String(g.name||'').trim()==='线上');
+    const offline=clean.find(g=>String(g.name||'').trim()==='线下');
+    if(online && offline && clean.indexOf(offline)<clean.indexOf(online)){
+      clean.splice(clean.indexOf(offline),1);
+      clean.splice(clean.indexOf(online)+1,0,offline);
+    }
+    if(clean.length<2){
+      if(!online) clean.unshift({name:'线上', children:[]});
+      if(!offline && clean.length<2) clean.push({name:'线下', children:[]});
+    }
+    place.structure=clean;
   }
   return w4;
 };

@@ -115,6 +115,14 @@ function restoreAxis(axis, event) {
   window.Work2?.restoreAxisTemplate?.(axis, event.currentTarget)
 }
 
+/* 恢复按钮是可图标化的动作：aria-label + 应用内 data-tooltip（不用原生 title 的白框）。
+   禁用态（已是默认模板）走原生 title —— InteractionOverlay 对 disabled 元素不弹 tip。 */
+function restoreLabel(axis) {
+  return isDefaultTemplate(axis.key)
+    ? '本轴已经是默认 4×2 模板，无需恢复'
+    : `恢复${axis.label}默认模板`
+}
+
 /* 读 data.value 而不是 state，Vue 才能追踪指标增删改名并刷新禁用态。 */
 function isDefaultTemplate(axis) {
   return !!window.Work2?.categoriesMatchTemplate?.(axis, data.value?.[axis]?.categories || [])
@@ -430,7 +438,9 @@ function missingLabel(axis) {
             class="w2-btn w2-btn--danger"
             data-w2="restore-axis"
             :disabled="isDefaultTemplate(axis.key)"
-            :title="isDefaultTemplate(axis.key) ? '本轴已经是默认 4×2 模板，无需恢复' : '恢复' + axis.label + '默认模板'"
+            :aria-label="restoreLabel(axis)"
+            :data-tooltip="restoreLabel(axis)"
+            :title="isDefaultTemplate(axis.key) ? restoreLabel(axis) : null"
             @click="restoreAxis(axis.key, $event)"
           >
             恢复默认 4×2 模板

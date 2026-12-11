@@ -3,7 +3,8 @@
 静止：2px 透明描边 + --radius-control + paper-2 底；
 hover/focus：蓝边 + 7px 光圈 + paper 底；另含占位符、W2 权重列的 3px 紧凑变体、
 对抗 core.css #steps1 专则的 !important 升级站点。
-选择器一律逗号列表，不用 :is() 合并（:is() 按整组最高优先级计算，会改掉被覆盖的皮肤）。
+选择器一律逗号列表，不用 :is() 合并不同特异度的选择器（:is() 按整组最高优先级计算，
+会改掉被覆盖的皮肤）。同一选择器上的同特异度伪类组（`:is(:hover, :focus)`）不在此列。
 加载位置：styles/index.css 中紧跟 soft.css，早于所有 workshop 文件。
 运行时不涉及：原生 input/select 仍是唯一状态源。
 */
@@ -40,8 +41,12 @@ table.data.w3-candidates-table textarea,
 /* W4 表格单元格（原 w4.css；在 table.data 里仍被核心表格规则盖住，与合并前一致） */
 .w4-cell-input,
 /* W2–W4 步骤内 .field 的原生控件（原 workshop-fields.css） */
-:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-:is(#steps2, #steps3, #steps4) .field textarea,
+#steps2 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps3 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps4 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#steps2 .field textarea,
+#steps3 .field textarea,
+#steps4 .field textarea,
 /* 设置弹层（原 settings-modal.css） */
 #settingsModal .field input:not([type="range"]):not([type="checkbox"]),
 #settingsModal .field select,
@@ -67,8 +72,12 @@ table.data.w3-candidates-table input:is(:hover, :focus),
 table.data.w3-candidates-table textarea:is(:hover, :focus),
 .w3-tag-input:is(:hover, :focus),
 .w4-cell-input:is(:hover, :focus),
-:is(#steps2, #steps3, #steps4) .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:hover, :focus),
-:is(#steps2, #steps3, #steps4) .field textarea:is(:hover, :focus),
+#steps2 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:hover, :focus),
+#steps3 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:hover, :focus),
+#steps4 .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:hover, :focus),
+#steps2 .field textarea:is(:hover, :focus),
+#steps3 .field textarea:is(:hover, :focus),
+#steps4 .field textarea:is(:hover, :focus),
 #settingsModal .field input:not([type="range"]):not([type="checkbox"]):is(:hover, :focus),
 #settingsModal .field select:is(:hover, :focus),
 .ai-settings .ai-settings-group > select:is(:hover, :focus) {

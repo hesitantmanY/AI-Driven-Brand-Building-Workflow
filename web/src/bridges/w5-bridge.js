@@ -19,6 +19,11 @@ function mountPlan(sec) {
   host.className = 'w5-vue-host'
   sec.appendChild(host)
 
+  // 进渲染即清洗（与 runtime renderStep 同契约：幂等、不受 demo 闸门限制）——
+  // SWOT 占位垃圾 + 正文残留 ** 粗体标记。必须在 hydrate 之前跑，否则 Vue 读到
+  // 未清洗的档案，屏幕上留着 ** 而磁盘上是另一份。
+  try { window.Work5?._entryHeal?.() } catch (_) { /* 清洗失败不挡渲染 */ }
+
   const store = useWork5Store(pinia)
   store.hydrate(window.__gbw?.getState?.()?.work5)
 

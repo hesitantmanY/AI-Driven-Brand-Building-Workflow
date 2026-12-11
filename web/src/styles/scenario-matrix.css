@@ -167,11 +167,6 @@
   transition: transform 150ms var(--ease-out);
 }
 
-#steps1 .scenario-personas input[type="checkbox"]:checked {
-  background: #2196f3;
-  border-color: #2196f3;
-}
-
 #steps1 .scenario-personas input[type="checkbox"]:checked::after {
   transform: rotate(45deg) scale(1);
 }

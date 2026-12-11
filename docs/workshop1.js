@@ -2545,8 +2545,9 @@ Work1.runSurvey = async function(button){
   s.progress={done:s._doneKeys.length, total:allTasks.length};
 
   const task=Runner.start({id:'work1-survey', label:'合成调研', button, total:tasks.length, pausable:true,
-    onPause:()=>{ s.status='paused'; Work1.refreshDynamic('survey'); autosave(); },
-    onResume:()=>{ s.status='running'; Work1.refreshDynamic('survey'); }});
+    onPause:()=>{ s.status='paused'; Work1.refreshDynamic('survey'); autosave(); }});
+    // 不传 onResume：合成调研没有「继续」——暂停后唯一出口是中止，
+    // 补全走「补全合成调研」再跑一次（已完成受访者按 _doneKeys 跳过）。
   if(!task){ s.status=s._doneKeys.length?('paused'):'idle'; return; }
   // 2026-11-29：先让 Runner 接管当前按钮，再刷新进度/状态。顺序反了会让
   // refreshDynamic 在没有活动任务时 rerender 整步，把按钮换成新元素——

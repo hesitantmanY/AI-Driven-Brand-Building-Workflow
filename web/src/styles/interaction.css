@@ -77,7 +77,9 @@ button.abort-btn{min-width:28px;min-height:28px;color:var(--color-warn);border:1
 .alert--info{border-left-color:var(--color-input-focus);background:var(--color-input-focus-soft);color:var(--color-focus)}
 .alert--warning{border-left-color:var(--color-caution);background:var(--color-caution-soft);color:var(--color-caution-ink)}
 .alert--error{border-left-color:var(--color-warn);background:var(--color-warn-soft);color:var(--color-warn)}
-.undo-notice.alert:hover,.interaction-notice.alert:hover{transform:translateY(-1px);
+/* hover 不做位移（design.md：hover 永不平移控件），只用 inset 压暗 + 卡片阴影。
+   旧方案：transform:translateY(-1px) */
+.undo-notice.alert:hover,.interaction-notice.alert:hover{
   box-shadow:inset 0 0 0 999px rgba(26,26,26,.06),var(--shadow-card)}
 /* toast 是不可交互的瞬时反馈（pointer-events:none），只保留进场位移，不做 hover 放大 */
 .toast.alert{max-width:min(560px,calc(100vw - 32px));box-shadow:var(--shadow-float)}

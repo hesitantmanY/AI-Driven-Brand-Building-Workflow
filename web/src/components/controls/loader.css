@@ -120,9 +120,9 @@
   }
 }
 
-/* 消息设置 checkboxes — supplied style (2026-11-29): rounded square, inner
-   outline at rest, blue fill + white tick when checked. Native input restyled
-   with appearance:none, so the JS checkbox semantics stay untouched. */
+/* 消息设置 checkboxes — native input restyled with appearance:none so the JS
+   checkbox semantics stay untouched; the visible check is the 28px green
+   template from checkbox.css (loaded last). */
 .ai-settings-check input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -149,11 +149,6 @@
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) scale(0);
   transition: transform 150ms var(--ease-out);
-}
-
-.ai-settings-check input[type="checkbox"]:checked {
-  background: #2196f3;
-  border-color: #2196f3;
 }
 
 .ai-settings-check input[type="checkbox"]:checked::after {

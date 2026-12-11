@@ -36,6 +36,13 @@ const unclassified = computed(() => {
     .filter(partner => partner && partner.name && partner.side !== '线上' && partner.side !== '线下')
 })
 
+const unmounted = computed(() => {
+  if (props.revision < 0) return []
+  const names = new Set((props.structure || []).map(group => String(group?.name || '').trim()))
+  return (props.partners || [])
+    .filter(partner => partner && partner.name && ['线上', '线下'].includes(partner.side) && !names.has(partner.side))
+})
+
 const treemap = computed(() => {
   if (props.revision < 0) return []
   const all = groups.value
@@ -142,6 +149,9 @@ onMounted(() => {
 
     <p v-if="unclassified.length" class="w4-muted">
       未分类伙伴：{{ unclassified.map(partner => partner.name).join('、') }}。请在上方标注线上或线下。
+    </p>
+    <p v-if="unmounted.length" class="w4-muted">
+      未挂载伙伴：{{ unmounted.map(partner => `${partner.name}（${partner.side}）`).join('、') }}。渠道结构里没有同名的分组，把一级渠道名改回「线上」/「线下」即可重新挂载。
     </p>
   </div>
 </template>

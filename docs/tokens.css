@@ -33,6 +33,10 @@
   --color-input-focus-soft: rgba(74,157,236,.2);
   --color-switch-on:    #16a34a;
   --color-switch-on-ink: #14532d;
+  /* 已采纳的 AI 段落卡（W4 narrative / .ai-seg-card--adopted）：承载长文正文，
+     底色比 --color-check-glow 淡一档，左侧 3px 语义条用深一档绿。 */
+  --color-ai-adopted-fill: #f0f7f0;
+  --color-ai-adopted-rule: #2c6e2c;
   --color-count-check:  #2dc38c;
   --color-count-check-soft: #62eab8;
   --color-count-check-edge: #cef1e4;

@@ -328,7 +328,7 @@ button.w3-pain-btn.running:hover {
   margin-top: 6px;
 }
 
-/* W3 shared controls: blue check squares + the supplied soft field template. */
+/* W3 shared controls: the 28px green check template + the supplied soft field template. */
 .w3-check {
   display: inline-flex;
   align-items: center;
@@ -356,11 +356,6 @@ button.w3-pain-btn.running:hover {
 
 .w3-check input[type="checkbox"]:hover {
   box-shadow: 0 0 0 3px var(--color-input-focus-soft, rgba(74, 157, 236, 0.2));
-}
-
-.w3-check input[type="checkbox"]:checked {
-  border-color: #2196f3;
-  background: #2196f3;
 }
 
 .w3-check input[type="checkbox"]:checked::after {

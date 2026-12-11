@@ -54,6 +54,10 @@ function readNodeText(node) {
 /* 回车即处理，不产生换行：添加行 → 建条目并清空、保持焦点；已有条目 → 提交，
    清空后提交等于删除（setSwotItem 对空值走 splice）。 */
 function commitSwotEnter(key, index, event) {
+  // 输入法候选期的回车是「选中候选词」，不是提交：直接放过，也不要 preventDefault
+  // （模板因此不挂 .prevent，改在这里手动拦），否则中文输入会被吞。
+  if (event.isComposing || event.keyCode === 229) return
+  event.preventDefault()
   const node = event.currentTarget
   const value = readNodeText(node)
   if (index == null) {
@@ -119,7 +123,7 @@ function commitSwotEnter(key, index, event) {
                 :aria-label="`${label}第 ${index + 1} 条`"
                 :model-value="item"
                 @update:model-value="value => store.setSwotItem(key, index, value)"
-                @keydown.enter.prevent="commitSwotEnter(key, index, $event)"
+                @keydown.enter="commitSwotEnter(key, index, $event)"
               />
             </div>
             <div class="item-row item-add-row" :key="`add:${key}`">
@@ -131,7 +135,7 @@ function commitSwotEnter(key, index, event) {
                 model-value=""
                 :live="false"
                 @commit="value => addSwot(key, value)"
-                @keydown.enter.prevent="commitSwotEnter(key, null, $event)"
+                @keydown.enter="commitSwotEnter(key, null, $event)"
               />
             </div>
           </div>

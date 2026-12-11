@@ -30,11 +30,19 @@ const cuts = computed(() => {
   if (typeof Work3?.effectiveCuts === 'function') return Work3.effectiveCuts()
   return { xCut: 0, yCut: 0 }
 })
+const scoredNamed = computed(() => points.value.filter(point =>
+  typeof window.Work3?.hasCompleteScores !== 'function' || window.Work3.hasCompleteScores(point)))
+/* 完整评分候选 ≥2 却拿不到切分线 = 某一轴上分数全相同（退化轴）：
+   中点就是点自身的坐标，象限判定没有意义，也不自动入选。 */
+const cutsMissing = computed(() =>
+  scoredNamed.value.length >= 2 && (!validCut(cuts.value.xCut) || !validCut(cuts.value.yCut)))
 const suggestedWidth = computed(() => {
   void store.revision
   const Work3 = window.Work3
   if (typeof Work3?.computeMatrix !== 'function') return null
   const c = cuts.value
+  // 没有可推导的切分线就不存在「第一象限」，参考带宽无从谈起。
+  if (!validCut(c.xCut) || !validCut(c.yCut)) return null
   const scored = Work3.computeMatrix().filter(point =>
     String(point.name || '').trim() &&
     point.x >= c.xCut && point.y >= c.yCut &&
@@ -46,14 +54,15 @@ const suggestedWidth = computed(() => {
   return Math.min(3, Math.max(0.5, Math.round(deltas[target - 1] * 10) / 10))
 })
 
-/* 进入本步自动把参考 w 赋给滑块；用户手动拖过的值不回抢。
-   _wRef 记住上次自动赋过的参考值：只有评分分布变化导致参考值变化时才重新赋值。 */
+/* 带宽只在缺失/非法时兜底填一次：滑块是用户可见控件，自动回抢会让人以为自己没拖过
+   （旧方案还把「上次自动赋过的参考值」_wRef 写进档案）。参考值改为下方 hint 只读展示。 */
 watch(suggestedWidth, w => {
-  if (w == null) return
   const matrixLive = store.data.matrix
   if (!matrixLive) return
-  if (matrixLive._wRef != null && Math.abs(matrixLive._wRef - w) < 0.049) return
-  matrixLive._wRef = w
+  if ('_wRef' in matrixLive) delete matrixLive._wRef
+  if (w == null) return
+  const current = Number(matrixLive.sectorWidth)
+  if (Number.isFinite(current) && current > 0) return
   store.setMatrixField('sectorWidth', w)
   store.syncMatrixSelection()
   notifyChange()
@@ -275,7 +284,11 @@ onMounted(() => {
         <span>带宽 w ({{ matrix.sectorWidth }})</span>
         <input type="range" min="0.5" max="3" step="0.1" :value="matrix.sectorWidth" @input="setSectorWidth" @change="setSectorWidth" />
       </label>
-      <p class="hint">最优 = 第一象限（切分线内）∩ 均衡带 |合意性−可实施性| ≤ w</p>
+      <p class="hint">
+        最优 = 第一象限（切分线内）∩ 均衡带 |合意性−可实施性| ≤ w
+        <template v-if="suggestedWidth != null">· 按当前评分分布，参考带宽 {{ suggestedWidth }}</template>
+        <template v-else-if="cutsMissing">· 某一轴上所有候选得分相同，切分线无法自动推导，象限不可用；要保留哪些卖点请用下方「入选」勾选钉住</template>
+      </p>
     </div>
 
     <section class="plate">
